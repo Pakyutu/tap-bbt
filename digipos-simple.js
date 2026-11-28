@@ -56,7 +56,7 @@
   const oO=R.out;
   if(oO)R.out=function(){
     let h=oO.apply(this,arguments);
-    const sa=L.sa||L.a,sb=L.sb||L.b;const C=[['all','Semua'],['noreg','Belum OA '+sa],['reg','Sudah OA '+sa],['nobyu','Belum OA '+sb],['byu','Sudah OA '+sb],['nol','Belum ada ST']];
+    const NM={VF:['VF','By.U'],SA:['SA','By.U'],ALL:['VF+SA','By.U'],BYU:[L.a,L.b]}[st.prod]||[L.sa||L.a,L.sb||L.b];const sa=NM[0],sb=NM[1];const C=[['all','Semua'],['noreg','Belum OA '+sa],['reg','Sudah OA '+sa],['nobyu','Belum OA '+sb],['byu','Sudah OA '+sb],['nol','Belum ada ST']];
     const chips=`<div class="chp">${C.map(([v,l])=>`<button data-ost="${v}" class="${st.ost===v?'on':''}">${esc(l)}</button>`).join('')}</div>`;
     h=h.replace('<select id="ost"','<select id="ost" hidden');
     h=h.replace(/(<div class="row"><input type="search")/,chips+'$1');
