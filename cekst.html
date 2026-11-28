@@ -135,7 +135,7 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
   if(!Object.keys(CT().G||{}).length){R.innerHTML='<div class="sub" style="margin-top:8px">Data cek belum tersedia untuk TAP ini.</div>';return}
   R.innerHTML=L.map(sn=>{const h=cek(sn);let st,cl,det;
    const b=h.find(x=>x.bel);
-   if(b){st='⏳ Belum ST';cl='var(--ac)';det=esc(b.bel.sf)+' · '+esc(b.bel.pk)+' · '+b.g+(b.drop?' · drop '+tg(b.drop)+umur(b.g,b.drop):'')}
+   if(b){st='⏳ Belum ST';cl='var(--ac)';{const C=CT(),c=b.g.startsWith('VF')?C.cutVF:C.cutSA;det=esc(b.bel.sf)+' · '+esc(b.bel.pk)+' · '+b.g+(b.drop?' · drop '+tg(b.drop)+umur(b.g,b.drop):'')+(c?'<br><span style="color:var(--mu)">Data ST s/d '+tg(c)+'. ST sesudah itu belum terbaca.</span>':'')}}
    else if(h.length){const x=h[0];st='✅ Sudah ST';cl='var(--ok)';det=x.g+' · drop '+tg(x.drop)+umur(x.g,x.drop)+' (atau sudah terpakai)'}
    else{st='❔ Tidak ditemukan';cl='var(--mu)';det='SN tidak ditemukan di WL TAP ini'}
    return `<div class="ol" style="margin-top:10px"><div class="h" style="flex-wrap:wrap;gap:2px 10px"><b style="font-family:ui-monospace,Menlo,monospace">${sn}</b><span class="pc" style="color:${cl}">${st}</span></div><div class="sub">${det}</div></div>`}).join('')}
