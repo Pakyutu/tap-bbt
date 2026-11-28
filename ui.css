@@ -56,7 +56,7 @@ html body .card,html body .box,html body .k,html body a.mc{
   border-radius:var(--radius-lg);box-shadow:var(--shadow-sm),var(--shadow-card);
   backdrop-filter:blur(10px);transition:transform .18s,box-shadow .18s,border-color .18s;
 }
-html body .card:active,html body a.mc:active{transform:scale(.988)}
+html body a.mc:active{transform:scale(.988)}
 html body .k{border-radius:16px;padding:12px}
 html body .k b,html body .k .v,html body .k .n,html body .k .num{font-family:var(--mono);letter-spacing:-.8px}
 html body .hero,html body .ban{background:var(--grad-hero)!important;border:1px solid var(--bd);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm),var(--shadow-card)}
