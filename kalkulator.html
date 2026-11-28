@@ -20,6 +20,13 @@ input{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;
 .qk{display:flex;gap:4px}.qk button{border:1px solid var(--bd);background:transparent;color:var(--mu);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
 .tot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 .tot .in{max-width:640px;margin:0 auto}.tot .r{display:flex;justify-content:space-between;align-items:baseline}.tot .big{font-size:24px;font-weight:800}.tot small{color:var(--mu);font-size:12px}
+.tot.kt .in{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kt .kl{display:flex;flex-direction:column;min-width:0;flex:1}.kt .kl small:empty{display:none}.kt .big{font-size:22px;line-height:1.15}
+.kt .ka{display:flex;gap:6px;flex:none}.kt .ka .btn{min-height:44px;padding:0 11px;font-size:13px;white-space:nowrap}
+html body .tot.kt{bottom:0;padding:8px 12px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 2px);border-radius:0}
+html body:has(.tot.kt){padding-bottom:calc(var(--nav-h) + 120px + env(safe-area-inset-bottom,0px))}
+@media(max-width:380px){.kt .ka .btn{padding:0 8px;font-size:12px}.kt .big{font-size:20px}}
+@media(max-width:340px){html body .tot.kt .in{flex-direction:column;align-items:stretch;gap:6px}.kt .kl{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.kt .ka .btn{flex:1}html body:has(.tot.kt){padding-bottom:calc(var(--nav-h) + 150px + env(safe-area-inset-bottom,0px))}}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .h{border-top:1px solid var(--bd);padding:8px 0;font-size:13px}.h:first-child{border-top:0}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
@@ -33,10 +40,9 @@ input{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;
 <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Total jualan</h2><input type="date" id="tg" style="width:auto;padding:6px 8px;font-size:13px"></div><div id="rk" style="margin-top:8px"></div></div>
 <div class="card"><h2>Riwayat nota</h2><div id="hist"></div></div>
 </div>
-<div class="tot"><div class="in">
-  <div class="r"><small id="tq">0 pcs</small><span class="big" id="tt">Rp 0</span></div>
-  <div class="r" style="margin-top:2px"><small id="kb"></small><small id="dsx"></small></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="cp" style="flex:1">Salin nota WA</button><button class="btn s" id="sv">💾 Simpan & struk</button><button class="btn s" id="rs">Reset</button></div>
+<div class="tot kt"><div class="in">
+  <div class="kl"><small id="tq">0 pcs</small><span class="big" id="tt">Rp 0</span><small id="kb"></small><small id="dsx"></small></div>
+  <div class="ka"><button class="btn" id="cp">Salin WA</button><button class="btn s" id="sv">💾 Simpan</button><button class="btn s" id="rs">Reset</button></div>
 </div></div>
 <script>
 const $=i=>document.getElementById(i),nf=v=>Math.round(v).toLocaleString('id-ID'),rp=v=>'Rp '+nf(v),num=v=>parseInt(String(v||'').replace(/\D/g,'')||'0',10),esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
