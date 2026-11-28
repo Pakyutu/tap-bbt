@@ -1,5 +1,4 @@
-// Versi cache: naikkan angka ini kalau ada perubahan besar pada file app.
-const V = "tap-bbt-v257";
+const V = "tap-bbt-v258";
 const SAME = self.location.origin;
 const SHELL = [
  "./", "index.html", "digipos.html", "penjualan.html", "wl.html","kalkulator.html","backup.html","cekst.html","cekst-data.js","wl-tap.html","wl-tap.js","c128.js", "manifest.json",
@@ -9,7 +8,6 @@ const SHELL = [
  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
  "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
 ];
-
 self.addEventListener("install", e => {
  e.waitUntil((async () => {
  const c = await caches.open(V);
@@ -22,19 +20,16 @@ self.addEventListener("install", e => {
  self.skipWaiting();
  })());
 });
-
 self.addEventListener("activate", e => {
  e.waitUntil((async () => {
  for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
  await self.clients.claim();
  })());
 });
-
 self.addEventListener("fetch", e => {
  const req = e.request;
  if (req.method !== "GET") return;
  const isPage = req.mode === "navigate" || req.url.startsWith(SAME);
-
  if (isPage) {
  e.respondWith((async () => {
  const cached = await caches.match(req, { ignoreSearch: true });
@@ -52,7 +47,6 @@ self.addEventListener("fetch", e => {
  })());
  return;
  }
-
  e.respondWith((async () => {
  const hit = await caches.match(req);
  if (hit) return hit;
@@ -65,7 +59,6 @@ self.addEventListener("fetch", e => {
  }
  })());
 });
-
 self.addEventListener("push", e => {
  e.waitUntil((async () => {
  let body = "Buka aplikasi untuk melihat.";

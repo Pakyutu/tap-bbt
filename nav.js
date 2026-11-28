@@ -32,7 +32,19 @@
  +'#bbtsh a b{display:block;font-size:15px}#bbtsh a small{display:block;color:var(--mu,#5F6675);font-size:12.5px;margin-top:1px}'
  +'@keyframes bbtu{from{transform:translateY(100%)}}@keyframes bbtf{from{opacity:0}}'
  +'#bbtoff{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:35;background:var(--midbg,#FFF2D9);color:var(--wr,#8A5A00);font:700 12px var(--font,system-ui),sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgb(0 0 0 / .18);display:none}'
- +'@media print{#bbtnav,#bbtsh,#bbtoff{display:none}}';
+ +'#bbtfab{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:39;display:flex;flex-direction:column;gap:8px}'
+ +'#bbtfab button{width:46px;height:46px;border-radius:15px;border:1px solid var(--bd,#ECEDF1);background:color-mix(in srgb,var(--card,#fff) 92%,transparent);backdrop-filter:blur(10px);color:var(--tx,#14161C);font-size:17px;box-shadow:0 10px 22px -12px rgb(0 0 0 / .5);cursor:pointer}'
+ +'#bbtfab button:active{transform:scale(.94)}'
+ +'#bbtfab .on{background:linear-gradient(150deg,var(--ac,#ED1C24),#C10F16);color:#fff;border-color:transparent}'
+ +'#bbtq{position:fixed;inset:0;z-index:47;display:none;background:rgb(6 8 14 / .6);backdrop-filter:blur(4px)}'
+ +'#bbtq.open{display:block}'
+ +'#bbtq .bd{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:540px;margin:0 auto;background:var(--card,#fff);border:1px solid var(--bd,#ECEDF1);border-radius:16px;padding:10px;box-shadow:0 20px 50px rgb(0 0 0 / .4)}'
+ +'#bbtq input{width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid var(--bd,#ECEDF1);background:var(--soft,#F5F6F8);color:var(--tx,#14161C);font:600 14px var(--font,system-ui)}'
+ +'#bbtq .rw{display:flex;gap:6px;margin-top:8px}'
+ +'#bbtq .rw button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--bd,#ECEDF1);background:var(--soft,#F5F6F8);color:var(--tx,#14161C);font:700 12px var(--font,system-ui);cursor:pointer}'
+ +'#bbtq .rw .p{background:linear-gradient(150deg,var(--ac,#ED1C24),#C10F16);color:#fff;border-color:transparent}'
+ +'#bbtq .in{font-size:11.5px;color:var(--mu,#5F6675);margin-top:8px;text-align:center}'
+ +'@media print{#bbtnav,#bbtsh,#bbtoff,#bbtfab,#bbtq{display:none}}';
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var w=document.createElement("nav");w.id="bbtnav";w.setAttribute("aria-label","Navigasi utama");w.setAttribute("data-html2canvas-ignore","true");
  w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
@@ -52,6 +64,66 @@
  var off=document.createElement("div");off.id="bbtoff";off.setAttribute("data-html2canvas-ignore","true");off.textContent="Mode offline · data tersimpan";document.body.appendChild(off);
  function net(){off.style.display=navigator.onLine?"none":"block"}
  addEventListener("online",net);addEventListener("offline",net);net();
+
+ /* ---------- FITUR ---------- */
+ try{
+  // tema otomatis 18.00-06.00 kalau belum pernah pilih manual
+  function auto(){ if(localStorage.getItem("theme2"))return; var h=new Date().getHours(); document.documentElement.dataset.theme=(h>=18||h<6)?"dark":"light"; }
+  auto(); setInterval(auto,600000);
+
+  // mode lapangan
+  var LP="lp", lpOn=false;
+  try{ lpOn=localStorage.getItem(LP)==="1"; }catch(_){}
+  function lp(v){ lpOn=v; document.documentElement.classList.toggle("lp",v); try{localStorage.setItem(LP,v?"1":"0")}catch(_){} fb2.className=v?"on":""; }
+  // tombol melayang
+  var fab=document.createElement("div");fab.id="bbtfab";fab.setAttribute("data-html2canvas-ignore","true");
+  fab.innerHTML='<button type="button" id="fq" aria-label="Cari">🔍</button><button type="button" id="fl" aria-label="Mode lapangan">A</button><button type="button" id="fr" aria-label="Rekap">⬇</button>';
+  document.body.appendChild(fab);
+  var fb2=document.getElementById("fl"); if(lpOn) fb2.className="on";
+  fb2.onclick=function(){ lp(!lpOn); try{navigator.vibrate&&navigator.vibrate(12)}catch(_){} };
+
+  // cari cepat + salin
+  var q=document.createElement("div");q.id="bbtq";q.setAttribute("data-html2canvas-ignore","true");
+  q.innerHTML='<div class="bd"><input id="qi" type="search" placeholder="Cari outlet, SF, kecamatan…" autocomplete="off"><div class="rw"><button type="button" id="qc" class="p">Salin nomor</button><button type="button" id="qx">Tutup</button></div><div class="in" id="qn"></div></div>';
+  document.body.appendChild(q);
+  var qi=document.getElementById("qi"),qn=document.getElementById("qn"),hits=[];
+  var SEL="tr,.card,.k,li,a.mc";
+  function bersih(){ hits.forEach(function(e){e.classList.remove("bbthit")}); hits=[]; document.body.classList.remove("bbtq"); qn.textContent=""; }
+  function cari(){ bersih(); var s=qi.value.trim().toLowerCase(); if(s.length<2){qn.textContent="Ketik minimal 2 huruf.";return;}
+   document.body.classList.add("bbtq");
+   var el=document.querySelectorAll(SEL), n=0;
+   for(var i=0;i<el.length&&n<300;i++){ var e=el[i]; if(e.closest("#bbtq,#bbtnav,#bbtsh,#bbtfab"))continue;
+    if(e.textContent.toLowerCase().indexOf(s)>-1){ e.classList.add("bbthit"); hits.push(e); n++; } }
+   qn.textContent = n? n+" hasil · ketuk Tutup untuk lihat" : "Tidak ada yang cocok.";
+   if(hits[0]) hits[0].scrollIntoView({block:"center",behavior:"smooth"});
+  }
+  var tm; qi.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(cari,220)});
+  document.getElementById("fq").onclick=function(){ q.classList.add("open"); setTimeout(function(){qi.focus()},80); };
+  document.getElementById("qx").onclick=function(){ q.classList.remove("open"); bersih(); };
+  document.getElementById("qc").onclick=function(){
+   var t=hits.map(function(e){return e.textContent}).join(" ");
+   var sn=(t.match(/\b\d{10,}\b/g)||[]).filter(function(v,i,a){return a.indexOf(v)===i});
+   var out=sn.length?sn.join("\n"):t.slice(0,3000);
+   navigator.clipboard.writeText(out).then(function(){qn.textContent=sn.length?sn.length+" nomor tersalin.":"Teks hasil disalin."},function(){qn.textContent="Clipboard diblokir."});
+  };
+  q.addEventListener("click",function(e){ if(e.target===q){q.classList.remove("open");bersih();} });
+
+  // geser tab dengan jari
+  var sx=0,sy=0,tg=null;
+  document.addEventListener("touchstart",function(e){ var t=e.target.closest(".seg,.tabbar,.tabs"); if(!t)return; tg=t; sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  document.addEventListener("touchend",function(e){ if(!tg)return; var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+   if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.6){ var b=[].slice.call(tg.querySelectorAll("button")); var i=b.findIndex(function(x){return x.classList.contains("on")});
+    var j=dx<0?i+1:i-1; if(b[j]){ b[j].click(); try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} } }
+   tg=null; },{passive:true});
+
+  // rekap jadi gambar
+  document.getElementById("fr").onclick=async function(){
+   if(!window.html2canvas){ qn.textContent=""; alert("Rekap gambar belum tersedia di halaman ini."); return; }
+   var t=document.querySelector(".card.tw")||document.querySelector(".card")||document.body;
+   try{ var c=await html2canvas(t,{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor,ignoreElements:function(e){return e.hasAttribute&&e.hasAttribute("data-html2canvas-ignore")}});
+    var a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="rekap-rohil.png"; a.click(); }catch(_){ alert("Gagal membuat rekap."); }
+  };
+ }catch(_){}
 })();
 (function(){try{if(!navigator.serviceWorker)return;var had=!!navigator.serviceWorker.controller,done=false;
 navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||done)return;done=true;location.reload()})}catch(_){}})();
