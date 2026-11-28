@@ -107,5 +107,3 @@ html body .seg:has(>button:nth-child(5))>button:nth-child(2),html body .seg:has(
 html body .seg:has(>button:nth-child(5))>button:nth-child(3),html body .seg:has(>button:nth-child(5))>button:nth-child(5){background:color-mix(in srgb,var(--positive) 10%,var(--card));border-color:color-mix(in srgb,var(--positive) 26%,var(--card));color:var(--positive)}
 html body .seg:has(>button:nth-child(5))>button:nth-child(6){background:color-mix(in srgb,var(--warning) 12%,var(--card));border-color:color-mix(in srgb,var(--warning) 28%,var(--card));color:var(--warning)}
 html body .seg:has(>button:nth-child(5))>button.on{background:linear-gradient(150deg,var(--ac),var(--brand-hover));border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px var(--glow)}
-/* Sorotan cari */
-body.bbtq .bbthit{outline:2px solid var(--ac);outline-offset:2px;border-radius:10px;background:color-mix(in srgb,var(--ac) 8%,transparent)!important}
