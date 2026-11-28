@@ -139,7 +139,10 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
    else if(h.length){const x=h[0];st='✅ Sudah ST';cl='var(--ok)';det=x.g+' · drop '+tg(x.drop)+umur(x.g,x.drop)+' (atau sudah terpakai)'}
    else{st='❔ Tidak ditemukan';cl='var(--mu)';det='SN tidak ditemukan di WL TAP ini'}
    return `<div class="ol" style="margin-top:10px"><div class="h" style="flex-wrap:wrap;gap:2px 10px"><b style="font-family:ui-monospace,Menlo,monospace">${sn}</b><span class="pc" style="color:${cl}">${st}</span></div><div class="sub">${det}</div></div>`}).join('')}
- document.getElementById('c1b').onclick=run;
+ const bt=document.getElementById('c1b'),ti=document.getElementById('c1i');let tm;
+ const go=()=>{run();const R=document.getElementById('c1r');try{R.animate([{opacity:.2},{opacity:1}],{duration:350})}catch(_){}try{R.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}};
+ bt.onclick=go;bt.addEventListener('mousedown',e=>e.preventDefault());
+ ti.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,350)});ti.addEventListener('paste',()=>setTimeout(run,60));
  document.getElementById('c1x').onclick=()=>{document.getElementById('c1i').value='';document.getElementById('c1r').innerHTML=''};
 })();
 </script><script src="nav.js"></script></body></html>
