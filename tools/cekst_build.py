@@ -2,7 +2,8 @@
 # Pakai: python3 tools/cekst_build.py --wl WL_VF_SA_ST_Dropingan.xlsx [--byu WL_SA_BYU.xlsx] --pv raw_st_pv*.xlsx --sa raw_st_sp*.xlsx
 # WL: sheet "VF NOV","VF OKT","SA NOV","SA OKT" (header baris 3: NO,TGL,SN,PAKET,SF / NO,TGL,MSISDN,SN,PAKET,SF).
 # Raw ST: sheet berisi kolom No..SN..Date..Tap (PV: 'detail', bisa 2 blok kolom; SA: 'DETAIL NOMOR').
-import sys,json,re,collections,datetime,argparse,openpyxl
+import sys,os,json,re,collections,datetime,argparse,openpyxl
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 def key(v):
     s=str(v).strip();s=s[:-2] if s.endswith('.0') else s
     return s.lstrip('0') or '0'
@@ -213,6 +214,10 @@ if __name__=='__main__':
         out['G'][k]=build(rows,st)
         if tpn.get(k):out['G'][k]['tp']=tpn[k]
         print(k,sum(o['s'] for o in out['G'][k]['sf']),'/',len(rows),file=sys.stderr)
+    try:
+        import cekst_sn
+        cekst_sn.emit('BBT',{k:rows for k,rows in L.items() if rows},{**STv,**STs},key=key)
+    except Exception as e:print('cekst_sn gagal:',e,file=sys.stderr)
     refresh_okt(out,L,a.pv,a.sa)
     try:out['TAP']=old.get('TAP',{})
     except Exception:pass

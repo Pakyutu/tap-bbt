@@ -25,6 +25,10 @@ for k in L:
         rows=L[k][g]
         if rows:G[g]=B.build(rows,st,home=HOME[k]);print(k,g,sum(o['s'] for o in G[g]['sf']),'/',len(rows),file=sys.stderr)
     T[k]={'G':G,'DM':B.dm(L[k]),'cutVF':cv,'cutSA':cs,'wl':W[k]['upd']}
+import cekst_sn
+for k in L:
+    try:cekst_sn.emit(k,L[k],{**STv,**STs},key=B.key)
+    except Exception as e:print('cekst_sn gagal',k,e,file=sys.stderr)
 t0=open('cekst-data.js').read();CK=json.JSONDecoder().raw_decode(t0[t0.index('const CK=')+9:])[0]
 CK['TAP']=T;CK['ft']['pv']=max([B.ftime(p) for p in a.pv]+[CK['ft'].get('pv','')]);CK['ft']['sa']=max([B.ftime(p) for p in a.sa]+[CK['ft'].get('sa','')])
 open('cekst-data.js','w').write('// Hasil cek WL dropingan vs ST Digipos (dibuat dari tools/cekst_build.py + tools/cekst_tap.py)\nconst CK='+json.dumps(CK,separators=(',',':'),ensure_ascii=False)+';\n')
