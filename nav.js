@@ -8,10 +8,11 @@
     wl:'<path d="M4 6h16M4 12h16M4 18h10"/>',
     kalk:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',
     cst:'<path d="M4 12l5 5L20 6"/><path d="M4 6h7M4 18h4"/>',
-    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'
+    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+    sup:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
   };
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg>'};
- var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"]];
+ var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"],["support.html","Support","Dukung pengembangan aplikasi","sup"]];
  var main=[["index.html","Beranda","home"],["digipos.html","DIGIPOS","dg"],["penjualan.html","Penjualan","pj"]];
  var css=''
  +'#bbtnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto;border-radius:20px;border:1px solid var(--bd,#ECEDF1);background:color-mix(in srgb,var(--card,#fff) 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 16px 34px -18px rgb(0 0 0 / .5);padding:6px}'
