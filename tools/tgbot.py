@@ -261,6 +261,9 @@ def proses(msg):
         cmd=[PY,sc]+(['--wl',wl[-1]] if wl else [])+(['--wlnov',wln[-1]] if wln else [])+(['--add']+adds if adds else [])+(['--byu',byu[-1]] if byu else [])+['--pv']+pvs+['--sa']+sas
         rc,out=run_p(cmd,'membangun Cek WL (beberapa menit)')
         if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal'));return False
+        if (R/'wl-tap.js').exists():  # BAA/UJT ikut dibangun dari raw ST yang sama (kirim sekali cukup)
+            rc2,out2=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=80,b=95)
+            if rc2:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(out2.splitlines()[-1][:200] if out2 else 'gagal'))
         t=(R/'cekst-data.js').read_text();CK=json.JSONDecoder().raw_decode(t[t.index('const CK=')+9:])[0]
         iso=CK.get('cutVF') or iso;stat(st,iso)
         ok,_=run(['git','diff','--quiet'])
