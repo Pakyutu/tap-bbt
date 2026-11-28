@@ -107,11 +107,5 @@ html body .seg:has(>button:nth-child(5))>button:nth-child(2),html body .seg:has(
 html body .seg:has(>button:nth-child(5))>button:nth-child(3),html body .seg:has(>button:nth-child(5))>button:nth-child(5){background:color-mix(in srgb,var(--positive) 10%,var(--card));border-color:color-mix(in srgb,var(--positive) 26%,var(--card));color:var(--positive)}
 html body .seg:has(>button:nth-child(5))>button:nth-child(6){background:color-mix(in srgb,var(--warning) 12%,var(--card));border-color:color-mix(in srgb,var(--warning) 28%,var(--card));color:var(--warning)}
 html body .seg:has(>button:nth-child(5))>button.on{background:linear-gradient(150deg,var(--ac),var(--brand-hover));border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px var(--glow)}
-/* Mode lapangan: semua membesar */
-html.lp body{font-size:118%}
-html.lp body .card,html.lp body .k,html.lp body .btn,html.lp body .seg button{min-height:52px}
-html.lp body .k .n,html.lp body .k b,html.lp body .k .v{font-size:1.28em}
-html.lp body table td,html.lp body table th{padding-top:10px;padding-bottom:10px;font-size:1.02em}
-html.lp body .note,html.lp body .sub,html.lp body small{font-size:.92em}
 /* Sorotan cari */
 body.bbtq .bbthit{outline:2px solid var(--ac);outline-offset:2px;border-radius:10px;background:color-mix(in srgb,var(--ac) 8%,transparent)!important}
