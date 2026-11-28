@@ -42,6 +42,7 @@
  +'#bbtq .ls{max-height:46vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}'
  +'#bbtq .ls button{text-align:left;padding:9px 11px;border-radius:11px;border:1px solid var(--bd,#ECEDF1);background:var(--soft,#F5F6F8);color:var(--tx,#14161C);font:600 13px var(--font,system-ui);cursor:pointer}'
  +'#bbtq .ls small{display:block;color:var(--mu,#5F6675);font-weight:500;font-size:11.5px;margin-top:2px}'
+ +'#bbtq .rr{display:flex;gap:6px}#bbtq .rr button{flex:1;min-width:0}#bbtq .rr a,#bbtq .pg{align-self:stretch;display:flex;align-items:center;padding:0 12px;border-radius:11px;border:1px solid var(--bd,#ECEDF1);background:var(--soft,#F5F6F8);color:var(--ac,#ED1C24);font:700 12px var(--font,system-ui);text-decoration:none}#bbtq .pg{flex-direction:column;align-items:flex-start;justify-content:center;padding:9px 11px;color:var(--tx,#14161C);font-size:13px}#bbtq .pg small{color:var(--mu,#5F6675);font-weight:500;font-size:11.5px}'
  +'#bbtq .in{font-size:11.5px;color:var(--mu,#5F6675);margin-top:8px;text-align:center}'
  +'@media print{#bbtnav,#bbtsh,#bbtoff,#bbtq{display:none}}';
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -79,19 +80,25 @@
   var SEL="tr,.card,.k,li,a.mc";
   function bersih(){ hits.forEach(function(e){e.classList.remove("bbthit")}); hits=[]; document.body.classList.remove("bbtq"); qn.textContent=""; }
   function ke(i){ if(!hits.length)return; cur=(i+hits.length)%hits.length; hits[cur].scrollIntoView({block:"center",behavior:"smooth"}); qn.textContent=(cur+1)+" / "+hits.length+" hasil"; }
-  function dataOutlet(){ try{ if(typeof D==="undefined"||!Array.isArray(D.O))return null;
-    return D.O.map(function(r){return Array.isArray(r)?{id:r[0],nm:r[1],rs:r[2],pjp:r[3],sf:r[4],kec:r[5]}:{id:r.id,nm:r.nm,rs:r.rs,pjp:r.pjp,sf:r.sf,kec:r.kec}}); }catch(_){return null} }
+  var PG=[["Beranda","index.html","beranda home menu utama"],["DIGIPOS","digipos.html","digipos vf sa st klik misi cvm"],["Penjualan","penjualan.html","penjualan petugas stok target mom"],["Penyusun WL","wl.html","penyusun wl dropingan barcode sn"],["Kalkulator Jualan","kalkulator.html","kalkulator nota struk jualan"],["Cek WL vs ST","cekst.html","cek wl st dropingan"],["Backup Data","backup.html","backup simpan pulihkan"]];
+  var sidx=null,sload=false;
+  function muat(cb){ if(window.SIDX){sidx=window.SIDX;return cb&&cb()} if(sload)return; sload=true; var sc=document.createElement("script");sc.src="search-index.js";sc.onload=function(){sidx=window.SIDX||[];cb&&cb()};sc.onerror=function(){sidx=[];cb&&cb()};document.head.appendChild(sc); }
+  function dataOutlet(){ return sidx?sidx.map(function(r){return {id:r[0],nm:r[1],rs:r[2],sf:r[3],kec:r[4],pjp:r[5],tap:r[6]}}):null; }
   var res=[];
   function cariData(O,s){ ["qu","qd","qc"].forEach(function(i){document.getElementById(i).style.display="none"}); var ql=document.getElementById("ql"); ql.innerHTML=""; res=[];
     var w=s.split(/\s+/);
-    res=O.filter(function(o){var t=((o.nm||"")+" "+(o.id||"")+" "+(o.sf||"")+" "+(o.kec||"")+" "+(o.rs||"")).toLowerCase();return w.every(function(x){return t.indexOf(x)>-1})});
-    qn.textContent=res.length?res.length+" outlet"+(res.length>40?" · tampil 40 teratas, persempit pencarian":"")+" · ketuk untuk salin ID":"Tidak ada outlet yang cocok.";
-    res.slice(0,40).forEach(function(o){ var b=document.createElement("button");b.type="button";
-      b.innerHTML="<b></b><small></small>";b.firstChild.textContent=o.nm;b.lastChild.textContent=[o.id,o.sf,o.kec,o.pjp].filter(Boolean).join(" · ");
+    var pg=PG.filter(function(p){var t=(p[0]+" "+p[2]).toLowerCase();return w.every(function(x){return t.indexOf(x)>-1})});
+    pg.forEach(function(p){ var a=document.createElement("a");a.href=p[1];a.className="pg";a.innerHTML="<b></b><small>Halaman</small>";a.firstChild.textContent=p[0];ql.appendChild(a); });
+    res=O.filter(function(o){var t=((o.nm||"")+" "+(o.id||"")+" "+(o.sf||"")+" "+(o.kec||"")+" "+(o.rs||"")+" "+(o.tap||"")).toLowerCase();return w.every(function(x){return t.indexOf(x)>-1})});
+    if(!res.length&&!pg.length){ ["qu","qd","qc"].forEach(function(i){document.getElementById(i).style.display=""}); return false; }
+    qn.textContent=(res.length?res.length+" outlet"+(res.length>40?" · tampil 40 teratas, persempit pencarian":"")+" · ketuk untuk salin ID":"");
+    res.slice(0,40).forEach(function(o){ var r=document.createElement("div");r.className="rr";var b=document.createElement("button");b.type="button";
+      b.innerHTML="<b></b><small></small>";b.firstChild.textContent=o.nm;b.lastChild.textContent=[o.tap,o.id,o.sf,o.kec,o.pjp].filter(Boolean).join(" · ");
       b.onclick=function(){ navigator.clipboard.writeText(String(o.id)).then(function(){qn.textContent="ID "+o.id+" tersalin."},function(){qn.textContent="Clipboard diblokir."}) };
-      ql.appendChild(b); }); }
+      var a=document.createElement("a");a.href="digipos.html?tap="+o.tap;a.textContent="Buka";r.appendChild(b);r.appendChild(a);ql.appendChild(r); });
+    return true; }
   function cari(){ bersih(); document.getElementById("ql").innerHTML=""; var s=qi.value.trim().toLowerCase(); if(s.length<2){qn.textContent="Ketik minimal 2 huruf.";return;}
-   var O=dataOutlet(); if(O){ cariData(O,s); return; }
+   var O=dataOutlet(); if(!O){qn.textContent="Memuat data…";muat(cari);return;} if(cariData(O,s))return;
    ["qu","qd","qc"].forEach(function(i){document.getElementById(i).style.display=""});
    document.body.classList.add("bbtq");
    var all=[].slice.call(document.querySelectorAll(SEL)).filter(function(e){ return !e.closest("#bbtq,#bbtnav,#bbtsh") && e.getClientRects().length && e.textContent.toLowerCase().indexOf(s)>-1; });
@@ -101,7 +108,7 @@
   }
   var tm; qi.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(cari,220)});
   qi.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); hits.length?ke(cur+1):cari(); } });
-  document.getElementById("bbtfq").onclick=function(){ q.classList.add("open"); setTimeout(function(){qi.focus()},80); };
+  document.getElementById("bbtfq").onclick=function(){ muat(); q.classList.add("open"); setTimeout(function(){qi.focus()},80); };
   document.getElementById("qu").onclick=function(){ ke(cur-1) };
   document.getElementById("qd").onclick=function(){ ke(cur+1) };
   document.getElementById("qx").onclick=function(){ q.classList.remove("open"); bersih(); qi.value=""; document.getElementById("ql").innerHTML=""; };
