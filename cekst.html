@@ -30,6 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;b
 .bk{margin:2px 0 3px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cpb{border:1px solid var(--bd);background:var(--soft);color:var(--tx);border-radius:999px;padding:7px 13px;min-height:34px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,.btn{touch-action:manipulation}.tabs{flex-wrap:wrap}.tabs button{min-width:0}</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
 <h1>Cek WL vs ST</h1><div class="sub" id="sub"></div><div class="tabs" id="tapb"></div>
 <div class="tabs" id="pt"></div>
+<div class="card" id="c1"><h2>Cek SN</h2><textarea id="c1i" rows="2" inputmode="numeric" placeholder="Tempel 1 atau beberapa SN" style="width:100%;font:600 15px ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--soft);color:var(--tx);resize:vertical"></textarea><div class="row"><button class="btn" id="c1b" style="flex:1">Cek</button><button class="btn s" id="c1x">Hapus</button></div><div id="c1r"></div></div>
 <div id="res"></div>
 </div>
 <script src="cekst-data.js"></script><script src="wl-tap.js"></script>
@@ -118,4 +119,27 @@ $('tapb').innerHTML=Object.keys(TN).map(k=>`<button data-tp="${k}" class="${k===
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.tp)setTap(t.dataset.tp);if(t.dataset.dp){DP=t.dataset.dp;drawD()}});
 setTap(TP);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script><script>
+// ---- Cek SN: sudah ST atau belum (dari data dropingan & SN belum ST)
+(function(){
+ const inR=(r,n)=>{const [a,b]=r.split('-');return n>=+a&&n<=+(b||a)};
+ function cek(sn){const n=+sn,C=CT(),G=C.G||{},DM=C.DM||{},hit=[];
+  for(const g of Object.keys(G)){
+   let drop=null;const dm=DM[g]||[];for(const x of dm){if(n>=x[0]&&n<=x[1]){drop=x[2];break}}
+   let bel=null;for(const o of G[g].sf){for(const p of o.p){if(p.b&&p.b.some(r=>inR(r,n))){bel={sf:o.n,pk:p.p};break}}if(bel)break}
+   if(drop||bel)hit.push({g,drop,bel})}
+  return hit}
+ function umur(g,d){if(!d)return '';const C=CT(),c=g.startsWith('VF')?C.cutVF:C.cutSA;if(!c)return '';const a=Math.max(0,Math.round((new Date(c+'T00:00:00')-new Date(d+'T00:00:00'))/864e5));return ' · umur '+a+' hari'}
+ function run(){const R=document.getElementById('c1r'),L=[...new Set((document.getElementById('c1i').value.match(/\d{10,}/g)||[]))].slice(0,50);
+  if(!L.length){R.innerHTML='<div class="sub" style="margin-top:8px">Masukkan SN (10 digit atau lebih).</div>';return}
+  if(!Object.keys(CT().G||{}).length){R.innerHTML='<div class="sub" style="margin-top:8px">Data cek belum tersedia untuk TAP ini.</div>';return}
+  R.innerHTML=L.map(sn=>{const h=cek(sn);let st,cl,det;
+   const b=h.find(x=>x.bel);
+   if(b){st='⏳ Belum ST';cl='var(--ac)';det=esc(b.bel.sf)+' · '+esc(b.bel.pk)+' · '+b.g+(b.drop?' · drop '+tg(b.drop)+umur(b.g,b.drop):'')}
+   else if(h.length){const x=h[0];st='✅ Sudah ST';cl='var(--ok)';det=x.g+' · drop '+tg(x.drop)+umur(x.g,x.drop)+' (atau sudah terpakai)'}
+   else{st='❔ Tidak ditemukan';cl='var(--mu)';det='SN tidak ditemukan di WL TAP ini'}
+   return `<div class="ol" style="margin-top:10px"><div class="h" style="flex-wrap:wrap;gap:2px 10px"><b style="font-family:ui-monospace,Menlo,monospace">${sn}</b><span class="pc" style="color:${cl}">${st}</span></div><div class="sub">${det}</div></div>`}).join('')}
+ document.getElementById('c1b').onclick=run;
+ document.getElementById('c1x').onclick=()=>{document.getElementById('c1i').value='';document.getElementById('c1r').innerHTML=''};
+})();
 </script><script src="nav.js"></script></body></html>
