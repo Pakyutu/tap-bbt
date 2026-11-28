@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Support</title>
+<title>Support</title><meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ED1C24"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#FAFAFB;--card:#fff;--tx:#14161C;--mu:#5F6675;--bd:#ECEDF1;--soft:#F5F6F8;--ac:#ED1C24;--ok:#0F8A63}
@@ -17,8 +17,8 @@
 <script>
 // ISI DI SINI: nomor rekening & nama pemilik. Kosongkan nomor kalau belum mau ditampilkan.
 const REK=[
-  {bank:"BRI",no:"",an:""},
-  {bank:"Mandiri",no:"",an:""}
+  {bank:"BRI",no:"336801005220509",an:"Rinaldi Al Islami"},
+  {bank:"Mandiri",no:"1720002393843",an:"Rinaldi Al Islami"}
 ];
 const $=i=>document.getElementById(i);
 $("L").innerHTML=REK.map((r,i)=>`<div class="card"><span class="bnk">${r.bank}</span><div class="no">${r.no?r.no:"Belum diisi"}</div><div class="an">${r.an?"a.n. "+r.an:""}</div><button class="btn" data-i="${i}" ${r.no?"":"disabled"}>Salin nomor ${r.bank}</button></div>`).join("");

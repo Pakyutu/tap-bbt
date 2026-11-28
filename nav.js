@@ -8,11 +8,10 @@
     wl:'<path d="M4 6h16M4 12h16M4 18h10"/>',
     kalk:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',
     cst:'<path d="M4 12l5 5L20 6"/><path d="M4 6h7M4 18h4"/>',
-    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
-    sup:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'
   };
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg>'};
- var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"],["support.html","Support","Dukung pengembangan aplikasi","sup"]];
+ var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"]];
  var main=[["index.html","Beranda","home"],["digipos.html","DIGIPOS","dg"],["penjualan.html","Penjualan","pj"]];
  var css=''
  +'#bbtnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto;border-radius:20px;border:1px solid var(--bd,#ECEDF1);background:color-mix(in srgb,var(--card,#fff) 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 16px 34px -18px rgb(0 0 0 / .5);padding:6px}'
@@ -48,6 +47,7 @@
  tb.addEventListener("click",function(){var n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("theme2",n)}catch(_){}tl()});
  sh.querySelector(".pn").appendChild(tb);
  document.getElementById("bbttl").addEventListener("click",function(){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}sh.classList.add("open")});
+  try{var h2=sh.querySelector("h2"),tp=0,tt=0;h2.addEventListener("click",function(){var t=Date.now();tp=(t-tt>2500)?1:tp+1;tt=t;if(tp>=5){tp=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}location.href="support.html"}})}catch(_){}
  sh.querySelector(".ov").addEventListener("click",function(){sh.classList.remove("open")});
  addEventListener("keydown",function(e){if(e.key==="Escape")sh.classList.remove("open")});
  var off=document.createElement("div");off.id="bbtoff";off.setAttribute("data-html2canvas-ignore","true");off.textContent="Mode offline · data tersimpan";document.body.appendChild(off);
