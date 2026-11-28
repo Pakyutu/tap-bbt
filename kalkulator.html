@@ -55,7 +55,7 @@ function draw(){const k=$('q').value.trim().toLowerCase();
       <div class="st"><button data-d="-1">−</button><input data-q inputmode="numeric" value="${q||''}" placeholder="0"><button data-d="1">+</button></div>
       <div class="sb"><span class="qk">${[10,50,100].map(v=>`<button data-a="${v}">+${v}</button>`).join('')}</span><span>${q?`<b>${rp(q*h)}</b>`:''}</span></div></div>`}).join('')||'<div class="sub">Produk tidak ditemukan.</div>';tot()}
 function tot(){const R=rows(),q=R.reduce((s,x)=>s+x.q,0),sub=R.reduce((s,x)=>s+x.q*x.h,0),t=Math.max(0,sub-S.ds);
-  $('tq').textContent=`${nf(q)} pcs · ${R.length} produk`;$('tt').textContent=rp(t);$('dsx').textContent=S.ds?`subtotal ${rp(sub)} − diskon ${rp(S.ds)}`:'';
+  $('tq').textContent=`${nf(q)} pcs · ${R.length} produk`;$('tt').textContent=rp(t);$('dsx').innerHTML=S.ds>sub&&S.ds?'<b style="color:var(--ac)">⚠ Diskon melebihi subtotal ('+rp(sub)+')</b>':S.ds?`subtotal ${rp(sub)} − diskon ${rp(S.ds)}`:'';
   $('kb').innerHTML=S.by?(S.by>=t?`Kembali <b style="color:var(--ok)">${rp(S.by-t)}</b>`:`Kurang <b style="color:var(--ac)">${rp(t-S.by)}</b>`):'';
   const r=[t,Math.ceil(t/50000)*50000,Math.ceil(t/100000)*100000,Math.ceil(t/500000)*500000].filter((v,i,a)=>v>0&&a.indexOf(v)===i);
   $('byq').innerHTML=t?`<button class="btn s" data-by="${t}">Uang pas</button>`+r.slice(1).map(v=>`<button class="btn s" data-by="${v}">${rp(v)}</button>`).join(''):'';save();return{R,q,sub,t}}
