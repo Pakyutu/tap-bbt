@@ -18,6 +18,12 @@
   .sfc button,.chp button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13px;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .sfc button.on,.chp button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
   .chp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}.chp::-webkit-scrollbar{display:none}
+  .chp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;margin:0 0 12px}
+  .chp button{min-height:46px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.25;padding:6px 7px;white-space:normal;text-align:center}
+  .chp button:nth-child(2),.chp button:nth-child(4){background:color-mix(in srgb,var(--negative) 10%,var(--card));border-color:color-mix(in srgb,var(--negative) 28%,var(--card));color:var(--negative)}
+  .chp button:nth-child(3),.chp button:nth-child(5){background:color-mix(in srgb,var(--positive) 10%,var(--card));border-color:color-mix(in srgb,var(--positive) 26%,var(--card));color:var(--positive)}
+  .chp button:nth-child(6){background:color-mix(in srgb,var(--warning) 12%,var(--card));border-color:color-mix(in srgb,var(--warning) 28%,var(--card));color:var(--warning)}
+  .chp button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
   html body .row #q{flex:1 1 100%!important;min-width:0!important}
   .more{display:block;width:100%;margin-top:10px;border:1px dashed var(--bd);background:none;color:var(--mu);border-radius:12px;padding:9px;font:inherit;font-size:13px;cursor:pointer}
   `;document.head.appendChild(css);
@@ -50,7 +56,7 @@
   const oO=R.out;
   if(oO)R.out=function(){
     let h=oO.apply(this,arguments);
-    const C=[['all','Semua'],['noreg','Belum OA '+L.a],['reg','Sudah OA '+L.a],['nobyu','Belum OA '+L.b],['byu','Sudah OA '+L.b],['nol','Belum ada ST']];
+    const sa=L.sa||L.a,sb=L.sb||L.b;const C=[['all','Semua'],['noreg','Belum OA '+sa],['reg','Sudah OA '+sa],['nobyu','Belum OA '+sb],['byu','Sudah OA '+sb],['nol','Belum ada ST']];
     const chips=`<div class="chp">${C.map(([v,l])=>`<button data-ost="${v}" class="${st.ost===v?'on':''}">${esc(l)}</button>`).join('')}</div>`;
     h=h.replace('<select id="ost"','<select id="ost" hidden');
     h=h.replace(/(<div class="row"><input type="search")/,chips+'$1');
