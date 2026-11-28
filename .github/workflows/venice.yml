@@ -1,0 +1,19 @@
+name: Venice edit
+on:
+  workflow_dispatch:
+    inputs:
+      perintah: {description: "Apa yang mau diubah", required: true}
+      model: {description: "Model Venice", default: "llama-3.3-70b"}
+permissions: {contents: write, pull-requests: write}
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/venice_edit.py "$PERINTAH" "$MODEL"
+        env: {VENICE_API_KEY: "${{ secrets.VENICE_API_KEY }}", PERINTAH: "${{ inputs.perintah }}", MODEL: "${{ inputs.model }}"}
+      - run: |
+          git config user.name venice-bot; git config user.email venice-bot@users.noreply.github.com
+          b=venice/$(date +%Y%m%d-%H%M%S); git checkout -b $b; git add -A; git commit -m "Venice: $PERINTAH"; git push origin $b
+          gh pr create --title "Venice: $PERINTAH" --body "Perubahan otomatis dari Venice AI. Cek dulu sebelum merge." --base main --head $b
+        env: {GH_TOKEN: "${{ github.token }}", PERINTAH: "${{ inputs.perintah }}"}
