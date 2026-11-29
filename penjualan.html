@@ -831,7 +831,6 @@ $('outwa').onclick=()=>{const r=LASTOUT||[],fl=[S.kec,S.sf,S.kat,S.pjp].filter(B
 function fsSync(){const on=!!document.fullscreenElement;$('fsbtn').innerHTML=on?'⤢<span class="shtx"> Keluar layar penuh</span>':'⛶<span class="shtx"> Layar penuh</span>'}
 $('fsbtn').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{const el=document.documentElement;if(!el.requestFullscreen)throw 0;await el.requestFullscreen()}}catch(e){toast('Layar penuh tidak didukung di tampilan ini. Coba buka di browser laptop, atau putar HP ke samping.')}fsSync()};
 document.addEventListener('fullscreenchange',fsSync);
-{let fsAuto=0;const fsFirst=e=>{if(fsAuto++||e.target.closest('#fsbtn'))return;const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(fsSync).catch(()=>{})};document.addEventListener('pointerdown',fsFirst,{capture:true,once:false})}
 $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclose').onclick=()=>$('wamodal').classList.remove('open');$('wamodal').onclick=e=>{if(e.target.id==='wamodal')$('wamodal').classList.remove('open')};
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
 document.addEventListener('click',e=>{const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined)S.kat=b.dataset.fk;else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
