@@ -1,0 +1,2 @@
+Sumber: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (folder .claude/skills/ui-ux-pro-max, commit 968fb31), lisensi MIT.
+Disalin tanpa scripts/tests. Dipasang untuk panduan desain UI dashboard tap-bbt.
