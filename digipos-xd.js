@@ -24,7 +24,7 @@ const XD={"d":"21 Nov","o":{"1201019286":["Outlet Nation Wide Level 13",4800000,
     return `<div class="card"><h3>🎯 Extra Dealing Misi</h3><div class="sub">Data ${es(XD.d)} 2026. Outlet yang berhak = sudah ikut Dealing Misi bulan ini. Outlet harus <b>klik ikut Extra Dealing</b> supaya dapat insentif tambahan. Ikut filter SF/Kecamatan/PJP di atas.</div>
       <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet berhak</div><div class="v">${n}</div><div class="s">ikut Dealing Misi</div></div>
       <div class="k"><div class="t">Sudah klik</div><div class="v">${ik}</div><div class="s">${n?Math.round(ik/n*100):0}% dari yang berhak</div></div>
-      <div class="k"><div class="t">Belum klik</div><div class="v dn">${n-ik}</div><div class="s">perlu didorong SF</div></div>
+      <div class="k"><div class="t">Belum klik</div><div class="v dn">${n-ik}</div><div class="s">perlu di-push SF</div></div>
       <div class="k"><div class="t">Potensi insentif</div><div class="v">${rp(pot)}</div><div class="s">kalau semua yang belum klik ikut & tembus</div></div></div></div>
       <div class="card tw" style="margin-top:12px"><h3>Per SF</h3><table class="xd-t"><tr><th class="l">SF</th><th>Berhak</th><th>Klik</th><th>Belum</th><th>Potensi</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${n}</td><td>${ik}</td><td>${n-ik}</td><td>${rp(pot)}</td></tr></table></div>

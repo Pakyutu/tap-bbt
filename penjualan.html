@@ -739,7 +739,7 @@ function healthCard(rs){
   if(!parts.length)return '';
   const wt=parts.reduce((s,p)=>s+p[3],0),sc=Math.round(parts.reduce((s,p)=>s+p[1]*p[3],0)/wt);
   const scd=mom!=null&&mom<0?Math.min(sc,69):sc;  // MoM TAP minus tidak boleh berskor/berlabel Sehat
-  let st=scd>=70?['Sehat','up']:scd>=40?['Waspada','warn']:['Kritis','dn'];
+  let st=scd>=70?['On Track','up']:scd>=40?['Watch','warn']:['Butuh Push','dn'];
   const R=46,C=Math.PI*R,off=C*(1-scd/100);
   const g=`<svg viewBox="0 0 120 70" width="132" height="77" role="img" aria-label="Skor ${scd}"><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--soft)" stroke-width="11" stroke-linecap="round"/><path class="gz" d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--${st[1]})" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--c:${C.toFixed(1)}"/><text x="60" y="56" text-anchor="middle" class="gnum">${scd}</text></svg>`;
   return `<div class="card health"><div class="hg">${g}<div><div class="k-t">Skor kesehatan TAP</div><div class="hst ${st[1]}">${st[0]}</div><div class="sub">${S.prod} · ${per('Nov')}</div></div></div><div class="hparts">${parts.map(p=>`<div class="hp"><div class="hpl"><span>${p[0]}</span><b>${p[2]}</b></div><div class="hbar"><i style="width:${Math.round(p[1])}%;background:var(--${p[1]>=70?'up':p[1]>=40?'warn':'dn'})"></i></div></div>`).join('')}</div>${lp}</div>`;
