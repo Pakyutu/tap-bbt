@@ -417,20 +417,32 @@ function rRing(rs){
   const a=agg(rs);const k=days();const od=wd(2026,9,k),nd=wd(2026,10,k);
   const PPt=NG()?null:((D.P||{})[PKY()]||{})[rb()],tp=PPt&&PPt.tap,tg=tp&&tp.m1>0?tp.mtd-tp.m1:null;  // MoM TAP resmi (hari = cutoff outlet)
   
-  let h=alertBar(rs)+healthCard(rs)+`<div class="kpi">
+  const sg=v=>(v>0?'+':(v<0?'−':''))+f(Math.abs(v));
+  let h=alertBar(rs)+healthCard(rs);
+  if(tg!=null){
+    const lo=tp.m1-a.o,ln=tp.mtd-a.n;
+    h+=`<div class="kpi">
+  <div class="k"><div class="t">Gap MoM TAP</div><div class="v ${cls(tg)}">${sg(tg)}</div><div class="s">${pcs(tp.mtd,tp.m1)} · SURYA</div></div>
+  <div class="k"><div class="t">${per('Nov')} TAP</div><div class="v">${f(tp.mtd)}</div><div class="s">${unit()} · ${f(tp.mtd/k)}/hari</div></div>
+  <div class="k"><div class="t">${per('Okt')} TAP</div><div class="v">${f(tp.m1)}</div><div class="s">Okt full ${f(tp.full)}</div></div>
+  <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${f(a.aN)} <span class="mu" style="font-size:13px;font-weight:400">/ ${f(a.cnt)}</span></div><div class="s">${per('Okt')}: ${f(a.aO)}</div></div>
+  </div>
+  <div class="card tw"><h3>Asal penjualan</h3><table><tr><th></th><th>${per('Okt')}</th><th>${per('Nov')}</th><th>Gap</th></tr>
+  <tr><td>Outlet PJP</td><td>${f(a.o)}</td><td>${f(a.n)}</td>${g(a.gap)}</tr>
+  <tr><td>Luar PJP</td><td>${f(lo)}</td><td>${f(ln)}</td>${g(ln-lo)}</tr>
+  <tr class="tot"><td><b>Total TAP</b></td><td><b>${f(tp.m1)}</b></td><td><b>${f(tp.mtd)}</b></td>${g(tg)}</tr></table><div class="sub">Total TAP dari SURYA. Luar PJP = total TAP − outlet PJP.</div></div>`;
+  }else h+=`<div class="kpi">
   <div class="k"><div class="t">${per('Nov')}</div><div class="v">${f(a.n)}</div><div class="s">${unit()} · rata-rata ${f(a.n/k)}/hari</div></div>
   <div class="k"><div class="t">${per('Okt')}</div><div class="v">${f(a.o)}</div><div class="s">${f(a.o/k)}/hari</div></div>
-  <div class="k"><div class="t">Gap MoM (outlet PJP)</div><div class="v ${cls(a.gap)}">${a.gap>0?'+':(a.gap<0?'−':'')}${f(Math.abs(a.gap))}</div><div class="s">${pcs(a.n,a.o)}</div></div>
-  ${tg==null?'':`<div class="k"><div class="t">MoM TAP (SURYA)</div><div class="v ${cls(tg)}">${tg>0?'+':(tg<0?'−':'')}${f(Math.abs(tg))}</div><div class="s">${pcs(tp.mtd,tp.m1)} · total TAP termasuk luar PJP</div></div>`}
-  <div class="k"><div class="t">Oktober full</div><div class="v">${f(a.full)}</div><div class="s">vs Sep ${pcs(a.full,a.sep)}</div></div>
+  <div class="k"><div class="t">Gap MoM</div><div class="v ${cls(a.gap)}">${sg(a.gap)}</div><div class="s">${pcs(a.n,a.o)}</div></div>
   <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${f(a.aN)} <span class="mu" style="font-size:13px;font-weight:400">/ ${f(a.cnt)}</span></div><div class="s">${per('Okt')}: ${f(a.aO)} · Okt full: ${f(a.aF)}</div></div>
   </div>`;
   h+=dailyChart(rs);
-  h+=`<div class="card"><h3>Tren bulanan ${S.prod} (${unit()})</h3>${barChart(a)}<div class="sub">*Nov = MTD ${per('Nov')}${S.prod==='PV'?'. Agustus PV kemungkinan datanya tidak lengkap (banyak outlet nol).':''}</div></div>`;
+  h+=`<div class="card"><h3>Tren bulanan ${S.prod} · outlet PJP</h3>${barChart(a)}<div class="sub">*Nov = MTD ${per('Nov')}${S.prod==='PV'?'. Agustus PV kemungkinan datanya tidak lengkap (banyak outlet nol).':''}</div></div>`;
   const K=group(rs,'kat').filter(x=>x.k!=='–').sort((a,b)=>a.k<b.k?1:-1);
   const P=group(rs,'pjp').filter(x=>x.k!=='–').sort((a,b)=>PJP.indexOf(a.k)-PJP.indexOf(b.k));
-  h+=`<div class="grid2"><div class="card tw"><h3>Top 20 vs Reguler</h3><table><tr><th>Kategori</th><th>Outlet</th><th>Okt full</th><th>Gap</th><th>MoM</th></tr>${K.map(x=>`<tr class="cl" data-k="kat" data-v="${x.k}"><td>${x.k}</td><td>${x.cnt}</td><td>${f(x.full)}</td>${g(x.gap)}${pc(x.n,x.o)}</tr>`).join('')}</table></div>
-  <div class="card tw"><h3>Per hari kunjungan (PJP)</h3><table><tr><th>PJP</th><th>${per('Okt')}</th><th>${per('Nov')}</th><th>Gap</th></tr>${P.map(x=>`<tr class="cl" data-k="pjp" data-v="${x.k}"><td>${x.k}</td><td>${f(x.o)}</td><td>${f(x.n)}</td>${g(x.gap)}</tr>`).join('')}</table></div></div>`;
+  h+=`<div class="grid2"><div class="card tw"><h3>Top 20 vs Reguler · outlet PJP</h3><table><tr><th>Kategori</th><th>Outlet</th><th>Okt full</th><th>Gap</th><th>MoM</th></tr>${K.map(x=>`<tr class="cl" data-k="kat" data-v="${x.k}"><td>${x.k}</td><td>${x.cnt}</td><td>${f(x.full)}</td>${g(x.gap)}${pc(x.n,x.o)}</tr>`).join('')}</table></div>
+  <div class="card tw"><h3>Per hari kunjungan · outlet PJP</h3><table><tr><th>PJP</th><th>${per('Okt')}</th><th>${per('Nov')}</th><th>Gap</th></tr>${P.map(x=>`<tr class="cl" data-k="pjp" data-v="${x.k}"><td>${x.k}</td><td>${f(x.o)}</td><td>${f(x.n)}</td>${g(x.gap)}</tr>`).join('')}</table></div></div>`;
   if(hasD()){
     const o6=rs.filter(r=>r.d6>0);const bp=group(o6,'pjp').sort((a,b)=>PJP.indexOf(a.k)-PJP.indexOf(b.k));
     h+=`<div class="card tw"><h3>Order tanggal ${rb()} Nov (${dn(rb())}): ${f(o6.length)} outlet, ${f(o6.reduce((s,r)=>s+r.d6,0))} ${unit()}</h3><div class="sub" style="margin-bottom:6px">${rb()>1?`Dihitung dari selisih data ${rb()} Nov dan ${rb()-1} Nov.`:'Data 1 Nov.'} Jumlah outlet per hari PJP:</div>${bp.map(x=>`<span class="chip">${x.k}: ${x.cnt}</span>`).join('')||'<span class="mu">Tidak ada</span>'}<div class="sub" style="margin-top:6px">Order terbanyak di hari kunjungan SF, tapi bisa di luar jadwal.</div></div>`;
@@ -490,7 +502,7 @@ function rPet(){
   const tr=(r,sub)=>`<tr${sub?' class="mu" style="font-size:12px"':''}><td>${sub?'&nbsp;&nbsp;↳ ':''}${esc(r._ds?r.nm:tc(r.nm))}</td><td>${f(r.full)}</td><td>${f(r.m1)}</td><td>${f(r.mtd)}</td>${gg(r.mtd-r.m1)}${r.m1?pc(r.mtd,r.m1):`<td class="mu">${T.m1===0?'–':'baru'}</td>`}${prev?(()=>{const v=today(r);return `<td>${v>0?f(v):'<span class="mu">0</span>'}</td>`})():''}${pa?`<td>${f(rng(r))}</td>`:''}<td>${f(r.stok)}</td>${sd(r)}</tr>`;
   const body=list.map(r=>tr(r)+(r._ds?ds.map(x=>tr(x,true)).join(''):'')).join('');
   const tt=today({nm:'__',mtd:T.mtd});
-  $('p-pet').innerHTML=`${ctl}${lead}<div class="note">Sumber: laporan <b>MoM Sales Tap</b> per petugas, <b>${S.prod}${VA?' '+VN:''}</b> cutoff <b>${N} Nov</b>.${T.m1===0?' <b>M-1 (Oktober) kosong di laporan ini</b>, jadi gap dan MoM tidak bisa dibaca.':''} Ikut tanggal akhir (s.d.); kalau tanggal awal diisi, ada kolom penjualan rentang ${A0}–${N} Nov${noR?' (laporan '+(A0-1)+' Nov belum ada, kolom tidak tampil)':''}. Laporan tersedia: ${days.map(d=>d+' Nov').join(', ')}. Kolom 1–${N} = MTD sejak tgl 1. Tidak ikut filter, dan beda sumber dari data outlet: laporan ini mencatat siapa yang menjual.</div>
+  $('p-pet').innerHTML=`${ctl}${lead}<div class="note">SURYA MoM Sales Tap, <b>${S.prod}${VA?' '+VN:''}</b> cutoff <b>${N} Nov</b>.${T.m1===0?' <b>M-1 (Oktober) kosong di laporan ini</b>, jadi gap dan MoM tidak bisa dibaca.':''}${noR?' Laporan '+(A0-1)+' Nov belum ada.':''} Mencatat siapa yang menjual, termasuk luar PJP.</div>
   <div class="kpi" style="margin-top:12px"><div class="k"><div class="t">Total TAP 1–${N} Nov</div><div class="v">${f(T.mtd)}</div><div class="s">${f(T.daily)}/hari</div></div><div class="k"><div class="t">1–${N} Okt</div><div class="v">${f(T.m1)}</div><div class="s">Okt full ${f(T.full)}</div></div><div class="k"><div class="t">Gap</div><div class="v ${z?'mu':cls(T.mtd-T.m1)}">${z?'–':(T.mtd-T.m1>0?'+':'−')+f(Math.abs(T.mtd-T.m1))}</div><div class="s">${z?'M-1 kosong':pcs(T.mtd,T.m1)}</div></div>${prev?`<div class="k"><div class="t">Jual tanggal ${N} Nov</div><div class="v">${f(T.mtd-prev.tap.mtd)}</div><div class="s">vs laporan ${N-1} Nov</div></div>`:''}<div class="k"><div class="t">Stok gudang</div><div class="v">${f(T.stok)}</div><div class="s">${T.days} hari${bo?' · BO '+f(bo.stok):''}</div></div></div>
   <div class="card tw"><table><tr><th>Petugas</th><th>Okt full</th><th>1–${N} Okt</th><th>1–${N} Nov</th><th>Gap (pcs)</th><th>MoM</th>${prev?`<th>Jual ${N} Nov</th>`:''}${pa?`<th>Jual ${A0}–${N} Nov</th>`:''}<th>Stok SF</th><th>Stock days</th></tr>${body}<tr class="tot"><td>Total TAP</td><td>${f(T.full)}</td><td>${f(T.m1)}</td><td>${f(T.mtd)}</td>${gg(T.mtd-T.m1)}${pc(T.mtd,T.m1)}${prev?`<td>${f(T.mtd-prev.tap.mtd)}</td>`:''}${pa?`<td>${f(T.mtd-pa.tap.mtd)}</td>`:''}<td></td><td></td></tr></table></div>
   <div class="sub">Merah = ≤2 hari (rawan habis) atau ≥15 hari (lambat).</div>`;bindV();
@@ -604,6 +616,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.al[data-act],.
 function dailyChart(rs){
   if(NG())return `<div class="card"><h3>Kumulatif harian</h3><div class="sub">NGRS hanya cutoff ${CN.join(' & ')} Nov, grafik harian belum ada.</div></div>`;
   const ok=[],nv=[],dd=[];for(const d of CP){let o=0,n=0;rs.forEach(r=>{o+=cv(r.ar,OKi(d));n+=cv(r.ar,NVi(d))});ok.push(o);nv.push(n);dd.push(d)}
+  if(CP.length<2)return '';
   const W=640,H=210,L=46,R=70,T=14,B=26,mx=Math.max(...ok,...nv,1);
   const NP=CP.length,X=i=>L+(NP===1?0:i*(W-L-R)/(NP-1)),Y=v=>T+(H-T-B)*(1-v/mx);
   const path=a=>a.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
@@ -617,7 +630,7 @@ function dailyChart(rs){
   dd.forEach((d,i)=>{s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${d}</text>`});
   s+=`<text x="${X(NP-1)+8}" y="${Y(nv[NP-1])+4}" style="fill:var(--bar2);font-weight:600">Nov ${f(nv[NP-1])}</text><text x="${X(NP-1)+8}" y="${Y(ok[NP-1])+(Math.abs(Y(ok[NP-1])-Y(nv[NP-1]))<14?16:4)}">Okt ${f(ok[NP-1])}</text></svg>`;
   const gap=nv[NP-1]-ok[NP-1];
-  return `<div class="card"><h3>Kumulatif harian ${S.prod}: November vs Oktober</h3>${s}<div class="sub">Tebal = Nov, putus-putus = Okt, batang = order harian Nov, area abu = rentang dipilih. Per ${DC} Nov: gap ${sgn(gap)} (${ptx(nv[NP-1],ok[NP-1])}).</div></div>`;
+  return `<div class="card"><h3>Kumulatif harian ${S.prod}: November vs Oktober</h3>${s}<div class="sub">Outlet PJP. Tebal = Nov, putus-putus = Okt, batang = order harian. Per ${DC} Nov: gap ${sgn(gap)} (${ptx(nv[NP-1],ok[NP-1])}).</div></div>`;
 }
 // (1) teks laporan WA
 function waText(){
@@ -731,7 +744,6 @@ function healthCard(rs){
   // MoM TAP resmi = MoM Sales Tap SURYA (total TAP). Data outlet hanya outlet PJP: bisa beda arah bila banyak penjualan ke outlet di luar PJP.
   const tp=I.PP&&I.PP.tap,sur=!!(tp&&tp.m1>0),mom=sur?tp.mtd/tp.m1-1:(a.o?a.n/a.o-1:null);
   if(mom!=null)parts.push([sur?'MoM TAP (SURYA)':'Pertumbuhan MoM',cl(mom,-.2,.2),sur?ptx(tp.mtd,tp.m1):ptx(a.n,a.o),.5]);
-  if(sur&&a.o)parts.push(['MoM tanpa luar PJP (info)',cl(a.n/a.o-1,-.2,.2),ptx(a.n,a.o),0]);
   if(a.aO)parts.push(['Outlet aktif vs Okt',cl(a.aN/a.aO,.8,1.1),`${f(a.aN)} / ${f(a.aO)}`,.3]);
   if(I.PP){const pr=prows(I.PP).filter(r=>r.days!=null&&(r.mtd||r.full));if(pr.length)parts.push(['Stok petugas aman',100*(1-I.lo.length/pr.length),`${pr.length-I.lo.length}/${pr.length} aman`,.2])}
   if(!parts.length)return '';
