@@ -1,0 +1,21 @@
+name: Tes & cek deploy
+on:
+  push:
+  pull_request:
+permissions: {contents: read}
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: tools/requirements-bot.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install -q -r tools/requirements-bot.txt pytest
+      - run: python3 -m pytest tests -q
+      - run: node --test tests/worker.test.mjs
+      - name: Cek sebelum deploy
+        if: github.event_name == 'pull_request'
+        run: python3 tools/cek_deploy.py origin/${{ github.base_ref }}

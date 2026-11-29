@@ -37,3 +37,42 @@ test('POST webhook dengan secret salah ditolak 403', async () => {
   }), env);
   assert.equal(r.status, 403);
 });
+
+// KV palsu berbasis Map untuk menguji rute push.
+function kvPalsu() {
+  const m = new Map();
+  return {
+    m,
+    get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null),
+    put: async (k, v) => { m.set(k, typeof v === 'string' ? v : JSON.stringify(v)); },
+    delete: async (k) => { m.delete(k); },
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }),
+  };
+}
+
+test('GET /vapid membuat kunci sekali lalu selalu sama', async () => {
+  const e = { ...env, PUSH: kvPalsu() };
+  const a = await (await worker.fetch(new Request('https://w.test/vapid'), e)).text();
+  const b = await (await worker.fetch(new Request('https://w.test/vapid'), e)).text();
+  assert.ok(a.length > 20);
+  assert.equal(a, b);
+  assert.ok(e.PUSH.m.has('vapid'));
+});
+
+test('POST /sub menyimpan langganan https dan menolak endpoint non-https', async () => {
+  const e = { ...env, PUSH: kvPalsu() };
+  const ok = await worker.fetch(new Request('https://w.test/sub', {
+    method: 'POST', body: JSON.stringify({ endpoint: 'https://push.example/abc' }),
+  }), e);
+  assert.equal(ok.status, 200);
+  assert.equal([...e.PUSH.m.keys()].filter((k) => k.startsWith('s:')).length, 1);
+  const bad = await worker.fetch(new Request('https://w.test/sub', {
+    method: 'POST', body: JSON.stringify({ endpoint: 'http://push.example/abc' }),
+  }), e);
+  assert.equal(bad.status, 400);
+});
+
+test('rute push tanpa KV PUSH mengembalikan 500', async () => {
+  const r = await worker.fetch(new Request('https://w.test/vapid'), env);
+  assert.equal(r.status, 500);
+});
