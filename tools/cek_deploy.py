@@ -12,7 +12,8 @@ IGNORE_DIR = ('tools/', 'tests/', 'worker/', '.github/')
 NON_APP = {'sw.js', 'status.json', 'CLAUDE.md', 'README.md'}
 # File data yang ditulis skrip tools/ (bukan kode tampilan seperti digipos-bio.js / digipos-nav.js).
 DATA_FILES = {'cekst-data.js', 'cekst-sn.js', 'wl-tap.js', 'penjualan-x.js', 'digipos-cuan.js', 'digipos-cvm.js',
-              'digipos-site.js', 'digipos-sso.js', 'digipos-tj.js', 'digipos-x.js', 'digipos-xd.js'}
+              'digipos-site.js', 'digipos-sso.js', 'digipos-tj.js', 'digipos-x.js', 'digipos-xd.js',
+              'digipos-hq.js'}
 
 
 def git(*a):

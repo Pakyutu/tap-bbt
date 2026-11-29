@@ -377,3 +377,41 @@ def test_klik_misi_tanggal_dari_sel_date(tmp_path):
 def test_tgbot_program_hq_ke_klik_misi():
     src = open(os.path.join(TOOLS, 'tgbot.py')).read()
     assert "'program_hq' in low" in src and 'TANGGAL_DATA=' in src
+
+
+# --- program_hq: Banjir Cuan / Sultan Sahabat / Cuan Renewal dari file Program HQ ---
+import program_hq as ph
+
+
+def _rows(rows):
+    return iter([list(r) for r in rows])
+
+
+def test_hq_banjir_cuan_baris_terbaru_dan_tanggal_maks():
+    H = ['PROGRAM_CODE', 'PROGRAM_NAME', 'CHANNEL', 'PROGRAM_STATUS', 'TRX_DATE', 'PARTICIPANT_ID', 'AREA', 'REGIONAL', 'BRANCH',
+         'CLUSTER_NAME', 'KABUPATEN', 'BASELINE', 'TOTAL_AMOUNT', 'TOTAL_TRX', 'GROWTH', 'STAR', 'ACHIEVEMENT']
+    r = lambda i, d, a: ['G', 'Banjir Cuan Nov', 'DGP', 'AKTIF', d, i, '', '', '', '', '', 100, a, 5, 1.5, 0, 'IN PROGRESS']
+    v, mx, nm = ph.banjir_cuan(_rows([H, r(111, '2026-11-20', 50), r(111, '2026-11-27', 90), r(999, '2026-11-28', 1)]), {'111'})
+    assert v == {'111': [100, 90, 5, 1.5, 0, 'IN PROGRESS']} and mx == datetime.date(2026, 11, 28) and nm == 'Banjir Cuan Nov'
+
+
+def test_hq_sultan_sahabat_kolom_dari_judul():
+    top = [''] * 25 + ['Date', datetime.datetime(2026, 11, 27), 27]
+    H = ['id_outlet'] + [''] * 18 + ['KANDIDAT MISI SULTAN', 'Target', 'PILIHAN PROGRAM', 'Target', 'Target Fix', 'Ach', 'Klik Misi', 'Ach', 'Runrate', 'Ket', 'Star']
+    H[18] = 'PROGRAM_NAME'
+    row = [111] + [''] * 17 + ['Sultan Sahabat', 'SAHABAT-1', 15000000, 'MISI', 15000000, 15000000, 9000000, 1, 0.6, 0.67, '50-99,9%', 0]
+    v, mx, nm = ph.sultan_sahabat(_rows([top, H, row]), {'111'})
+    assert v == {'111': ['SAHABAT-1', 15000000, 9000000, 1, 0.67, '50-99,9%', 0]} and mx == datetime.date(2026, 11, 27)
+
+
+def test_hq_cuan_renewal_blok_per_outlet():
+    top = [''] * 16 + ['PROGRAM_NAME', 'RENEWAL Cuan Digistar'] + [''] * 26 + ['judul', '', '', 'update', datetime.datetime(2026, 11, 28)]
+    H = ['PROGRAM_CODE', 'TOTALREV', 'TOTALTRX'] + [''] * 19 + ['id_outlet', 'area', 'regional', 'branch', 'cluster', 'kabupaten', 'Rev', 'oa rev', 'Trx', 'Star Poin', 'trx CVM', 'oa cvm']
+    row = ['RTP', 73000, 1] + [''] * 19 + [111, '', '', '', '', '', 591995, 1, 16, 15000, 10, 1]
+    v, mx, nm = ph.cuan_renewal(_rows([top, H, row, ['RTP', 1, 1]]), {'111'})
+    assert v == {'111': [591995, 1, 16, 15000, 10, 1]} and mx == datetime.date(2026, 11, 28) and nm == 'RENEWAL Cuan Digistar'
+
+
+def test_tgbot_program_hq_jalankan_semua_program():
+    src = open(os.path.join(TOOLS, 'tgbot.py')).read()
+    assert "return proses_hq(nm,dst)" in src and "tools/program_hq.py" in src and 'def stat_tambah' in src

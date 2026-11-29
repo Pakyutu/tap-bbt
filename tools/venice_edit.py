@@ -3,7 +3,7 @@
 Hanya menyentuh file kode (html/js/css) - bukan file data, status.json, sw.js. Hasil: edit di working tree (workflow lalu membuka PR)."""
 import sys,os,re,json,glob,urllib.request
 URL='https://api.venice.ai/api/v1/chat/completions'
-DATA=re.compile(r'^(data-.*|cekst-data|digipos-(cvm|tj|cuan|xd|sso|so|bio|kunj|bc)|penjualan-(x|tgt)|wl-tap|c128|qr)\.js$')
+DATA=re.compile(r'^(data-.*|cekst-data|digipos-(cvm|tj|cuan|xd|sso|so|bio|kunj|bc|hq)|penjualan-(x|tgt)|wl-tap|c128|qr)\.js$')
 def file_kode():
     return [f for f in sorted(glob.glob('*.html')+glob.glob('*.js')+glob.glob('*.css')) if f!='sw.js' and not DATA.match(f)]
 def ask(system,user,model,key):

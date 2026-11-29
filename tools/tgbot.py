@@ -131,6 +131,28 @@ def ver_label(d,iso):
     t=re.sub(r'update \d+ Nov 2026',f'update {d} Nov 2026',t)
     now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)
     t=re.sub(r'"VER":"[^"]*"',f'"VER":"{iso}-{now:%H%M}"',t,count=1);f.write_text(t)
+def stat_tambah(name,iso,g='DIGIPOS'):
+    """Perbarui tanggal status; tambahkan item baru bila belum ada (program baru)."""
+    p=R/'status.json';j=json.loads(p.read_text())
+    it=next((i for i in j['items'] if i['n']==name),None)
+    if it:it['d']=iso;it.pop('c',None)
+    else:j['items'].append({'g':g,'n':name,'d':iso})
+    p.write_text(json.dumps(j,ensure_ascii=False,indent=0).replace('\n ','\n'))
+def proses_hq(nm,dst):
+    """File Program HQ Regional Sumbagteng: Klik Misi (klik_misi.py) + Banjir Cuan/Sultan Sahabat/Cuan Renewal (program_hq.py).
+    Status tiap program memakai tanggal data dari isi file."""
+    PY=sys.executable;hasil=[]
+    for sc,lbl in (('tools/klik_misi.py','Klik Misi'),('tools/program_hq.py','Banjir Cuan · Sultan Sahabat · Cuan Renewal')):
+        rc,out=run_p([PY,sc,str(dst)],'menghitung '+lbl)
+        if rc:hasil.append(f'❌ {lbl}: '+(out.splitlines()[-1][:200] if out else 'gagal'));continue
+        for m in re.finditer(r'^STATUS=([^=\n]+)=(\d{4}-\d\d-\d\d)$',out,re.M):stat_tambah(m.group(1),m.group(2))
+        tm=re.search(r'TANGGAL_DATA=(\d{4}-\d\d-\d\d)',out)
+        if tm and sc.endswith('klik_misi.py'):stat_tambah('Klik Misi',tm.group(1))
+        hasil+=[l for l in out.splitlines() if l.startswith(('✅','➖','❌'))] or ['✅ '+(out.splitlines()[-1][:200] if out else lbl)]
+    pg('⏳ 96% · menyimpan & deploy')
+    ok,_=run(['git','diff','--quiet'])
+    if ok==0:pg(f'➖ {nm}: tidak ada perubahan data.\n'+'\n'.join(hasil));return False
+    pg(f'✅ 100% · {nm} (tayang ±1 mnt)\n'+'\n'.join(hasil));return True
 def run_p(cmd,label,a=30,b=92):
     # jalankan perintah sambil menaikkan persen 1-demi-1 di pesan Telegram supaya terlihat berjalan
     import threading,time
@@ -285,6 +307,7 @@ def proses(msg):
         ok,_=run(['git','diff','--quiet'])
         if ok==0:pg(f'➖ {nm}: tidak ada perubahan data.');return False
         pg(f'✅ 100% · Cek WL dibangun (data sampai {iso}) — tayang ±1 mnt');return True
+    if kind=='hq':return proses_hq(nm,dst)
     if kind=='txt':cmd=[PY,sc,str(dst)]+extra
     elif kind=='o':cmd=[PY,sc,extra[0],str(dst)]
     elif kind=='d':cmd=[PY,sc,str(dst),str(d)]
@@ -293,9 +316,6 @@ def proses(msg):
     rc,out=run_p(cmd,'menghitung data')
     if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal')+'\n(paste tidak sesuai format? Kalau ragu, lewat sesi Claude)');return False
     note=''
-    if kind=='hq':  # tanggal data dari isi file (sel Date/update), bukan tanggal kirim
-        tm=re.search(r'TANGGAL_DATA=(\d{4})-(\d\d)-(\d\d)',out)
-        if tm:iso=tm.group(0).split('=')[1];d=int(tm.group(3));lab=f'{d} {BLN[int(tm.group(2))-1]}'
     if kind=='dm1':  # program yang kolomnya kosong di file ditahan detail_outlet.py: statusnya jangan ikut diperbarui
         hm=re.search(r'data lama dipertahankan: (.+)',out)
         if hm:held=[x.strip() for x in hm.group(1).split(',')];st=[x for x in st if x not in held];note=' · ⚠️ kosong di file, tetap data lama: '+', '.join(held)
