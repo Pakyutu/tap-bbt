@@ -726,12 +726,16 @@ function spark(m,w=78,h=22){const v=m.filter(x=>x!=null),mx=Math.max(...v,1),mn=
 function healthCard(rs){
   const I=ins(rs),a=I.a;const cl=(x,lo,hi)=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
   const parts=[];
-  if(a.o)parts.push(['Pertumbuhan MoM',cl(a.n/a.o-1,-.2,.2),`${ptx(a.n,a.o)}`,.5]);
+  // MoM TAP resmi = MoM Sales Tap SURYA (total TAP). Data outlet hanya outlet PJP: bisa beda arah bila banyak penjualan ke outlet di luar PJP.
+  const tp=I.PP&&I.PP.tap,sur=!!(tp&&tp.m1>0),mom=sur?tp.mtd/tp.m1-1:(a.o?a.n/a.o-1:null);
+  if(mom!=null)parts.push([sur?'MoM TAP (SURYA)':'Pertumbuhan MoM',cl(mom,-.2,.2),sur?ptx(tp.mtd,tp.m1):ptx(a.n,a.o),.5]);
+  if(sur&&a.o)parts.push(['MoM outlet PJP (info)',cl(a.n/a.o-1,-.2,.2),ptx(a.n,a.o),0]);
   if(a.aO)parts.push(['Outlet aktif vs Okt',cl(a.aN/a.aO,.8,1.1),`${f(a.aN)} / ${f(a.aO)}`,.3]);
   if(I.PP){const pr=prows(I.PP).filter(r=>r.days!=null&&(r.mtd||r.full));if(pr.length)parts.push(['Stok petugas aman',100*(1-I.lo.length/pr.length),`${pr.length-I.lo.length}/${pr.length} aman`,.2])}
   if(!parts.length)return '';
   const wt=parts.reduce((s,p)=>s+p[3],0),sc=Math.round(parts.reduce((s,p)=>s+p[1]*p[3],0)/wt);
-  const st=sc>=70?['Sehat','up']:sc>=40?['Waspada','warn']:['Kritis','dn'];
+  let st=sc>=70?['Sehat','up']:sc>=40?['Waspada','warn']:['Kritis','dn'];
+  if(mom!=null&&mom<0&&st[0]==='Sehat')st=['Waspada','warn'];  // MoM TAP minus tidak boleh berlabel Sehat
   const R=46,C=Math.PI*R,off=C*(1-sc/100);
   const g=`<svg viewBox="0 0 120 70" width="132" height="77" role="img" aria-label="Skor ${sc}"><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--soft)" stroke-width="11" stroke-linecap="round"/><path class="gz" d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--${st[1]})" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--c:${C.toFixed(1)}"/><text x="60" y="56" text-anchor="middle" class="gnum">${sc}</text></svg>`;
   return `<div class="card health"><div class="hg">${g}<div><div class="k-t">Skor kesehatan TAP</div><div class="hst ${st[1]}">${st[0]}</div><div class="sub">${S.prod} · ${per('Nov')}</div></div></div><div class="hparts">${parts.map(p=>`<div class="hp"><div class="hpl"><span>${p[0]}</span><b>${p[2]}</b></div><div class="hbar"><i style="width:${Math.round(p[1])}%;background:var(--${p[1]>=70?'up':p[1]>=40?'warn':'dn'})"></i></div></div>`).join('')}</div></div>`;
