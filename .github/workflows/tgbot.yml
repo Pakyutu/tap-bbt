@@ -14,14 +14,14 @@ jobs:
           for i in $(seq 1 400); do
             n=$(gh api "repos/${{ github.repository }}/actions/workflows/tgbot.yml/runs?per_page=30" --jq "[.workflow_runs[]|select(.id<${{ github.run_id }} and (.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\"))]|length")
             [ "$n" = "0" ] && exit 0
-            sleep 15
+            sleep 5
           done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: tools/requirements-bot.txt}
       - uses: actions/cache/restore@v4
         with: {path: .inbox, key: inbox-none, restore-keys: 'inbox-'}
-      - run: pip install -q openpyxl gdown telethon
+      - run: pip install -q -r tools/requirements-bot.txt
       - run: python3 tools/tgbot.py
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
