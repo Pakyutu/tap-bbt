@@ -227,8 +227,9 @@ def proses(msg):
         sc,st,extra,kind='tools/detail_outlet.py',['CVM','Biometrik','Renewal By.U','Titip Jual'],[],'dm1'
     else:
         rt=next((x for x in RT if x[0] in low),None)
-        if not rt:say(f'File "{nm}" belum dikenali bot (butuh sesi Claude).');return False
-        sc,st,extra,kind='tools/'+rt[1],rt[2],[lab],'f'
+        if not rt and ext in('.xlsx','.xlsm','.csv'):sc,st,extra,kind='tools/xlsx_struktur.py',[],[],'unk'  # file baru: unduh & catat strukturnya
+        elif not rt:say(f'File "{nm}" belum dikenali bot (butuh sesi Claude).');return False
+        else:sc,st,extra,kind='tools/'+rt[1],rt[2],[lab],'f'
     if kind=='st' and re.search(r'oct|okt|sep|agu|aug',low):
         PG[0]=ACK;pg(f'➖ {nm}: ini file bulan lalu, bukan data berjalan. Tidak dimasukkan supaya data Nov tidak tertimpa (kalau perlu, lewat sesi Claude).');return False
     BIG=bool(doc and not doc.get('_url') and doc.get('file_size',0)>19*1024*1024)
@@ -250,6 +251,12 @@ def proses(msg):
         dst.write_bytes(retry(lambda:urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{fp}',timeout=120).read()))
     else:dst.write_text(body,encoding='utf-8')
     pg(f'⏳ 25% · {nm} terunduh')
+    if kind=='unk':  # belum dikenali: simpan struktur (sheet + judul kolom, tanpa data lengkap) ke repo agar bisa dipetakan di sesi Claude
+        rc,out=run([PY,sc,str(dst)])
+        if rc:pg(f'❌ {nm} belum dikenali dan tidak bisa dibaca: '+(out.splitlines()[-1][:200] if out else 'gagal'));return False
+        D_=R/'inbox-struktur';D_.mkdir(exist_ok=True);(D_/(re.sub(r'[^\w.\-]+','_',nm)+'.txt')).write_text(out+'\n',encoding='utf-8')
+        pg(f'➖ {nm} belum dikenali bot. Struktur file dicatat di repo (inbox-struktur/) supaya bisa dipetakan lewat sesi Claude.\n\n'+out[:3000])
+        return False
     if kind=='inbox':
         INB=R/'.inbox';INB.mkdir(exist_ok=True)
         if extra[0]=='wlx':  # tentukan WL utama / tambahan dari isi (nama sheet), bukan nama file

@@ -340,3 +340,24 @@ def test_calamine_sama_dengan_openpyxl(tmp_path):
     p = str(tmp_path / 'raw.xlsx'); wb.save(p)
     a, b = cb._baca(p, 'calamine'), cb._baca(p, 'openpyxl')
     assert a == b and len(b[0]) > 100
+
+
+# --- xlsx_struktur: file baru yang belum dikenali bot ---
+import xlsx_struktur
+
+
+def test_struktur_ringkas_sheet_dan_judul(tmp_path):
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Cuan PV'
+    ws.append(['Judul program']); ws.append([]); ws.append(['ID Outlet', 'OA', 'trx'])
+    for k in range(100): ws.append([1200014000 + k, 1, k])
+    wb.create_sheet('Kosong')
+    p = str(tmp_path / 'Program HQ.xlsx'); wb.save(p)
+    t = xlsx_struktur.ringkas(p, baris=4)
+    assert '== Sheet "Cuan PV": 103 baris × 3 kolom' in t and '3: ID Outlet | OA | trx' in t
+    assert '1200014099' not in t                     # hanya baris teratas, bukan seluruh data
+    assert '== Sheet "Kosong"' in t
+
+
+def test_tgbot_file_baru_dicatat_bukan_ditolak():
+    src = open(os.path.join(TOOLS, 'tgbot.py')).read()
+    assert "kind='tools/xlsx_struktur.py',[],[],'unk'" in src and "inbox-struktur" in src
