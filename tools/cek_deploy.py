@@ -26,7 +26,7 @@ def v_of(sw_text):
 
 
 def is_app(path):
-    return not path.startswith(IGNORE_DIR) and path not in NON_APP and not path.endswith('.md')
+    return not path.startswith(IGNORE_DIR) and path not in NON_APP and not path.endswith('.md') and not path.startswith('.')
 
 
 def is_data(path):

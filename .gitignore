@@ -1,2 +1,4 @@
 tools/__pycache__/
 .inbox/
+__pycache__/
+*.pyc

@@ -148,3 +148,7 @@ def test_cek_deploy_kode_tampilan_bukan_data():
     assert not cd.is_data('digipos-bio.js') and not cd.is_data('digipos-nav.js')
     assert cd.is_data('digipos-cvm.js') and cd.is_data('data-tap-pj.js') and cd.is_data('cekst-data.js')
     assert cd.cek(['digipos-bio.js'], 277, 278, False, json.dumps({'items': []})) == []
+
+
+def test_cek_deploy_dotfile_bukan_app():
+    assert not cd.is_app('.gitignore') and not cd.is_app('.github/workflows/tes.yml')
