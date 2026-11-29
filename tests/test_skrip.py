@@ -1,0 +1,250 @@
+# Tes untuk skrip tools/ yang logikanya sudah dibungkus main().
+import os, sys, json, glob, datetime, importlib
+import pytest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+TOOLS = os.path.join(ROOT, 'tools')
+sys.path.insert(0, TOOLS)
+
+
+def _snapshot():
+    return {f: os.path.getmtime(f) for f in glob.glob(os.path.join(ROOT, '*')) if os.path.isfile(f)}
+
+
+def test_impor_semua_skrip_tanpa_efek_samping(monkeypatch):
+    """Mengimpor modul tools/ tidak boleh menjalankan skrip atau menulis file data di repo."""
+    monkeypatch.setattr(sys, 'argv', ['pytest'])
+    monkeypatch.delenv('TG_TOKEN', raising=False)
+    monkeypatch.delenv('TG_CHAT', raising=False)
+    before = _snapshot()
+    gagal = []
+    for f in sorted(glob.glob(os.path.join(TOOLS, '*.py'))):
+        m = os.path.basename(f)[:-3]
+        try:
+            importlib.import_module(m)
+        except SystemExit as e:
+            gagal.append(f'{m}: SystemExit {e}')
+        except Exception as e:
+            gagal.append(f'{m}: {type(e).__name__} {e}')
+    assert gagal == []
+    assert _snapshot() == before, 'ada file di root repo yang berubah saat impor'
+
+
+# --- surya_sgsf / surya_sgall ---
+import surya_sgsf, surya_sgall
+
+
+def test_sgsf_kolom_buang_total_dan_duplikat():
+    h = ['no', 'TAP', 'SF', 'A', 'B', 'TOTAL X', 'A', 'GRAND TOTAL']
+    assert surya_sgsf.kolom(h) == [(3, 'A'), (4, 'B')]
+
+
+def test_sgsf_baris_per_tap_dan_unescape():
+    h = ['no', 'TAP', 'SF', 'A', 'B']
+    R = [h, ['1', 'BAGAN BATU', 'SF &amp; 1', '2', ''], ['1', 'LAIN', 'X', '1', '1']]
+    rows = surya_sgsf.baris(R, surya_sgsf.kolom(h))
+    assert rows['BAGAN BATU'] == [['SF & 1', [2, 0]]]
+    assert rows['BAGAN SIAPI-API'] == [] and rows['UJUNG TANJUNG'] == []
+
+
+def test_sgall_nama_kolom():
+    assert surya_sgall.nm('REGULER SEGEL SEGEL') == ('Reguler', 'Segel')
+    assert surya_sgall.nm('REGULER 30 HARI 10GB') == ('Reguler', '30 hari 10GB')
+    assert surya_sgall.nm('BYU UNLIMITED 24 JAM X') == ('byU', 'UNLIMITED 24 JAM')
+    assert surya_sgall.nm('SA SA SA 5GB') == ('SA', 'SA 5GB')
+    assert surya_sgall.nm('LAIN') is None
+
+
+def test_sgall_items_lewati_total_duplikat_dan_nol():
+    h = ['no', 'TAP', 'REGULER SEGEL SEGEL', 'TOTAL A', 'REGULER SEGEL SEGEL', 'LAIN', 'BYU SEGEL BYU SEGEL']
+    r = ['1', 'BB', '5', '9', '7', '3', '0']
+    assert surya_sgall.items(h, r) == [['Reguler', 'Segel', 5]]
+
+
+# --- cvm_csv / detail_outlet / surya_all ---
+import cvm_csv, detail_outlet, surya_all
+
+
+def test_cvm_tanggal_dari_nama_file():
+    assert cvm_csv.tanggal('/x/Detail_Outlet_CVM_2026-11-28.csv') == 28
+    assert cvm_csv.tanggal('cvm.csv') is None
+    assert cvm_csv.n('-') == 0 and cvm_csv.n('12.0') == 12
+
+
+def test_detail_outlet_titip_jual():
+    r1 = ['111'] + ['0'] * 46 + ['1', '2', '3', '4', '5', '1,200']
+    r2 = ['222'] + ['–'] * 52
+    assert detail_outlet.titip([r1, r2]) == {'111': [1, 2, 3, 4, 5, 1200]}
+
+
+def test_detail_outlet_program_pertahankan_outlet_lama():
+    r = ['111'] + ['1'] * 52
+    CV = {'g': ['CVM', 'Biometrik'], 'v': {'999': [[7, 7, 7], [8, 8, 8]]}}
+    G, V = detail_outlet.program([r], CV)
+    assert G == ['CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Biometrik', 'Renewal By.U']
+    assert V['111'][0] == [1, 1, 1]
+    assert V['999'] == [[7, 7, 7], [0, 0, 0], [0, 0, 0], [0, 0, 0], [8, 8, 8], [0, 0, 0]]
+
+
+def test_surya_all_conv():
+    c = surya_all.conv('BAA', {'t': [1, 2, 3, 4, 5, 6], 'r': [['Andi', 7, 8, 9, 10, 11, 12]]})
+    assert c['tap'] == {'nm': 'BAGAN SIAPI-API', 'mtd': 1, 'm1': 2, 'full': 3, 'daily': 4, 'stok': 5, 'days': 6}
+    assert c['rows'][0]['nm'] == 'Andi' and c['rows'][0]['days'] == 12
+
+
+# --- site_pjp / tap_master / st_digipos / st_product ---
+import site_pjp, tap_master, st_digipos, st_product
+
+
+def test_site_override(tmp_path):
+    f = tmp_path / 'ovr.txt'
+    f.write_text('# komentar\n123 SITE9  # Toko\nbaris salah tiga kolom\n777 X\n')
+    SI = {'123': ['S1', 'Kubu'], '456': ['S2', 'Pujud']}
+    site_pjp.override(SI, str(f))
+    assert SI == {'123': ['SITE9', 'Kubu'], '456': ['S2', 'Pujud']}
+
+
+def test_site_override_file_asli_terbaca():
+    # site_override.txt di repo: Pegasus Cellular & Riska Ponsel = UJT504
+    SI = {'1201061183': ['LAMA', 'K'], '1201088043': ['LAMA', 'K']}
+    site_pjp.override(SI)
+    assert SI['1201061183'][0] == 'UJT504' and SI['1201088043'][0] == 'UJT504'
+
+
+def test_tap_master_filter_pjp_dan_target():
+    hdr = ['TAP', 'KET PJP', 'Outlet ID', 'Nama Outlet', 'No Rs', 'Hari', 'Nama Sf', 'Kecamatan', 'LOGIN CODE']
+    R = [hdr,
+         ['BAGAN SIAPI-API', 1, 101, ' Toko A ', '081', 'senin', 'tri kurnia', 'bangko', 'LC1'],
+         ['BAGAN SIAPI-API', 0, 102, 'Toko B', '', 'senin', 'tri kurnia', 'bangko', None],
+         ['BAGAN BATU', 1, 103, 'Toko C', '', 'senin', 'x', 'y', None]]
+    out = tap_master.master(R)
+    assert list(out) == ['BAA']
+    assert out['BAA']['O'] == [['101', 'Toko A', '081', 'Senin', 'Tri Kurnia', 'Bangko', 0, 0, 0, 0]]
+    assert out['BAA']['T'] == {'Tri Kurnia': [1, 0]} and out['BAA']['TS'] == {'Tri Kurnia': [1, 0]}
+    assert out['BAA']['U'] == {'101': 'LC1'}
+
+
+def test_st_digipos_fix_dan_n():
+    assert st_digipos.fix('1200014168.0') == '1200014168'
+    assert st_digipos.n('1,234') == 1234 and st_digipos.n('-') == 0 and st_digipos.n(None) == 0
+    assert st_product.n(5.0) == 5 and st_product.n('x') == 0
+
+
+# --- biometrik / pj_tap / surya_outlet / cekst_tap ---
+import biometrik, pj_tap, surya_outlet, cekst_tap
+
+
+def test_biometrik_hitung_trx():
+    D = datetime.datetime
+    base = [1, 0, 0, 0, 0, 0, 'SUKSES', 0, 'Outlet', '111', 0, 'Biometrik']
+    rows = [base + [D(2026, 10, 5)], base + [D(2026, 10, 30)], base + [D(2026, 11, 3)], base + [D(2026, 11, 29)],
+            base[:6] + ['GAGAL'] + base[7:] + [D(2026, 11, 3)], base + [D(2025, 11, 3)], base + [None]]
+    assert dict(biometrik.hitung_trx(rows, 28)) == {'111': [2, 1, 1]}
+
+
+def test_pj_tap_kategori():
+    assert pj_tap.kat('Top 20 Outlet') == 'Top 20' and pj_tap.kat('Reguler') == 'Reguler'
+    assert pj_tap.num('') == 0 and pj_tap.num('3.0') == 3
+
+
+def test_surya_outlet_put_ganti_dan_sisip_cutoff():
+    arr = [0] * 10 + [1, 2] + [3, 4]
+    m10 = [9] * 10
+    assert surya_outlet.put(arr, [5, 10], 10, m10, 7, 8, 2) == m10 + [1, 7] + [3, 8]
+    assert surya_outlet.put(arr, [5, 10], 7, m10, 7, 8, 2) == m10 + [1, 7, 2] + [3, 8, 4]
+
+
+def test_cekst_tap_expand():
+    assert cekst_tap.expand([('2026-11-01', 'SF', 'P', '0001', '0003', 3)], 4) == [
+        ('2026-11-01', '0001', 'P', 'SF'), ('2026-11-01', '0002', 'P', 'SF'), ('2026-11-01', '0003', 'P', 'SF')]
+
+
+# --- mom_tap / surya_mom ---
+import mom_tap, surya_mom
+
+
+def test_mom_tap_conv_hitung_harian_dan_umur_stok():
+    N = {'BAA': [['Andi', 150]]}
+    c = mom_tap.conv('BAA', {'t': [100, 80, 300, 50], 'r': [[0, 60, 40, 20]]}, '20', N)
+    assert c['tap'] == {'nm': 'BAGAN SIAPI-API', 'mtd': 100, 'm1': 80, 'full': 300, 'daily': 5, 'stok': 50, 'days': 10}
+    assert c['rows'] == [{'nm': 'Andi', 'mtd': 60, 'm1': 40, 'full': 150, 'daily': 3, 'stok': 20, 'days': 7}]
+
+
+def test_surya_mom_tabel_petugas():
+    row = lambda nm, a='10': '\t'.join([nm, a, '8', '20', 'x', 'y', '2', '30', '5 hari'])
+    L = ['judul', 'LOKASI (TAP / SF)\tMTD', row('BAGAN BATU', '1,234'), '---', row('Andi'), '', 'catatan tanpa tab']
+    tap, rows = surya_mom.tabel_petugas(L)
+    assert tap['nm'] == 'BAGAN BATU' and tap['mtd'] == 1234 and tap['days'] == 5
+    assert [r['nm'] for r in rows] == ['Andi']
+
+
+def test_surya_mom_n_strip():
+    assert surya_mom.N('–') is None and surya_mom.N('1,000') == 1000
+
+
+# --- cekst_terpakai_apply ---
+import cekst_terpakai_apply as cta
+
+
+def _ck(b, d):
+    return {'G': {'VF NOV': {'sf': [{'n': 'A', 'd': d, 'p': [{'p': 'X', 'd': d, 'b': b}]}]}}}
+
+
+def test_terpakai_pecah_rentang():
+    CK = _ck(['0001-0005'], 5)
+    rep = cta.terapkan(CK, {3})
+    pr = CK['G']['VF NOV']['sf'][0]['p'][0]
+    assert pr['b'] == ['0001-0002', '0004-0005'] and pr['d'] == 4
+    assert rep == [('VF NOV', 'A', 'X', '0003')] and CK['G']['VF NOV']['tp'] == 1
+
+
+def test_terpakai_ujung_rentang_dan_produk_habis():
+    CK = _ck(['0001-0005'], 5)
+    cta.terapkan(CK, {1, 5})
+    assert CK['G']['VF NOV']['sf'][0]['p'][0]['b'] == ['0002-0004']
+    CK = _ck(['0007'], 1)
+    cta.terapkan(CK, {7})
+    assert CK['G']['VF NOV']['sf'][0]['p'] == []
+
+
+def test_terpakai_baca_file(tmp_path):
+    f = tmp_path / 'tp.txt'
+    f.write_text('# komentar\n100\n200-202  # rentang\n\n')
+    assert cta.baca_tp(str(f)) == {100, 200, 201, 202}
+
+
+# --- venice_edit / tgbot ---
+import venice_edit, tgbot
+
+
+def test_venice_hanya_file_kode(monkeypatch):
+    monkeypatch.chdir(ROOT)
+    fs = venice_edit.file_kode()
+    assert 'digipos.html' in fs and 'ui.css' in fs and 'nav.js' in fs
+    for x in ('sw.js', 'cekst-data.js', 'digipos-cvm.js', 'data-tap.js', 'penjualan-x.js', 'wl-tap.js'):
+        assert x not in fs
+
+
+def test_tgbot_pola_perintah():
+    m = tgbot.CMD.match('mom pv 21')
+    assert m.groups() == ('mom', 'pv', '21', None)
+    assert tgbot.CMD.match('soh_sa_28_29').groups() == ('soh', 'sa', '28', '29')
+    m = tgbot.LNK.match('link https://drive.google.com/file/d/abc data.xlsx')
+    assert m.group(1).startswith('https://drive.google.com') and m.group(2) == 'data.xlsx'
+    assert tgbot.QRY.match('/sn 123').group(1) == 'sn'
+
+
+def test_tgbot_tanggal_caption():
+    d, mo, iso = tgbot.tgl('19 Nov')
+    assert (d, mo) == (19, 11) and iso.endswith('-11-19')
+
+
+def test_tgbot_pemetaan_file_ke_skrip_dan_status():
+    names = {i['n'] for i in json.load(open(os.path.join(ROOT, 'status.json')))['items']}
+    for kunci, skrip, status in tgbot.RT:
+        assert os.path.exists(os.path.join(TOOLS, skrip)), skrip
+        for s in status:
+            assert s in names, f'status "{s}" ({skrip}) tidak ada di status.json'
+    for kunci, arg, status in tgbot.CSV:
+        for s in status:
+            assert s in names, f'status "{s}" ({kunci}) tidak ada di status.json'

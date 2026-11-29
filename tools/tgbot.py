@@ -2,7 +2,7 @@
 """Bot Telegram update dashboard (tanpa AI). Jalan dari GitHub Actions.
 Kirim FILE ke bot (caption opsional "19 Nov"; kosong = hari ini WIB). Hanya chat TG_CHAT yang dilayani."""
 import time,urllib.error,shutil,os,sys,json,re,subprocess,urllib.request,urllib.parse,datetime,pathlib
-T=os.environ['TG_TOKEN'];CH=str(os.environ['TG_CHAT'])
+T=os.environ.get('TG_TOKEN','');CH=str(os.environ.get('TG_CHAT',''))
 API=f'https://api.telegram.org/bot{T}/';R=pathlib.Path(__file__).resolve().parent.parent
 OFF=R/'tools/.tg_offset'
 BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
@@ -40,7 +40,7 @@ def stat(names,iso):
     p.write_text(json.dumps(j,ensure_ascii=False,indent=0).replace('\n ','\n'))
 def tgl(cap):
     m=re.search(r'(\d{1,2})\s*(Nov|Okt|Des)',cap or '',re.I)
-    now=datetime.datetime.utcnow()+datetime.timedelta(hours=7)
+    now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)
     d=now.day;mo=now.month
     if m:d=int(m.group(1));mo={'okt':10,'nov':11,'des':12}[m.group(2).lower()]
     return d,mo,f'{now.year}-{mo:02d}-{d:02d}'
@@ -77,7 +77,7 @@ def ambil(url,out):
 QRY=re.compile(r'^/?(status|sn|outlet)\b\s*(.*)',re.I|re.S)
 def jl(f,k):
     t=(R/f).read_text();i=t.index(k)+len(k);return json.JSONDecoder().raw_decode(t[i:])[0]
-def wib():return datetime.datetime.utcnow()+datetime.timedelta(hours=7)
+def wib():return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)
 def q_status():
     j=json.loads((R/'status.json').read_text());n=wib().date();o=[]
     for i in j['items']:
@@ -125,7 +125,7 @@ CMD=re.compile(r'^(mom|soh)[\s_]+(pv|sa)[\s_]+(\d{1,2})(?:[\s_]+(\d{1,2}))?',re.
 def ver_label(d,iso):
     f=R/'digipos.html';t=f.read_text()
     t=re.sub(r'update \d+ Nov 2026',f'update {d} Nov 2026',t)
-    now=datetime.datetime.utcnow()+datetime.timedelta(hours=7)
+    now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)
     t=re.sub(r'"VER":"[^"]*"',f'"VER":"{iso}-{now:%H%M}"',t,count=1);f.write_text(t)
 def run_p(cmd,label,a=30,b=92):
     # jalankan perintah sambil menaikkan persen 1-demi-1 di pesan Telegram supaya terlihat berjalan
@@ -310,4 +310,6 @@ def main():
         except Exception as e:say(f'Error: {e}')
     OFF.write_text(str(o))
     if ubah:bump()
-main()
+if __name__=='__main__':
+    if not T or not CH:sys.exit('TG_TOKEN / TG_CHAT belum di-set')
+    main()
