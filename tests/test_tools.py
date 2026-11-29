@@ -40,3 +40,25 @@ def test_pk_vf_dan_sa():
 def test_comp_gabung_rentang_berurutan():
     assert cb.comp(['0001', '0002', '0003', '0005']) == ['0001-0003', '0005']
     assert cb.comp([]) == []
+
+
+# --- wl_tap ---
+import wl_tap
+import klik_misi
+
+
+def test_wl_tap_den_vf_dan_byu():
+    assert wl_tap.den('B.YU 5.5GB 30H', False) == 'ByU 5.5GB 30H'
+    assert wl_tap.den('10GB 30H', False) == 'VF 10GB 30H'
+
+
+def test_wl_tap_den_preload_sa():
+    assert wl_tap.den('Preload', True) == 'Preload'
+
+
+# --- klik_misi ---
+def test_klik_numv():
+    assert klik_misi.numv(3.0) == 3
+    assert klik_misi.numv(2.5) == 2.5
+    assert klik_misi.numv('x') == 0
+    assert klik_misi.numv(True) == 0
