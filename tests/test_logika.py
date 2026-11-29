@@ -87,3 +87,30 @@ def test_rv_tap_pack_memetakan_kolom():
     assert p['B'] == [['TAP X', 14.0, 15.0, 17.0, 18.0, 19.0, 21.0, 22.0]]
     assert p['S'] == [['TAP X', 23.0, 24.0, 26.0, 27.0]]
     assert p['U'] == [['TAP X', 28.0, 29.0, 31.0, 32.0]]
+
+
+# --- rv_varian, mom_all, mx_tap ---
+import rv_varian as rvv
+import mom_all as mom
+import mx_tap as mx
+
+
+def test_rv_varian_n_format_koma_dan_titik():
+    assert rvv.n('12,5%') == 12.5          # koma desimal
+    assert rvv.n('1.234,5%') == 1234.5    # titik ribuan + koma desimal
+    assert rvv.n('1,234') == 1234.0       # koma ribuan
+    assert rvv.n('-') == 0.0
+
+
+def test_mom_days_dan_n():
+    assert mom.N('1,234 orang') == 1234
+    assert mom.N('–') == 0
+    assert mom.days('5 hari') == 5
+    assert mom.days('-') is None
+
+
+def test_mx_num_dan_petugas():
+    assert mx.num('1,200') == 1200
+    assert mx.num('-') == 0
+    tb = [['hdr'], ['Andi', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'x', '12'], ['TOTAL', '0']]
+    assert mx.petugas(tb) == {'Andi': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]}
