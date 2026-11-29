@@ -415,3 +415,10 @@ def test_hq_cuan_renewal_blok_per_outlet():
 def test_tgbot_program_hq_jalankan_semua_program():
     src = open(os.path.join(TOOLS, 'tgbot.py')).read()
     assert "return proses_hq(nm,dst)" in src and "tools/program_hq.py" in src and 'def stat_tambah' in src
+
+
+def test_tgbot_perintah_rv_redeem_vs_st():
+    assert tgbot.RVC.match('rv 27').group(1) == '27' and tgbot.RVC.match('/redeem_21').group(1) == '21'
+    assert not tgbot.RVC.match('rv') and not tgbot.RVC.match('mom pv 27')
+    src = open(os.path.join(TOOLS, 'tgbot.py')).read()
+    assert "'tools/rv_tap.py',['Redeem vs ST (branch)']" in src and '(?:rv|redeem)[\\s_]+\\d{1,2})\\s*$' in src

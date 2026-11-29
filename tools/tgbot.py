@@ -126,6 +126,7 @@ def kueri(m,k,a):
     r={'status':lambda:q_status(),'sn':lambda:q_sn(a),'outlet':lambda:q_outlet(a)}[k]()
     pg(r)
 CMD=re.compile(r'^(mom|soh)[\s_]+(pv|sa)[\s_]+(\d{1,2})(?:[\s_]+(\d{1,2}))?',re.I)
+RVC=re.compile(r'^/?(?:rv|redeem)[\s_]+(\d{1,2})\s*$',re.I)  # Redeem vs ST: 'rv <hari>' + paste laporan Branch "VF <tgl>" tab Kecamatan
 def ver_label(d,iso):
     f=R/'digipos.html';t=f.read_text()
     t=re.sub(r'update \d+ Nov 2026',f'update {d} Nov 2026',t)
@@ -191,13 +192,13 @@ def proses(msg):
             except urllib.error.HTTPError as e:pg(f'Gagal kirim notifikasi: HTTP {e.code} {e.read()[:120].decode("utf8","ignore")}')
             except Exception as e:pg(f'Gagal kirim notifikasi: {e}')
             return False
-        mm=re.match(r'^/?mulai\s+((?:mom|soh)[\s_]+(?:pv|sa)[\s_]+\d{1,2}(?:[\s_]+\d{1,2})?)\s*$',t,re.I)
+        mm=re.match(r'^/?mulai\s+((?:mom|soh)[\s_]+(?:pv|sa)[\s_]+\d{1,2}(?:[\s_]+\d{1,2})?|(?:rv|redeem)[\s_]+\d{1,2})\s*$',t,re.I)
         if mm:
             BUF.write_text(mm.group(1)+'\n');PG[0]=ACK
             pg('📋 Siap menerima paste. Kirim bagian-bagiannya satu per satu (urut), lalu kirim: selesai');return False
         if BUF.exists() and re.match(r'^/?(selesai|proses|done)$',t,re.I):
             t=BUF.read_text();BUF.unlink()
-        elif BUF.exists() and not (CMD.match(t) or QRY.match(t) or LNK.match(t) or t.lower()=='batal'):
+        elif BUF.exists() and not (CMD.match(t) or RVC.match(t) or QRY.match(t) or LNK.match(t) or t.lower()=='batal'):
             BUF.write_text(BUF.read_text()+t+'\n');n=BUF.read_text().count('\n');PG[0]=ACK
             pg(f'📋 Bagian diterima (total {len(BUF.read_text())} karakter). Kirim bagian berikutnya, atau: selesai');return False
         elif BUF.exists() and t.lower()=='batal':
@@ -224,18 +225,22 @@ def proses(msg):
             spec=nm;doc={'file_name':nm,'_url':lm.group(1),'_pre':(r if not lm.group(2) else None)}
         qm=QRY.match(t) if not lm else None
         if qm:kueri(msg,qm.group(1).lower(),qm.group(2));return False
-        if not lm and not CMD.match(spec):
-            PG[0]=ACK;pg('Kirim FILE (xlsx/csv), atau perintah: status · tes notif · sn <nomor> · outlet <id/nama> · mom pv 20 · soh sa 19 · mulai mom pv 21 (paste panjang) · tempel link Drive saja (boleh banyak link sekaligus, satu per baris)');return False
+        if not lm and not CMD.match(spec) and not RVC.match(spec):
+            PG[0]=ACK;pg('Kirim FILE (xlsx/csv), atau perintah: status · tes notif · sn <nomor> · outlet <id/nama> · mom pv 20 · soh sa 19 · rv 27 + paste Redeem vs ST · mulai mom pv 21 / mulai rv 27 (paste panjang) · tempel link Drive saja (boleh banyak link sekaligus, satu per baris)');return False
     low=re.sub(r'[\s\-]+','_',nm.lower());cap=msg.get('caption')
     d,mo,iso=tgl(cap);fd=re.search(r'(\d{4})-(\d\d)-(\d\d)',nm)
     if fd and not cap:iso=fd.group(0);d=int(fd.group(3));mo=int(fd.group(2))
     lab=f'{d} {BLN[mo-1]}';PY=sys.executable;ext=pathlib.Path(nm).suffix.lower()
     cm=CMD.match(spec) if (not doc or (ext=='.txt' and not doc.get('_url'))) else None
+    rvm=RVC.match(spec) if (not cm and (not doc or (ext=='.txt' and not doc.get('_url')))) else None
     if cm:
         k,pr,h1,h2=cm.group(1).lower(),cm.group(2).upper(),cm.group(3),cm.group(4)
         d=int(h1);iso=f'{iso[:8]}{d:02d}'
         job=('mom','Petugas (MoM)',[h1]) if k=='mom' else ('soh','Stock on Hand',[h1]+([h2] if h2 else []))
         sc='tools/surya_mom.py' if k=='mom' else 'tools/surya_soh.py';st=[job[1]];extra=[pr]+job[2];kind='txt'
+    elif rvm:  # Redeem vs ST semua TAP (rv_tap.py)
+        d=int(rvm.group(1));iso=f'{iso[:8]}{d:02d}';lab=f'{d} {BLN[mo-1]}'
+        sc,st,extra,kind='tools/rv_tap.py',['Redeem vs ST (branch)'],[str(d)],'txt'
     elif ext=='.csv' and 'detail_outlet_cvm' in low:sc,st,extra,kind='tools/cvm_csv.py',['CVM'],[],'f'
     elif ext=='.csv' and 'detail_outlet_pv' in low:sc,st,extra,kind='tools/surya_outlet.py',['Outlet PV / SA'],['--pv'],'o'
     elif ext=='.csv' and 'detail_outlet_sa' in low:sc,st,extra,kind='tools/surya_outlet.py',['Outlet PV / SA'],['--sa'],'o'
