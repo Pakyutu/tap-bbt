@@ -29,11 +29,12 @@ RT=[('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',['D
     ('cuan_pv','cuan_pv.py',['Cuan PV Redeem']),
     ('monitoring_performance','site_rev.py',['Site ID & performa site']),('site','site_rev.py',['Site ID & performa site'])]
 CSV=[('detail_outlet_cvm','CVM',['CVM']),('detail_outlet_pv','--pv',['Outlet PV / SA']),('detail_outlet_sa','--sa',['Outlet PV / SA']),('ngrs','--ngrs',['NGRS'])]
-def stat(names,iso):
+def stat(names,iso,cut=None):
     p=R/'status.json';j=json.loads(p.read_text())
     for i in j['items']:
         if i['n'] in names:
             i['d']=iso;i.pop('c',None)
+            if cut:i['c']=cut
             if i['n']=='Outlet PV / SA':
                 s=(R/'penjualan.html').read_text();k=s.index('const D=')+8;c=json.JSONDecoder().raw_decode(s[k:])[0].get('C')
                 if c:i['c']=f"{iso[:8]}{int(c):02d}"
@@ -221,6 +222,9 @@ def proses(msg):
         sc,st,extra,kind='tools/cekst_build.py',['WL vs ST (VF & SA)'],[role],'inbox'
     elif ext=='.xlsx' and 'st_digipos' in low:sc,st,extra,kind='tools/st_digipos.py',['ST VF & SA'],[],'st'
     elif ext=='.xlsx' and ('st_product' in low or 'monitoring_st' in low):sc,st,extra,kind='tools/st_product.py',['ST VF & SA'],[],'st'
+    elif ext=='.xlsx' and 'detail_outlet' in low:  # export SURYA Detail Outlet (semua TAP): MTD s/d kemarin -> cutoff = tanggal file - 1
+        if d<=1:PG[0]=ACK;pg(f'➖ {nm}: tanggal 1, MTD s/d kemarin masih bulan lalu. Tidak dimasukkan.');return False
+        sc,st,extra,kind='tools/detail_outlet.py',['CVM','Biometrik','Renewal By.U','Titip Jual'],[],'dm1'
     else:
         rt=next((x for x in RT if x[0] in low),None)
         if not rt:say(f'File "{nm}" belum dikenali bot (butuh sesi Claude).');return False
@@ -272,9 +276,14 @@ def proses(msg):
     if kind=='txt':cmd=[PY,sc,str(dst)]+extra
     elif kind=='o':cmd=[PY,sc,extra[0],str(dst)]
     elif kind=='d':cmd=[PY,sc,str(dst),str(d)]
+    elif kind=='dm1':cmd=[PY,sc,str(dst),str(d-1)]
     else:cmd=[PY,sc,str(dst)]+extra
     rc,out=run_p(cmd,'menghitung data')
     if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal')+'\n(paste tidak sesuai format? Kalau ragu, lewat sesi Claude)');return False
+    note=''
+    if kind=='dm1':  # program yang kolomnya kosong di file ditahan detail_outlet.py: statusnya jangan ikut diperbarui
+        hm=re.search(r'data lama dipertahankan: (.+)',out)
+        if hm:held=[x.strip() for x in hm.group(1).split(',')];st=[x for x in st if x not in held];note=' · ⚠️ kosong di file, tetap data lama: '+', '.join(held)
     if sc.endswith('sultan_so.py'):
         if '"per":""' in (R/'digipos-sso.js').read_text():
             run(['git','checkout','digipos-sso.js']);pg('❌ Sultan SO: kolom periode kosong, butuh dicek Claude. Tidak diubah.');return False
@@ -282,10 +291,10 @@ def proses(msg):
         dm=[int(x) for x in re.findall(r'(\d{1,2}) Nov 2026',out)]
         if dm:d=max(dm);iso=f'2026-11-{d:02d}';lab=f'{d} Nov'
         ver_label(d,iso)
-    pg('⏳ 96% · menyimpan & deploy');stat(st,iso)
+    pg('⏳ 96% · menyimpan & deploy');stat(st,iso,cut=(f'{iso[:8]}{d-1:02d}' if kind=='dm1' else None))
     ok,_=run(['git','diff','--quiet'])
     if ok==0:pg(f'➖ {nm}: tidak ada perubahan data (file sama?).');return False
-    pg(f'✅ 100% · {nm} masuk · {lab} (tayang ±1 mnt)');return True
+    pg(f'✅ 100% · {nm} masuk · {lab}{note} (tayang ±1 mnt)');return True
 ACK=int(os.environ.get('TG_ACK') or 0) or None
 def bump():
     s=(R/'sw.js').read_text()

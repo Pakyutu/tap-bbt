@@ -248,3 +248,75 @@ def test_tgbot_pemetaan_file_ke_skrip_dan_status():
     for kunci, arg, status in tgbot.CSV:
         for s in status:
             assert s in names, f'status "{s}" ({kunci}) tidak ada di status.json'
+
+
+# --- detail_outlet: export xlsx SURYA + pengaman ---
+import openpyxl
+
+HDR_DO = (['ID Outlet', 'Nama Outlet', 'Kecamatan', 'SF', 'TAP', 'Hari PJP', 'Kategori Outlet']
+          + [f'{g} {c}' for g in ('ST SA', 'ST PV', 'CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Renewal BYU', 'Biometrik')
+             for c in ('FM1', 'M1', 'MTD', 'Gap MoM', '%MoM')]
+          + ['Titip Jual SA SIMPATI', 'Titip Jual SA BYU', 'Titip Jual SA ALL', 'Titip Jual PV REG', 'Titip Jual PV BYU', 'Titip Jual PV ALL'])
+
+
+def _xlsx_do(tmp_path, rows, hdr=HDR_DO):
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Detail Outlet'; ws.append(hdr)
+    for r in rows: ws.append(r)
+    wb.create_sheet('Outlet Non Digipos').append(['Outlet'])
+    p = tmp_path / 'surya-detail-outlet-2026-11-29.xlsx'; wb.save(p); return str(p)
+
+
+def test_detail_outlet_baca_xlsx_sama_dengan_format_json(tmp_path):
+    assert len(HDR_DO) == 53 and HDR_DO[17] == 'CVM FM1' and HDR_DO[47] == 'Titip Jual SA SIMPATI'
+    r = ['1201', 'Toko', 'Kubu', 'SF', 'BAGAN BATU', 'Senin', 'Reguler'] + [3] * 40 + [None, 0, 0, 1, 2, 3]
+    r[11] = -12.5                                     # %MoM berupa desimal (tidak dibaca skrip)
+    rows = detail_outlet.baca(_xlsx_do(tmp_path, [r]))
+    assert rows[0][0] == '1201' and rows[0][17] == '3' and rows[0][11] == '-12.5' and rows[0][47] == '–' and len(rows[0]) == 53
+    assert detail_outlet.titip(rows) == {'1201': [0, 0, 0, 1, 2, 3]}
+
+
+def test_detail_outlet_tolak_format_berubah(tmp_path):
+    bad = list(HDR_DO); bad[17] = 'CVM X'
+    with pytest.raises(SystemExit):
+        detail_outlet.baca(_xlsx_do(tmp_path, [], hdr=bad))
+
+
+def test_detail_outlet_tahan_program_kosong_dan_tolak_data_sama():
+    COL = detail_outlet.COL
+    CV = {'g': [g for g, _ in COL], 'd': 27, 'v': {'1': [[5, 4, 3]] * 6}}
+    r = ['1'] + ['0'] * 52
+    for g, c in COL:
+        if g != 'Renewal By.U': r[c], r[c + 1], r[c + 2] = '5', '4', '3'   # Renewal BYU kosong total
+    G, V = detail_outlet.program([r], CV)
+    tahan = detail_outlet.tahan_kosong([r], CV, V)
+    assert tahan == ['Renewal By.U'] and V['1'][G.index('Renewal By.U')] == [5, 4, 3]
+    assert detail_outlet.sama_dengan_lama(CV, V, tahan) is True      # MTD semua program sama = data SURYA belum bertambah
+    r[19] = '9'; G, V = detail_outlet.program([r], CV); detail_outlet.tahan_kosong([r], CV, V)
+    assert detail_outlet.sama_dengan_lama(CV, V, tahan) is False
+
+
+# --- cekst_build: raw ST dibaca sekali (cache memori + pickle) ---
+import cekst_build as cb
+def test_raw_st_dibaca_sekali_dan_hasil_sama(tmp_path, monkeypatch):
+    import tempfile
+    monkeypatch.setattr(tempfile, 'tempdir', str(tmp_path))
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'detail'
+    ws.append(['Laporan']); ws.append(['No', 'SN', 'Date', 'Tap', 'Outlet Name', 'Transaction Status'])
+    ws.append([1, '000123', '2026-11-03 10:00:00', 'BAGAN BATU', 'Toko A', 'SUCCESS'])
+    ws.append([2, '000124', '2026-11-04', 'KUBU', 'Toko B', 'FAILED'])
+    ws.append([3, '000123', '2026-11-05', 'BAGAN SIAPI-API', 'Toko C', 'SUCCESS'])   # baris terakhir menang
+    p = str(tmp_path / 'raw_st_pv.xlsx'); wb.save(p)
+    cb._MEMO.clear()
+    ST, mx = {}, {}
+    cb.raw([p], {'123', '124', '999'}, ST, mx)
+    assert ST == {'123': ['2026-11-05', 'BAGAN SIAPI-API', 'Toko C']} and mx == {p: '2026-11-05'}
+    assert len(list(tmp_path.glob('cekst_raw_*.pkl'))) == 1
+    cb._MEMO.clear()                                   # proses lain (cekst_tap) memakai pickle, bukan xlsx
+    monkeypatch.setattr(cb.openpyxl, 'load_workbook', lambda *a, **k: (_ for _ in ()).throw(AssertionError('xlsx dibaca ulang')))
+    ST2 = {}; cb.raw([p], {'123'}, ST2, {})
+    assert ST2 == {'123': ['2026-11-05', 'BAGAN SIAPI-API', 'Toko C']}
+
+
+def test_tgbot_kenali_detail_outlet_xlsx():
+    src = open(os.path.join(TOOLS, 'tgbot.py')).read()
+    assert "'detail_outlet' in low" in src and "kind=='dm1'" in src and 'str(d-1)' in src

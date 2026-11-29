@@ -42,34 +42,58 @@ def wl_sheet(wb,sheet,snc,pc,sfc,dc=1,start=3):
         if not re.fullmatch(r'\d{8,}',sn):continue
         out.append((str(r[dc])[:10] if dc is not None else '',sn,pk(r[pc],sheet.startswith('SA') or sheet.upper().find('SA')>=0 and dc is None),sfn(r[sfc]) if sfc is not None else '(tanpa SF)'))
     return out
+_MEMO={}
+def _sel(r,i):return r[i] if i is not None and i<len(r) else None
+def _index(path):
+    """Baca satu file raw ST SEKALI -> (sig, {sn: [tgl, tap, outlet]} (baris terakhir menang), tanggal maks, [(sheet, jumlah baris)]).
+    Hasil disimpan di memori dan di file sementara (pickle), supaya refresh_okt() dan cekst_tap.py di run yang sama
+    tidak membaca ulang xlsx yang sama (membaca xlsx besar = bagian paling lambat bot)."""
+    import pickle,tempfile,hashlib
+    st=os.stat(path);sig=(os.path.abspath(path),st.st_size,st.st_mtime_ns)
+    if sig in _MEMO:return _MEMO[sig]
+    cf=os.path.join(tempfile.gettempdir(),'cekst_raw_'+hashlib.md5(repr(sig).encode()).hexdigest()+'.pkl')
+    try:
+        with open(cf,'rb') as f:res=pickle.load(f)
+        if res[0]==sig:_MEMO[sig]=res;return res
+    except Exception:pass
+    idx={};mxd='';cnt=[]
+    wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
+    for ws in wb.worksheets:
+        it=ws.iter_rows(values_only=True);hdr=None;blocks=[]
+        for r in it:
+            h=[str(x or '').strip().lower() for x in r]
+            if 'sn' in h and 'date' in h:hdr=h;break
+            if ws.max_row and ws.max_row<5:break
+        if not hdr:continue
+        for b,x in enumerate(hdr):
+            if x=='sn':
+                st_=max([k for k in range(b+1) if hdr[k]=='no'] or [0]);seg=hdr[st_:st_+31]
+                g=lambda n:(st_+seg.index(n)) if n in seg else None
+                blocks.append((b,g('date'),g('tap'),g('outlet name'),g('transaction status')))
+        n=0
+        for r in it:
+            for sn,dt,tp,ol,ts in blocks:
+                if len(r)<=sn or r[sn] is None:continue
+                if ts is not None and str(_sel(r,ts)).strip().upper() not in('SUCCESS',''):continue
+                idx[key(r[sn])]=[str(_sel(r,dt))[:10],str(_sel(r,tp) or '').strip() if tp is not None else '',str(_sel(r,ol) or '').strip() if ol is not None else '']
+                n+=1
+                if dt is not None and _sel(r,dt) is not None:
+                    d=str(r[dt])[:10]
+                    if re.fullmatch(r'\d{4}-\d\d-\d\d',d) and d>mxd:mxd=d
+        cnt.append((ws.title,n))
+    res=(sig,idx,mxd,cnt);_MEMO[sig]=res
+    try:
+        with open(cf,'wb') as f:pickle.dump(res,f,protocol=pickle.HIGHEST_PROTOCOL)
+    except Exception:pass
+    return res
 def raw(paths,need,ST,mx):
     for path in paths:
-        wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
-        for ws in wb.worksheets:
-            it=ws.iter_rows(values_only=True);hdr=None;blocks=[]
-            for r in it:
-                h=[str(x or '').strip().lower() for x in r]
-                if 'sn' in h and 'date' in h:hdr=h;break
-                if ws.max_row and ws.max_row<5:break
-            if not hdr:continue
-            for b,x in enumerate(hdr):
-                if x=='sn':
-                    st=max([k for k in range(b+1) if hdr[k]=='no'] or [0]);seg=hdr[st:st+31]
-                    g=lambda n:(st+seg.index(n)) if n in seg else None
-                    blocks.append((b,g('date'),g('tap'),g('outlet name'),g('transaction status')))
-            n=0
-            for r in it:
-                for sn,dt,tp,ol,ts in blocks:
-                    if len(r)<=sn or r[sn] is None:continue
-                    if ts is not None and str(r[ts]).strip().upper() not in('SUCCESS',''):continue
-                    k=key(r[sn])
-                    if k in need:
-                        d=str(r[dt])[:10];ST[k]=[d,str(r[tp] or '').strip() if tp is not None else '',str(r[ol] or '').strip() if ol is not None else '']
-                    n+=1
-                    if dt is not None and r[dt] is not None:
-                        d=str(r[dt])[:10]
-                        if re.fullmatch(r'\d{4}-\d\d-\d\d',d) and d>mx.get(path,''):mx[path]=d
-            print(path.split('/')[-1],ws.title,'baris',n,file=sys.stderr)
+        sig,idx,mxd,cnt=_index(path)
+        for k in need:
+            v=idx.get(k)
+            if v is not None:ST[k]=list(v)
+        if mxd and mxd>mx.get(path,''):mx[path]=mxd
+        for title,n in cnt:print(path.split('/')[-1],title,'baris',n,file=sys.stderr)
 def build(rows,ST,home='BAGAN BATU'):
     by=collections.OrderedDict();dd=collections.defaultdict(lambda:[0,0]);mon=collections.Counter();lain=collections.Counter()
     for d,s,p,n in rows:

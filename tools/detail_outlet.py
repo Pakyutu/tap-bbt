@@ -15,10 +15,49 @@ def program(R,CV):
     return G,V
 def titip(R):  # SA Simpati, SA By.U, SA All, PV Reg, PV By.U, PV All
     return {r[0]:[n(x) for x in r[47:53]] for r in R if any(n(x) for x in r[47:53])}
+def sel(v):
+    """Sel xlsx -> teks seperti hasil ekstrak browser (kosong = '–', angka bulat tanpa .0)."""
+    if v is None:return '–'
+    if isinstance(v,float) and v.is_integer():v=int(v)
+    return str(v)
+def baca(path):
+    """baris.json (ekstrak browser) atau export xlsx SURYA (sheet "Detail Outlet", header di baris 1)."""
+    if path.lower().endswith('.xlsx'):
+        import openpyxl
+        wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
+        it=wb['Detail Outlet'].iter_rows(values_only=True);h=next(it)
+        if len(h)<53 or h[0]!='ID Outlet' or h[17]!='CVM FM1' or h[47]!='Titip Jual SA SIMPATI':
+            sys.exit('format Detail Outlet tidak dikenal (kolom berubah?)')
+        return [[sel(v) for v in r] for r in it if r and r[0] is not None]
+    return json.load(open(path))
+def kosong(R,c):
+    """Kolom program kosong total (FM1+M1+MTD = 0 di semua outlet) = export rusak/belum terisi, bukan data 0."""
+    return sum(n(r[c])+n(r[c+1])+n(r[c+2]) for r in R)==0
+def tahan_kosong(R,CV,V):
+    """Program yang kolomnya kosong total tidak menimpa data lama. Kembalikan daftar program yang ditahan."""
+    og,oV=CV['g'],CV['v'];tahan=[]
+    for gi,(g,c) in enumerate(COL):
+        if not kosong(R,c) or g not in og:continue
+        j=og.index(g)
+        if not any(len(v)>j and v[j]!=[0,0,0] for v in oV.values()):continue
+        tahan.append(g)
+        for k,v in V.items():
+            o=oV.get(k);v[gi]=o[j] if o and len(o)>j else [0,0,0]
+    return tahan
+def sama_dengan_lama(CV,V,tahan):
+    """True bila total MTD semua program yang terisi sama persis dengan data lama (data SURYA belum bertambah)."""
+    og,oV=CV['g'],CV['v'];cek=[(gi,og.index(g)) for gi,(g,_) in enumerate(COL) if g not in tahan and g in og]
+    if not cek:return False
+    return all(sum(v[gi][2] for v in V.values())==sum(v[j][2] for v in oV.values() if len(v)>j) for gi,j in cek)
 def main(argv):
-    R=json.load(open(argv[1]));d=int(argv[2])
+    paksa='--paksa' in argv;argv=[a for a in argv if a!='--paksa']
+    R=baca(argv[1]);d=int(argv[2])
     p='digipos-cvm.js';t=open(p).read();i=t.index('const CV=')+9;CV,e=json.JSONDecoder().raw_decode(t[i:])
     G,V=program(R,CV)
+    tahan=tahan_kosong(R,CV,V)
+    if tahan:print('⚠️ kolom kosong di file, data lama dipertahankan:',', '.join(tahan))
+    if d>CV['d'] and not paksa and sama_dengan_lama(CV,V,tahan):
+        print(f'Data SURYA belum bertambah sejak cutoff {CV["d"]} Nov (total MTD semua program sama). Tidak dimasukkan.');sys.exit(3)
     CV['g']=G;CV['v']=V;CV['d']=d;CV['dd']={}
     open(p,'w').write(t[:i]+json.dumps(CV,separators=(',',':'),ensure_ascii=False)+t[i+e:])
     # Titip Jual (posisi terkini) -> digipos-tj.js
