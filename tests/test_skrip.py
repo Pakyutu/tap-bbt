@@ -312,7 +312,7 @@ def test_raw_st_dibaca_sekali_dan_hasil_sama(tmp_path, monkeypatch):
     assert ST == {'123': ['2026-11-05', 'BAGAN SIAPI-API', 'Toko C']} and mx == {p: '2026-11-05'}
     assert len(list(tmp_path.glob('cekst_raw_*.pkl'))) == 1
     cb._MEMO.clear()                                   # proses lain (cekst_tap) memakai pickle, bukan xlsx
-    monkeypatch.setattr(cb.openpyxl, 'load_workbook', lambda *a, **k: (_ for _ in ()).throw(AssertionError('xlsx dibaca ulang')))
+    monkeypatch.setattr(cb, '_baca', lambda *a, **k: (_ for _ in ()).throw(AssertionError('xlsx dibaca ulang')))
     ST2 = {}; cb.raw([p], {'123'}, ST2, {})
     assert ST2 == {'123': ['2026-11-05', 'BAGAN SIAPI-API', 'Toko C']}
 
@@ -320,3 +320,23 @@ def test_raw_st_dibaca_sekali_dan_hasil_sama(tmp_path, monkeypatch):
 def test_tgbot_kenali_detail_outlet_xlsx():
     src = open(os.path.join(TOOLS, 'tgbot.py')).read()
     assert "'detail_outlet' in low" in src and "kind=='dm1'" in src and 'str(d-1)' in src
+
+
+def test_calamine_sama_dengan_openpyxl(tmp_path):
+    """Mesin baca cepat (python-calamine) harus memberi hasil identik dengan openpyxl, termasuk sel tanggal asli,
+    SN berupa angka, status/sel kosong, dan dua blok kolom."""
+    pytest.importorskip('python_calamine')
+    import random
+    random.seed(3)
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'detail'
+    ws.append([None]); hdr = ['No', 'SN', 'Date', 'Tap', 'Outlet Name', 'Transaction Status']; ws.append(hdr + [None] + hdr)
+    for k in range(400):
+        sn = random.choice([901971320291 + k, str(901971320291 + k), f'{150000076533751 + k:016d}', None, ''])
+        dt = random.choice([datetime.datetime(2026, 11, 1 + k % 28, 10, 5), datetime.date(2026, 10, 1 + k % 30), '2026-11-03 08:00:00', None])
+        stt = random.choice(['SUCCESS', 'success ', 'FAILED', None, ''])
+        ws.append([k, sn, dt, random.choice(['BAGAN BATU', None, 123]), random.choice(['Toko', None, 4567]), stt,
+                   None, k, str(6200000000000000 + k), dt, 'UJUNG TANJUNG', 'X', stt])
+    wb.create_sheet('kecil').append(['sn', 'date'])
+    p = str(tmp_path / 'raw.xlsx'); wb.save(p)
+    a, b = cb._baca(p, 'calamine'), cb._baca(p, 'openpyxl')
+    assert a == b and len(b[0]) > 100

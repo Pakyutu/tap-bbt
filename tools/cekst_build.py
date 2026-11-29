@@ -44,6 +44,46 @@ def wl_sheet(wb,sheet,snc,pc,sfc,dc=1,start=3):
     return out
 _MEMO={}
 def _sel(r,i):return r[i] if i is not None and i<len(r) else None
+def _baca(path,mesin):
+    """Parse raw ST. mesin='calamine' (python-calamine, ±12x lebih cepat) atau 'openpyxl'.
+    Sel calamine dinormalkan ke bentuk openpyxl: '' -> None, float bulat -> int (presisi sama: Excel menyimpan angka sebagai double)."""
+    idx={};mxd='';cnt=[]
+    if mesin=='calamine':
+        from python_calamine import CalamineWorkbook
+        cw=CalamineWorkbook.from_path(path)
+        sheets=[(nm,sh.height,sh.iter_rows()) for nm in cw.sheet_names for sh in [cw.get_sheet_by_name(nm)]]
+        V=lambda v:None if v=='' else (int(v) if isinstance(v,float) and v.is_integer() else v)
+    else:
+        wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
+        sheets=((ws.title,ws.max_row,ws.iter_rows(values_only=True)) for ws in wb.worksheets)
+        V=lambda v:v
+    for title,mr,it in sheets:
+        hdr=None;blocks=[]
+        for r in it:
+            h=[str(x or '').strip().lower() for x in r]
+            if 'sn' in h and 'date' in h:hdr=h;break
+            if mr and mr<5:break
+        if not hdr:continue
+        for b,x in enumerate(hdr):
+            if x=='sn':
+                st_=max([k for k in range(b+1) if hdr[k]=='no'] or [0]);seg=hdr[st_:st_+31]
+                g=lambda n:(st_+seg.index(n)) if n in seg else None
+                blocks.append((b,g('date'),g('tap'),g('outlet name'),g('transaction status')))
+        n=0
+        for r in it:
+            for sn,dt,tp,ol,ts in blocks:
+                if len(r)<=sn:continue
+                v=V(r[sn])
+                if v is None:continue
+                if ts is not None and str(V(_sel(r,ts))).strip().upper() not in('SUCCESS',''):continue
+                dv=V(_sel(r,dt))
+                idx[key(v)]=[str(dv)[:10],str(V(_sel(r,tp)) or '').strip() if tp is not None else '',str(V(_sel(r,ol)) or '').strip() if ol is not None else '']
+                n+=1
+                if dt is not None and dv is not None:
+                    d=str(dv)[:10]
+                    if re.fullmatch(r'\d{4}-\d\d-\d\d',d) and d>mxd:mxd=d
+        cnt.append((title,n))
+    return idx,mxd,cnt
 def _index(path):
     """Baca satu file raw ST SEKALI -> (sig, {sn: [tgl, tap, outlet]} (baris terakhir menang), tanggal maks, [(sheet, jumlah baris)]).
     Hasil disimpan di memori dan di file sementara (pickle), supaya refresh_okt() dan cekst_tap.py di run yang sama
@@ -56,31 +96,8 @@ def _index(path):
         with open(cf,'rb') as f:res=pickle.load(f)
         if res[0]==sig:_MEMO[sig]=res;return res
     except Exception:pass
-    idx={};mxd='';cnt=[]
-    wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
-    for ws in wb.worksheets:
-        it=ws.iter_rows(values_only=True);hdr=None;blocks=[]
-        for r in it:
-            h=[str(x or '').strip().lower() for x in r]
-            if 'sn' in h and 'date' in h:hdr=h;break
-            if ws.max_row and ws.max_row<5:break
-        if not hdr:continue
-        for b,x in enumerate(hdr):
-            if x=='sn':
-                st_=max([k for k in range(b+1) if hdr[k]=='no'] or [0]);seg=hdr[st_:st_+31]
-                g=lambda n:(st_+seg.index(n)) if n in seg else None
-                blocks.append((b,g('date'),g('tap'),g('outlet name'),g('transaction status')))
-        n=0
-        for r in it:
-            for sn,dt,tp,ol,ts in blocks:
-                if len(r)<=sn or r[sn] is None:continue
-                if ts is not None and str(_sel(r,ts)).strip().upper() not in('SUCCESS',''):continue
-                idx[key(r[sn])]=[str(_sel(r,dt))[:10],str(_sel(r,tp) or '').strip() if tp is not None else '',str(_sel(r,ol) or '').strip() if ol is not None else '']
-                n+=1
-                if dt is not None and _sel(r,dt) is not None:
-                    d=str(r[dt])[:10]
-                    if re.fullmatch(r'\d{4}-\d\d-\d\d',d) and d>mxd:mxd=d
-        cnt.append((ws.title,n))
+    try:idx,mxd,cnt=_baca(path,'calamine')
+    except Exception:idx,mxd,cnt=_baca(path,'openpyxl')   # calamine tidak terpasang / gagal membaca: pakai openpyxl
     res=(sig,idx,mxd,cnt);_MEMO[sig]=res
     try:
         with open(cf,'wb') as f:pickle.dump(res,f,protocol=pickle.HIGHEST_PROTOCOL)
