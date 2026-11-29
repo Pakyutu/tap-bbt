@@ -67,3 +67,23 @@ def test_cek_deploy_format_status():
     bad = json.dumps({'items': [{'g': 'DIGIPOS', 'n': 'X', 'd': '27/11/2026'}]})
     assert any('format tanggal' in x for x in cd.cek([], 1, 1, False, bad))
     assert any('tidak valid' in x for x in cd.cek([], 1, 1, False, '{'))
+
+
+# --- rv_tap ---
+import rv_tap as rt
+
+
+def test_rv_tap_n_angka_paste():
+    assert rt.n('12.5%') == 12.5
+    assert rt.n('-') == 0.0
+    assert rt.n('') == 0.0
+    assert rt.n('1,234') == 1234.0
+
+
+def test_rv_tap_pack_memetakan_kolom():
+    row = ['TAP X'] + [str(i) for i in range(1, 34)]  # kolom ke-i berisi i
+    src = {'TAP X': row}
+    p = rt.pack(src, ['TAP X'])
+    assert p['B'] == [['TAP X', 14.0, 15.0, 17.0, 18.0, 19.0, 21.0, 22.0]]
+    assert p['S'] == [['TAP X', 23.0, 24.0, 26.0, 27.0]]
+    assert p['U'] == [['TAP X', 28.0, 29.0, 31.0, 32.0]]
