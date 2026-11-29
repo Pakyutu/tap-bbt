@@ -48,7 +48,7 @@ function blk(list){const L=LIM(),R=[];let w=12;
   const z=(v,w)=>String(v).padStart(w,'0');
   return out.map(g=>({aw:z(g.s,g.w),ak:z(g.e,g.w),n:g.n,lines:g.r.map(([a,b])=>a===b?z(a,g.w):z(a,g.w)+' – '+z(b,g.w))}))}
 const rgT=list=>blk(list).map((g,i,A)=>(A.length>1||g.lines.length>1?`▶ Cek ${g.aw} – ${g.ak} (${g.n} pcs)\n`:'')+g.lines.join('\n')).join('\n\n');
-const rgH=list=>blk(list).map((g,i,A)=>(A.length>1||g.lines.length>1?`<div class="bk"><b>▶ ${g.aw} – ${g.ak}</b> <span class="mu">${g.n} pcs</span> <button class="cpb" data-cp="${g.aw}|${g.ak}">Salin awal–akhir</button></div>`:'')+g.lines.join('<br>')).join('<span style="display:block;height:10px"></span>');
+const rgH=list=>blk(list).map(g=>`<div class="bk"><b>▶ ${g.aw===g.ak?g.aw:g.aw+' – '+g.ak}</b> <span class="mu">${g.n} pcs</span> <button class="cpb" data-cp="${g.aw}|${g.ak}">${g.aw===g.ak?'Salin SN':'Salin awal–akhir'}</button></div>`+(g.lines.length>1?g.lines.join('<br>'):'')).join('<span style="display:block;height:10px"></span>');
 // umur SN belum ST: tanggal drop dari CK.DM (peta rentang SN -> tanggal drop), umur = cutoff ST - tanggal drop
 const AG=[[0,3,'0–3 hari'],[4,7,'4–7 hari'],[8,14,'8–14 hari'],[15,9999,'Lebih dari 14 hari']];
 const dAge=d=>Math.max(0,Math.round((new Date(cut()+'T00:00:00')-new Date(d+'T00:00:00'))/864e5)),agB=n=>AG.findIndex(g=>n>=g[0]&&n<=g[1]);
@@ -90,7 +90,7 @@ function rekap(){const C=CT().G[P],S=C.sf,T=S.reduce((a,o)=>a+o.d,0),Y=S.reduce(
 function sfTxt(o){return `*Cek WL ${P} vs ST Digipos*\n*${o.n}*\nST s/d ${tg(cut())}: ${nf(o.s)}/${nf(o.d)} (${pc(o.s,o.d)}%) · belum ${nf(o.d-o.s)} pcs\n\n`+o.p.map(x=>`${x.p}: ${nf(x.s)}/${nf(x.d)} ST`+(x.b.length?` · belum ${nf(x.d-x.s)} pcs\n${ageT(x.b)}`:' ✓')).join('\n\n')}
 function belum(){const C=CT().G[P],B=C.sf.filter(o=>o.s<o.d);
   return `*SN ${P} belum ST* (s/d ${tg(cut())})\n\n`+B.map((o,i)=>`${i+1}. ${o.n} (${nf(o.d-o.s)} pcs)\n\n`+o.p.filter(x=>x.b.length).map(x=>`${x.p} (${nf(x.d-x.s)} pcs)\n${ageT(x.b)}`).join('\n\n')).join('\n\n\n')+`\n\nTotal belum ST: ${nf(B.reduce((a,o)=>a+o.d-o.s,0))} pcs`}
-document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};if(d.cp){const [x,y]=d.cp.split('|');copy(x+' - '+y,t);return}
+document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};if(d.cp){const [x,y]=d.cp.split('|');copy(x===y?x:x+' - '+y,t);return}
   if(d.p){P=d.p;document.querySelectorAll('#pt button').forEach(b=>b.classList.toggle('on',b.dataset.p===P));draw()}
   if(d.f){F=d.f;draw()}
   if(d.cs!=null)copy(sfTxt(CT().G[P].sf[+d.cs]),t);if(t.id==='cpr')copy(rekap(),t);if(t.id==='cpb')copy(belum(),t)});
