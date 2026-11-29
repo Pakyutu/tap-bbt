@@ -474,7 +474,7 @@ function rPet(){
   const VA=VAR(),PK=PKY(),VN=VA?VNM():'Semua';
   const ctl='';
   const bindV=()=>{};
-  const P=(D.P||{})[PK]||{};const days=Object.keys(P).map(Number).sort((a,b)=>a-b);const N0=rb(),LP=days[days.length-1]||0,N=(N0===DC&&LP>DC)?LP:N0,R=P[N];
+  const P=(D.P||{})[PK]||{};const days=Object.keys(P).map(Number).sort((a,b)=>a-b);const N0=rb(),LP=days[days.length-1]||0,N=N0,R=P[N];
   const tc=s=>s.toLowerCase().replace(/(^|[\s(-])(\w)/g,(m,p,c)=>p+c.toUpperCase()).replace(/^Ds - /,'DS ').replace(/^Cs /,'CS ').replace(/Mhd\./,'Mhd.');
   if(!R){$('p-pet').innerHTML=ctl+`<div class="note">Laporan petugas <b>${S.prod}${VA?' '+VN:''}</b> untuk tanggal <b>${N} Nov</b> belum ada. Laporan yang tersedia: <b>${days.map(d=>d+' Nov').join(', ')||'–'}</b>. Pilih tanggal itu sebagai tanggal akhir (s.d.).</div>`;bindV();return}
   const lead=N>N0?`<div class="note" style="margin-bottom:10px">Laporan petugas memakai cutoff terbaru <b>${N} Nov</b>. Data outlet di tab lain masih s.d. <b>${DC} Nov</b>.</div>`:'';const prev=P[N-1];const A0=ra(),pa=(A0>1&&A0<=N)?P[A0-1]:null,am={};if(pa)pa.rows.forEach(r=>am[r.nm]=r);const rng=r=>r._ds?r.mtd-ds.reduce((s,x)=>s+((am[x.nm]||{}).mtd||0),0):r.mtd-((am[r.nm]||{}).mtd||0);const hasR=A0>1&&A0<=N;const noR=hasR&&!pa;const pm={};if(prev)prev.rows.forEach(r=>pm[r.nm]=r);
