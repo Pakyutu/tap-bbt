@@ -24,7 +24,7 @@ const CU={"d":"18 Nov","o":{"1201137092":[1,3,1500,81000,0],"1101006778":[0,0,0,
       <div class="note" style="margin-top:8px">Produk yang masuk program: <b>VF validity 1 hari, 3 hari, 7 hari, dan 28 hari</b>.</div><div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet redeem</div><div class="v">${nf(T.oa)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.n)}</span></div><div class="s" style="color:${col(T.n?T.oa/T.n*100:0)}">${pc(T.oa,T.n)} outlet PJP</div></div>
       <div class="k"><div class="t">Trx redeem</div><div class="v">${nf(T.trx)}</div><div class="s">${nf(T.bt)} bintang</div></div>
       <div class="k"><div class="t">Revenue</div><div class="v">${rpj(T.rv)}</div><div class="s">stok PV outlet ${nf(T.sk)}</div></div>
-      <div class="k"><div class="t">Belum redeem, ada stok</div><div class="v dn">${nf(L.filter(o=>!(val(o.id)[0]>0)&&val(o.id)[4]>0).length)}</div><div class="s">outlet potensi di-push</div></div></div></div>
+      <div class="k"><div class="t">Belum redeem, ada stok</div><div class="v dn">${nf(L.filter(o=>!(val(o.id)[0]>0)&&val(o.id)[4]>0).length)}</div><div class="s">outlet potensi didorong</div></div></div></div>
       <div class="card tw" style="margin-top:12px"><h3>Per SF · % OA tertinggi di atas</h3><table class="cu-t"><tr><th class="l">SF</th><th>Outlet</th><th>OA</th><th>% OA</th><th>Trx</th><th>Bintang</th><th>Revenue</th><th>Stok</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${T.n}</td><td>${T.oa}</td><td>${pc(T.oa,T.n)}</td><td>${nf(T.trx)}</td><td>${nf(T.bt)}</td><td>${rpj(T.rv)}</td><td>${nf(T.sk)}</td></tr></table></div>
       <div class="card tw" style="margin-top:12px"><h3>Daftar outlet</h3>

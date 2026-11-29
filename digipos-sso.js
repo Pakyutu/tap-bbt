@@ -24,7 +24,7 @@ const CSO={"d":"21 Nov","per":"16-21 Nov 2026","o":{"1201117195":[100,3000000,1,
     return `<div class="card"><h3>👑 Dealing Misi Sultan Spesial SO</h3><div class="sub">Target sell out perdana per outlet. Periode data ${es(CSO.per||'')} (update ${es(CSO.d)}). Runrate = proyeksi capaian di akhir periode. Ikut filter SF/Kecamatan/PJP di atas.</div>
       <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet peserta</div><div class="v">${T.n}</div><div class="s">${T.n-T.nol} sudah ada SO</div></div>
       <div class="k"><div class="t">Capaian SO</div><div class="v">${nf(T.ac)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.tg)}</span></div><div class="s" style="color:${col(pc(T.ac,T.tg))}">${pc(T.ac,T.tg)}% dari target</div></div>
-      <div class="k"><div class="t">Belum ada SO</div><div class="v dn">${T.nol}</div><div class="s">outlet perlu di-push</div></div>
+      <div class="k"><div class="t">Belum ada SO</div><div class="v dn">${T.nol}</div><div class="s">outlet perlu didorong</div></div>
       <div class="k"><div class="t">Kurang</div><div class="v">${nf(Math.max(0,T.tg-T.ac))}</div><div class="s">pcs ke target</div></div></div></div>
       <div class="card tw" style="margin-top:12px"><h3>Per SF</h3><table class="so-t"><tr><th class="l">SF</th><th>Outlet</th><th>Target</th><th>Capai</th><th>%</th><th>0 SO</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${T.n}</td><td>${nf(T.tg)}</td><td>${nf(T.ac)}</td><td>${pc(T.ac,T.tg)}%</td><td>${T.nol}</td></tr></table></div>
