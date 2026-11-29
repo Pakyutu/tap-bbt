@@ -4,6 +4,21 @@
 # Format D.K[id]: r=[targetFix,ach,klik,runrate,status,rataRata,sultan]  b=[targetFix,ach,klik,runrate,ketProgram]
 import sys,json,re,os,openpyxl
 nm=lambda v:v.strip().lower() if isinstance(v,str) else ''
+# (sheet Reguler, sheet By.U): file Klik Misi Dumai lama, atau file "Program HQ Regional Sumbagteng" (semua TAP Sumbagteng)
+SHEETS=[('misi reguler dumai','BYU Dumai'),('Summary Dealing Misi Reguler','Dealing Misi byU')]
+BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
+def tanggal_sheet(ws):
+    """Sel 'Date' / 'update' di 3 baris teratas diikuti tanggal -> datetime.date (file Program HQ)."""
+    import datetime
+    for k,r in enumerate(ws.iter_rows(values_only=True)):
+        if k>=3:break
+        for j,c in enumerate(r[:-1]):
+            if nm(c) in('date','update'):
+                v=r[j+1]
+                if isinstance(v,datetime.datetime):return v.date()
+                if isinstance(v,datetime.date):return v
+                if isinstance(v,str) and re.fullmatch(r'\d{4}-\d\d-\d\d.*',v.strip()):return datetime.date.fromisoformat(v.strip()[:10])
+    return None
 def numv(v):
     if isinstance(v,bool) or not isinstance(v,(int,float)):return 0
     return int(v) if float(v).is_integer() else round(float(v),4)
@@ -28,14 +43,19 @@ def kolom(ws):
 def main(argv):
     H='digipos.html';s=open(H).read();i=s.index('const D=')+8;D,_=json.JSONDecoder().raw_decode(s[i:]);BBT='--nobbt' not in argv;argv=[a for a in argv if a!='--nobbt']
     TD=json.loads(open('data-tap.js').read()[12:].rstrip().rstrip(';'));ids={o[0] for o in D['O']}|{o[0] for x in TD.values() for o in x['O']};IB={o[0] for o in D['O']}
-    fn=os.path.basename(argv[1]);m=re.search(r'(\d{1,2})_([A-Za-z]{3})[a-z]*_(20\d\d)',fn)
-    lab=(f'{int(m.group(1))} {m.group(2).title()}' if m else (argv[2] if len(argv)>2 else ''))
-    if not lab:print('tanggal tidak terbaca dari nama file');sys.exit(3)
     wb=openpyxl.load_workbook(argv[1],read_only=True,data_only=True)
-    if 'misi reguler dumai' not in wb.sheetnames or 'BYU Dumai' not in wb.sheetnames:
-        print('sheet "misi reguler dumai" / "BYU Dumai" tidak ada: bukan file Klik Misi program');sys.exit(3)
+    SH=next((x for x in SHEETS if x[0] in wb.sheetnames and x[1] in wb.sheetnames),None)
+    if not SH:
+        print('sheet Klik Misi tidak ada ('+' / '.join(f'"{a}"+"{b}"' for a,b in SHEETS)+'): bukan file Klik Misi program');sys.exit(3)
+    fn=os.path.basename(argv[1]);m=re.search(r'(\d{1,2})_([A-Za-z]{3})[a-z]*_(20\d\d)',fn);tgl=None
+    if m:lab=f'{int(m.group(1))} {m.group(2).title()}'
+    else:
+        tgl=tanggal_sheet(wb[SH[0]])   # file Program HQ: tanggal data dari sel "Date"/"update" di sheet
+        lab=f'{tgl.day} {BLN[tgl.month-1]}' if tgl else (argv[2] if len(argv)>2 else '')
+    if not lab:print('tanggal tidak terbaca dari nama file');sys.exit(3)
+    if tgl:print(f'TANGGAL_DATA={tgl:%Y-%m-%d}')
     out={}
-    for key,sheet,isR in(('r','misi reguler dumai',True),('b','BYU Dumai',False)):
+    for key,sheet,isR in(('r',SH[0],True),('b',SH[1],False)):
         ws=wb[sheet];hd=kolom(ws)
         if hd is None:raise SystemExit('header tidak ditemukan')
         col=lambda n:hd.index(n) if n in hd else -1

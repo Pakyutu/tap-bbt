@@ -225,6 +225,8 @@ def proses(msg):
         sc,st,extra,kind='tools/cekst_build.py',['WL vs ST (VF & SA)'],[role],'inbox'
     elif ext=='.xlsx' and 'st_digipos' in low:sc,st,extra,kind='tools/st_digipos.py',['ST VF & SA'],[],'st'
     elif ext=='.xlsx' and ('st_product' in low or 'monitoring_st' in low):sc,st,extra,kind='tools/st_product.py',['ST VF & SA'],[],'st'
+    elif ext=='.xlsx' and 'program_hq' in low:  # Program HQ Regional Sumbagteng (banyak program dalam satu file)
+        sc,st,extra,kind='tools/klik_misi.py',['Klik Misi'],[],'hq'
     elif ext=='.xlsx' and 'detail_outlet' in low:  # export SURYA Detail Outlet (semua TAP): MTD s/d kemarin -> cutoff = tanggal file - 1
         if d<=1:PG[0]=ACK;pg(f'➖ {nm}: tanggal 1, MTD s/d kemarin masih bulan lalu. Tidak dimasukkan.');return False
         sc,st,extra,kind='tools/detail_outlet.py',['CVM','Biometrik','Renewal By.U','Titip Jual'],[],'dm1'
@@ -291,6 +293,9 @@ def proses(msg):
     rc,out=run_p(cmd,'menghitung data')
     if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal')+'\n(paste tidak sesuai format? Kalau ragu, lewat sesi Claude)');return False
     note=''
+    if kind=='hq':  # tanggal data dari isi file (sel Date/update), bukan tanggal kirim
+        tm=re.search(r'TANGGAL_DATA=(\d{4})-(\d\d)-(\d\d)',out)
+        if tm:iso=tm.group(0).split('=')[1];d=int(tm.group(3));lab=f'{d} {BLN[int(tm.group(2))-1]}'
     if kind=='dm1':  # program yang kolomnya kosong di file ditahan detail_outlet.py: statusnya jangan ikut diperbarui
         hm=re.search(r'data lama dipertahankan: (.+)',out)
         if hm:held=[x.strip() for x in hm.group(1).split(',')];st=[x for x in st if x not in held];note=' · ⚠️ kosong di file, tetap data lama: '+', '.join(held)

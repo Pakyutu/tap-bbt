@@ -361,3 +361,19 @@ def test_struktur_ringkas_sheet_dan_judul(tmp_path):
 def test_tgbot_file_baru_dicatat_bukan_ditolak():
     src = open(os.path.join(TOOLS, 'tgbot.py')).read()
     assert "kind='tools/xlsx_struktur.py',[],[],'unk'" in src and "inbox-struktur" in src
+
+
+# --- klik_misi: file Program HQ Regional Sumbagteng ---
+import klik_misi
+def test_klik_misi_tanggal_dari_sel_date(tmp_path):
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append([''] * 25 + ['Date', datetime.datetime(2026, 11, 27), 27]); ws.append(['id_outlet'])
+    p = str(tmp_path / 'hq.xlsx'); wb.save(p)
+    w = openpyxl.load_workbook(p, read_only=True, data_only=True)
+    assert klik_misi.tanggal_sheet(w.active) == datetime.date(2026, 11, 27)
+    assert ('Summary Dealing Misi Reguler', 'Dealing Misi byU') in klik_misi.SHEETS
+
+
+def test_tgbot_program_hq_ke_klik_misi():
+    src = open(os.path.join(TOOLS, 'tgbot.py')).read()
+    assert "'program_hq' in low" in src and 'TANGGAL_DATA=' in src
