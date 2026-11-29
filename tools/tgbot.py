@@ -59,7 +59,10 @@ def unduh_besar(chat,mid,dst):
         try:
             m=await c.get_messages(chat,ids=mid)
             if not m or not m.media:raise RuntimeError('pesan/file tidak ditemukan')
-            await c.download_media(m,file=str(dst))
+            last=[0.0]
+            def prog(n,tot):  # progres unduhan tampil di Telegram (tiap ±4 dtk) supaya tidak terlihat macet
+                if tot and time.time()-last[0]>4:last[0]=time.time();pg(f'⏳ {10+int(14*n/tot)}% · mengunduh file besar {n/1048576:.0f}/{tot/1048576:.0f} MB')
+            await c.download_media(m,file=str(dst),progress_callback=prog)
         finally:await c.disconnect()
     asyncio.run(go())
 def ambil(url,out):

@@ -22,6 +22,8 @@ jobs:
       - uses: actions/cache/restore@v4
         with: {path: .inbox, key: inbox-none, restore-keys: 'inbox-'}
       - run: pip install -q -r tools/requirements-bot.txt
+      - name: Percepat unduhan file besar (cryptg, opsional)
+        run: pip install -q cryptg==0.6.1 || echo "cryptg gagal dipasang; unduhan tetap jalan (lebih lambat)"
       - run: python3 tools/tgbot.py
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
