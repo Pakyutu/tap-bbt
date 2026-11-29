@@ -415,11 +415,13 @@ function olist(rs,title){
 
 function rRing(rs){
   const a=agg(rs);const k=days();const od=wd(2026,9,k),nd=wd(2026,10,k);
+  const PPt=NG()?null:((D.P||{})[PKY()]||{})[rb()],tp=PPt&&PPt.tap,tg=tp&&tp.m1>0?tp.mtd-tp.m1:null;  // MoM TAP resmi (hari = cutoff outlet)
   
   let h=alertBar(rs)+healthCard(rs)+`<div class="kpi">
   <div class="k"><div class="t">${per('Nov')}</div><div class="v">${f(a.n)}</div><div class="s">${unit()} · rata-rata ${f(a.n/k)}/hari</div></div>
   <div class="k"><div class="t">${per('Okt')}</div><div class="v">${f(a.o)}</div><div class="s">${f(a.o/k)}/hari</div></div>
-  <div class="k"><div class="t">Gap MoM</div><div class="v ${cls(a.gap)}">${a.gap>0?'+':(a.gap<0?'−':'')}${f(Math.abs(a.gap))}</div><div class="s">${pcs(a.n,a.o)}</div></div>
+  <div class="k"><div class="t">Gap MoM (outlet PJP)</div><div class="v ${cls(a.gap)}">${a.gap>0?'+':(a.gap<0?'−':'')}${f(Math.abs(a.gap))}</div><div class="s">${pcs(a.n,a.o)}</div></div>
+  ${tg==null?'':`<div class="k"><div class="t">MoM TAP (SURYA)</div><div class="v ${cls(tg)}">${tg>0?'+':(tg<0?'−':'')}${f(Math.abs(tg))}</div><div class="s">${pcs(tp.mtd,tp.m1)} · total TAP termasuk luar PJP</div></div>`}
   <div class="k"><div class="t">Oktober full</div><div class="v">${f(a.full)}</div><div class="s">vs Sep ${pcs(a.full,a.sep)}</div></div>
   <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${f(a.aN)} <span class="mu" style="font-size:13px;font-weight:400">/ ${f(a.cnt)}</span></div><div class="s">${per('Okt')}: ${f(a.aO)} · Okt full: ${f(a.aF)}</div></div>
   </div>`;
