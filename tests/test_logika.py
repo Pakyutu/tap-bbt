@@ -141,3 +141,10 @@ def test_sultan_so_n():
 
 def test_cuan_pv_n():
     assert cp.n(7.0) == 7.0 and cp.n('x') == 0
+
+
+def test_cek_deploy_kode_tampilan_bukan_data():
+    # digipos-bio.js / digipos-nav.js = kode tab, tidak mewajibkan update status.json
+    assert not cd.is_data('digipos-bio.js') and not cd.is_data('digipos-nav.js')
+    assert cd.is_data('digipos-cvm.js') and cd.is_data('data-tap-pj.js') and cd.is_data('cekst-data.js')
+    assert cd.cek(['digipos-bio.js'], 277, 278, False, json.dumps({'items': []})) == []

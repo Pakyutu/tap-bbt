@@ -10,7 +10,9 @@ import sys, re, json, subprocess, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 IGNORE_DIR = ('tools/', 'tests/', 'worker/', '.github/')
 NON_APP = {'sw.js', 'status.json', 'CLAUDE.md', 'README.md'}
-DATA_PREFIX = ('data-', 'digipos-', 'cekst-', 'wl-tap', 'penjualan-')
+# File data yang ditulis skrip tools/ (bukan kode tampilan seperti digipos-bio.js / digipos-nav.js).
+DATA_FILES = {'cekst-data.js', 'cekst-sn.js', 'wl-tap.js', 'penjualan-x.js', 'digipos-cuan.js', 'digipos-cvm.js',
+              'digipos-site.js', 'digipos-sso.js', 'digipos-tj.js', 'digipos-x.js', 'digipos-xd.js'}
 
 
 def git(*a):
@@ -27,7 +29,7 @@ def is_app(path):
 
 
 def is_data(path):
-    return '/' not in path and path.startswith(DATA_PREFIX)
+    return '/' not in path and (path in DATA_FILES or path.startswith('data-'))
 
 
 def cek(changed, base_v, cur_v, status_changed, status_text):
