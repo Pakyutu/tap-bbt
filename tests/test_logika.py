@@ -114,3 +114,30 @@ def test_mx_num_dan_petugas():
     assert mx.num('-') == 0
     tb = [['hdr'], ['Andi', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'x', '12'], ['TOTAL', '0']]
     assert mx.petugas(tb) == {'Andi': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]}
+
+
+# --- sgf_tap, soh_tap, surya_soh, extra_dealing, sultan_so, cuan_pv ---
+import surya_soh as ss
+import extra_dealing as ed
+import sultan_so as sso
+import cuan_pv as cp
+
+
+def test_surya_soh_baca_paste_dan_sisa_hk():
+    txt = 'sisa hari kerja (7 hari)\nX\tBAGAN BATU\tx\t5 hari\t1\t2\t3\t4\t5\tSTOCK OK\n'
+    sisa, rows = ss.baca(txt, 'PV')
+    assert sisa == 7
+    assert rows == [['X', 5, 1, 2, 3, 4, 5, 'OK']]
+
+
+def test_extra_dealing_n():
+    assert ed.n(12) == 12 and ed.n(12.5) == 12
+    assert ed.n('abc') == 0 and ed.n(None) == 0
+
+
+def test_sultan_so_n():
+    assert sso.n(3) == 3 and sso.n(None) == 0 and sso.n('x') == 0
+
+
+def test_cuan_pv_n():
+    assert cp.n(7.0) == 7.0 and cp.n('x') == 0
