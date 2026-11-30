@@ -48,6 +48,14 @@
       sfk:a=>a.reduce((s,x)=>s+x[1],0),
       st:[['all','Semua',x=>true],['ok','Capai baseline',x=>x[0]>0&&x[1]>=x[0]],['blm','Belum capai',x=>x[1]<x[0]],['na','Belum aktif',x=>!(x[3]>0)]],
       so:[['ach','Ach',x=>x[1],-1],['pct','%',x=>x[0]?x[1]/x[0]:0,1],['bs','Baseline',x=>x[0],-1],['rev','Rev',x=>x[2],-1]]},
+    rol:{ik:'🔄',nm:'Rollover Outlet',src:'Program Rollover Outlet (Roulet) Sumbagteng Q4 2026',sub:'Trx Roulet bulan ini dibanding baseline (History 202609).',
+      cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Cashback',x=>rp(x[5]),{hm:1}]],
+      kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[4]>0?1:0,a.k+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,c:0});const p=pc(s.a,s.b);
+        return [['Peserta',nf(L.length),`${nf(s.oa)} aktif (OA) · ${nf(s.c)} capai baseline`],['Ach trx',nf(s.a),`<span class="${pcl(p)}">${p}%</span> dari baseline ${nf(s.b)}`],['Revenue',rp(s.r),'Roulet'],['Cashback',rp(s.k),'estimasi']]},
+      sf:[['Peserta',a=>a.length],['OA',a=>a.filter(x=>x[4]>0).length],['Baseline',a=>nf(a.reduce((s,x)=>s+x[0],0)),{hm:1}],['Ach',a=>nf(a.reduce((s,x)=>s+x[1],0))],['%',a=>{const p=pc(a.reduce((s,x)=>s+x[1],0),a.reduce((s,x)=>s+x[0],0));return `<span class="${pcl(p)}">${p}%</span>`}]],
+      sfk:a=>a.reduce((s,x)=>s+x[1],0),
+      st:[['all','Semua',x=>true],['ok','Capai baseline',x=>x[0]>0&&x[1]>=x[0]],['blm','Belum capai',x=>x[1]<x[0]],['na','Belum aktif',x=>!(x[4]>0)]],
+      so:[['ach','Ach',x=>x[1],-1],['pct','%',x=>x[0]?x[1]/x[0]:0,1],['bs','Baseline',x=>x[0],-1],['cb','Cashback',x=>x[5],-1]]},
     r75:{ik:'⏱️',nm:'Redeem PV 7,5D',src:'Monitoring Program Redeem PV 7,5 Days',sub:'Stok PV 7,5 hari di outlet vs yang sudah di-scan (redeem).',
       cols:[['Stock',x=>nf(x[0])],['Scan',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Insentif',x=>rp(x[2]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.st+=x[0],a.sc+=x[1],a.i+=x[2],a.os+=x[3]>0?1:0,a.oc+=x[4]>0?1:0,a),{st:0,sc:0,i:0,os:0,oc:0});const p=pc(s.sc,s.st);

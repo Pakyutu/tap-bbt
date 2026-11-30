@@ -28,7 +28,7 @@ RT=[('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',['D
     ('dealing_extra','extra_dealing.py',['Extra Dealing']),('extra','extra_dealing.py',['Extra Dealing']),
     ('cuan_pv','cuan_pv.py',['Cuan PV Redeem']),
     ('pareto','pareto_vf.py',[]),
-    ('obor','obor.py',[]),('7_5day','redeem75.py',[]),('7.5day','redeem75.py',[]),
+    ('obor','obor.py',[]),('roulet','roulet.py',[]),('rollover','roulet.py',[]),('7_5day','redeem75.py',[]),('7.5day','redeem75.py',[]),
     ('monitoring_performance','site_rev.py',['Site ID & performa site']),('site','site_rev.py',['Site ID & performa site'])]
 CSV=[('detail_outlet_cvm','CVM',['CVM']),('detail_outlet_pv','--pv',['Outlet PV / SA']),('detail_outlet_sa','--sa',['Outlet PV / SA']),('ngrs','--ngrs',['NGRS'])]
 def stat(names,iso,cut=None):
