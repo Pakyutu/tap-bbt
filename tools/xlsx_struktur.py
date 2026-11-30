@@ -27,6 +27,7 @@ def ringkas(path,baris=6,maxcols=60):
         wb=CalamineWorkbook.from_path(path)
         for nm in wb.sheet_names:
             sh=wb.get_sheet_by_name(nm);out.append(f'== Sheet "{nm}": {sh.height} baris × {sh.width} kolom')
+            if not sh.height or not sh.width:continue  # sheet kosong: calamine panik di iter_rows
             for i,r in enumerate(sh.iter_rows(),1):
                 if i>baris:break
                 b=_baris(r,maxcols)
