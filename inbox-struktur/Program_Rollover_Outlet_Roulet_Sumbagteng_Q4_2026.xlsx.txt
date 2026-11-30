@@ -1,0 +1,44 @@
+File: in_Program_Rollover_Outlet__Roulet__Sumbagteng_Q4_2026.xlsx (33.8 MB)
+== Sheet "BoQ ": 16 baris × 14 kolom
+  1: Program Rollover Outlet (Roulet) Sumbag…
+  2: NAMA PROGRAM | KATEGORI PROGRAM 1. Insentif / Reward /… | KATEGORI PENERIMA PROGRAM 1. Internal T… | DETIL PENERIMA 1. Internal TSEL 1.1. Pe… | SPESIFIKASI KEBUTUHAN 1. LINKAJA 2. MON… | BoQ |  |  |  | UNIT PRICE | TOTAL PRICE | FEE |  | GRAND TOTAL PRICE
+  3:  |  |  |  |  | QTY Based on ( Detil Penerima ) | UoM of QTY | FREQ | UoM of FREQ | NILAI SATUAN Yg Sudah DEFAULT Berdasark… | BoQ * COST | FEE MITRA BUYER *If Applied | PPH | TOTAL + FEE
+  4: Program Rollover Outlet (Roulet) Sumbag… | Insentif | External Tsel | Insentif Outlet Q4 | SALDO LINKAJA/PINPAY DIGIPOS (5000 per … | 6000 | Pack | 1 | Period | 5000 | 30000000 | 0.0325 | 0.05 | 32553947.36842105
+== Sheet "Raw Summary": 24904 baris × 25 kolom
+  3:  |  |  |  |  |  |  |  | History 202609 |  | Baseline |  |  | Ach
+  4: id_outlet | nama_outlet | kelurahan | kecamatan | kabupaten | cluster | branch | PJP | Rev | Qty | OA | Rev | Qty | Qty | Rev | Get Cashback | OA All | OA Cashback | Cashback |  |  | PJP | pjp
+  5: 1201147031 | RHaiL Cell | RAMBAH TENGAH BARAT | RAMBAH | ROKAN HULU | ROKAN HULU | DUMAI | pjp | 1531269 | 14 | 1 | 1531269 | 14 | 48 | 5623995 | 34 | 1 | 1 | 170000
+  6: 1201051512 | FLASH PHONE 2 | SEMELINANG TEBING | PERANAP | INDRAGIRI HULU | INDRAGIRI HULU | PEKANBARU | pjp | 1107650 | 9 | 1 | 1107650 | 9 | 13 | 1505599 | 4 | 1 | 1 | 20000 |  |  | Row Labels | Sum of OA Cashback | Sum of Cashback | Sum of OA All
+== Sheet "Summary": 27 baris × 16 kolom
+  2: Teritory | Outlet PJP | Target October |  | Ach Oktober |  | % Rev | Target Nov |  | Ach Nov |  | % Rev | OA
+  3:  |  | Qty | Revenue | Qty | Revenue |  | Qty | Revenue | Qty | Revenue |  | OA | % | OA Get Casback | Cashback
+  4: BATAM | 2733 | 148.2 | 19064410 | 166 | 21498350 | 1.127669306314751 | 207.47999999999996 | 26690174 | 157 | 18439975 | 0.6908900256701211 | 208 | 0.0761068422978412 | 185 | 1205000
+  5: BATAM | 1674 | 95 | 12527175 | 94 | 12096100 | 0.9655888099272182 | 133 | 17538045 | 95 | 11154575 | 0.6360215748106474 | 124 | 0.07407407407407407 | 110 | 705000
+  6: TANJUNG PINANG | 1059 | 53.199999999999996 | 6537235 | 72 | 9402250 | 1.438260977309214 | 74.47999999999999 | 9152129 | 62 | 7285400 | 0.796033360106703 | 84 | 0.07932011331444759 | 75 | 500000
+== Sheet "Raw Performance": 4010 baris × 28 kolom
+  1: Month | event_date | outlet_id | rs | b_number | keyword_package | price | trx_type | channel | payment_method | kabupaten | Cluster | Branch | Cashback |  |  |  | Column Labels |  |  |  |  |  |  |  | event_date | (All)
+  2: 10 | 2026-10-01 | 1200013409 | 6281266578059 | 6282280114738 | 143146 | 70000 | DATA | APPS | LINKAJA | PELALAWAN | PELALAWAN | PEKANBARU | 5000 |  |  |  | 10 |  | 11 |  | Total Count of b_number | Total Sum of price
+  3: 10 | 2026-10-01 | 1201051512 | 6281363437487 | 6282395093996 | 143146 | 70000 | DATA | APPS | LINKAJA | INDRAGIRI HULU | INDRAGIRI HULU | PEKANBARU | 5000 |  |  | Row Labels | Count of b_number | Sum of price | Count of b_number | Sum of price |  |  |  |  | Row Labels | Count of trx_type | Sum of price
+  4: 10 | 2026-10-01 | 1200022445 | 6281378559767 | 6282227669180 | 143146 | 70000 | DATA | APPS | NGRS | PESISIR SELATAN | MENTAWAI DAN PESISIR | PADANG | 5000 |  |  | BATAM | 166 | 21498350 | 157 | 18439975 | 323 | 39938325 |  |  | 0 | 6 | 791250
+  5: 10 | 2026-10-01 | 1200022445 | 6281378559767 | 628134048704 | 143146 | 70000 | DATA | APPS | NGRS | PESISIR SELATAN | MENTAWAI DAN PESISIR | PADANG | 5000 |  |  | BATAM | 94 | 12096100 | 95 | 11154575 | 189 | 23250675 |  |  | 1100016061 | 1 | 150500
+  6: 10 | 2026-10-01 | 1200022445 | 6281378559767 | 6282397301601 | 143146 | 70000 | DATA | APPS | NGRS | PESISIR SELATAN | MENTAWAI DAN PESISIR | PADANG | 5000 |  |  | TANJUNG PINANG | 72 | 9402250 | 62 | 7285400 | 134 | 16687650 |  |  | 1101024529 | 1 | 120500
+== Sheet "Sheet3": 160172 baris × 26 kolom
+  1: id_outlet | nama_outlet | kecamatan | kabupaten | cluster | branch | regional | area | longitude | lattitude | no_rs | no_konfirmasi | kategori | tipe_outlet | fisik | tipe_lokasi | klasifikasi | jadwal_kunjungan | terakhir_dikunjungi | sf_code | load_ts | load_user | file_id | event_date | rnk | pjp_flag
+  2: 6001266831 | 6001266831 - 81364779720 | BANTAN | BENGKALIS | DUMAI BENGKALIS | DUMAI | SUMBAGTENG | SUMATERA | 0 | 0 |  |  |  |  | NON FISIK |  |  |  |  |  | 2026-11-07 03:00:00 | nifi_igt | report_outlet_reference_20261106.csv | 2026-11-06 | 1 | non pjp
+  3: 1201024478 | IRMA DARMAYANTI | SANGIR | SOLOK SELATAN | SOLOK SAWAH LUNTO | PADANG | SUMBAGTENG | SUMATERA | 101.0739766 | -1.5029185 | 82389119126 | 82389119126 |  |  | NON FISIK |  |  |  | 21-NOV-22 11.08.45.325000 AM | HENGKYAFRIWIJAMAL | 2026-11-07 03:00:00 | nifi_igt | report_outlet_reference_20261106.csv | 2026-11-06 | 1 | non pjp
+  4: 1201006805 | RENHARD CELL KTG | ROKAN IV KOTO | ROKAN HULU | ROKAN HULU | DUMAI | SUMBAGTENG | SUMATERA | 100.54733081 | 1.09022266 |  | 82171996391 | NON_TELCO | Warung | FISIK | Perumahan |  |  |  |  | 2026-11-07 03:00:00 | nifi_igt | report_outlet_reference_20261106.csv | 2026-11-06 | 1 | non pjp
+  5: 1201012506 | REBORN PONSEL_NEW | TENAYAN RAYA | KOTA PEKANBARU | PEKANBARU | PEKANBARU | SUMBAGTENG | SUMATERA | 101.5081316667 | 0.482445 | 82172325054 | 82172325054 | TELCO | Counter Pulsa | NON FISIK | Pertokoan | BRONZE |  | 02-SEP-20 01.30.46.590000 PM | JONINETRA | 2026-11-07 03:00:00 | nifi_igt | report_outlet_reference_20261106.csv | 2026-11-06 | 1 | non pjp
+  6: 6001267492 | 6001267492 - 81378933662 | PAYAKUMBUH TIMUR | KOTA PAYAKUMBUH | PAYAKUMBUH | BUKIT TINGGI | SUMBAGTENG | SUMATERA | 0 | 0 |  |  |  |  | FISIK |  |  |  |  |  | 2026-11-07 03:00:00 | nifi_igt | report_outlet_reference_20261106.csv | 2026-11-06 | 1 | non pjp
+== Sheet "Raw target": 922 baris × 24 kolom
+  1: outlet_id | kabupaten | keyword_package | total_price | price_count | Month
+  2: 1101029061 | ROKAN HILIR | 143148 | 120300 | 1 | 202609 |  |  | Row Labels | Sum of total_price | Sum of price_count |  |  |  |  |  |  | BID | Price | Quota | Voice Onnet (Min) | Roaming MY & SG (GB) | Quota Rollover | Nama Package
+  3: 1200000005 | KEPULAUAN MERANTI | 143148 | 120000 | 1 | 202609 |  |  | 1200022445 | 1960000 | 17 |  | Row Labels | Sum of total_price | Sum of price_count | Price |  | 143146 | 70 | 8 | 20 | 1 | Yes | Pasti SIMPATI 70K
+  4: 1200000035 | KOTA B A T A M | 143146 | 70250 | 1 | 202609 |  |  | 1201147031 | 1531269 | 14 |  | 143146 | 4941125 | 70 | 70587.5 |  | 143147 | 100 | 13 | 20 | 2 | Yes | Pasti SIMPATI 100K
+  5: 1200000096 | KOTA B A T A M | 143148 | 120000 | 1 | 202609 |  |  | 1201051512 | 1107650 | 9 |  | 143147 | 6108956 | 61 | 100146.81967213115 |  | 143148 | 120 | 40 | 20 | 3 | Yes | Pasti SIMPATI 120K
+  6: 1200000156 | KOTA B A T A M | 143146 | 142400 | 2 | 202609 |  |  | 1201059254 | 601800 | 5 |  | 143148 | 84057299 | 699 | 120253.64663805436 |  | 143149 | 150 | 55 | 20 | 5 | Yes | Pasti SIMPATI 150K
+== Sheet "Target_": 24905 baris × 53 kolom
+  1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Bobot | 1.9 |  | 1.4 |  | 1.65
+  3:  |  |  |  |  |  |  | History 202609 |  | Baseline |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Baseline |  | Target |  |  |  |  |  |  |  | Incre | Ach |  |  |  |  |  |  |  | %
+  4: id_outlet | nama_outlet | kelurahan | kecamatan | kabupaten | cluster | branch | Rev | Qty | OA | Rev | Qty |  |  |  |  |  |  |  |  |  |  | Teritory | Outlet PJP | OA | % |  |  | Oktober |  | November |  | Desember |  | Total |  |  | Oktober |  | November |  | Desember |  | Total |  | Oktober |  | November |  | Desember |  | Total
+  5: 1201147031 | RHaiL Cell | RAMBAH TENGAH BARAT | RAMBAH | ROKAN HULU | ROKAN HULU | DUMAI | 1531269 | 14 | 1 | 1531269 | 14 |  |  |  | Row Labels | Count of id_outlet | Sum of Rev2 | Sum of Qty2 | Sum of OA |  |  |  |  |  |  | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue |  | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue | Qty | Revenue
+  6: 1201051512 | FLASH PHONE 2 | SEMELINANG TEBING | PERANAP | INDRAGIRI HULU | INDRAGIRI HULU | PEKANBARU | 1107650 | 9 | 1 | 1107650 | 9 |  |  |  | BATAM | 2733 | 10033900 | 78 | 72 |  |  | BATAM | 2733 | 72 | 0.026344676180021953 | 78 | 10033900 | 148.2 | 19064410 | 207.47999999999996 | 26690174 | 290.4719999999999 | 44038787.099999994 | 646.1519999999998 | 89793371.1 | 59691671.099999994 | 166 | 21498350 | 157 | 18439975 |  |  | 323 | 39938325 | 1.1201079622132255 | 1.127669306314751 | 0.7566994409099673 | 0.6908900256701211 | 1.0593792172739542 | 1.1399685423556998 | 0.4998823806163257 | 0.44478032744223367
