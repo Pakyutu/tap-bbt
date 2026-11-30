@@ -27,7 +27,7 @@ RT=[('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',['D
     ('sultan','sultan_so.py',['Sultan Spesial SO']),
     ('dealing_extra','extra_dealing.py',['Extra Dealing']),('extra','extra_dealing.py',['Extra Dealing']),
     ('cuan_pv','cuan_pv.py',['Cuan PV Redeem']),
-    ('pareto','pareto_vf.py',['Pareto Kompetitor']),
+    ('pareto','pareto_vf.py',[]),
     ('monitoring_performance','site_rev.py',['Site ID & performa site']),('site','site_rev.py',['Site ID & performa site'])]
 CSV=[('detail_outlet_cvm','CVM',['CVM']),('detail_outlet_pv','--pv',['Outlet PV / SA']),('detail_outlet_sa','--sa',['Outlet PV / SA']),('ngrs','--ngrs',['NGRS'])]
 def stat(names,iso,cut=None):
@@ -56,16 +56,25 @@ def unduh_besar(chat,mid,dst):
     from telethon import TelegramClient
     async def go():
         c=TelegramClient('/tmp/botsess',int(os.environ['TG_API_ID']),os.environ['TG_API_HASH'])
-        await c.start(bot_token=T)
+        await asyncio.wait_for(c.start(bot_token=T),60)
         try:
-            m=await c.get_messages(chat,ids=mid)
+            m=await asyncio.wait_for(c.get_messages(chat,ids=mid),60)
             if not m or not m.media:raise RuntimeError('pesan/file tidak ditemukan')
-            last=[0.0]
+            last=[0.0];gerak=[time.time()]
             def prog(n,tot):  # progres unduhan tampil di Telegram (tiap ±4 dtk) supaya tidak terlihat macet
+                gerak[0]=time.time()
                 if tot and time.time()-last[0]>4:last[0]=time.time();pg(f'⏳ {10+int(14*n/tot)}% · mengunduh file besar {n/1048576:.0f}/{tot/1048576:.0f} MB')
-            await c.download_media(m,file=str(dst),progress_callback=prog)
+            t=asyncio.ensure_future(c.download_media(m,file=str(dst),progress_callback=prog))
+            while not t.done():  # pengaman: unduhan diam >75 dtk dianggap macet (dulu pernah tertahan 20 mnt & menahan antrean)
+                await asyncio.sleep(5)
+                if time.time()-gerak[0]>75:t.cancel();raise TimeoutError('unduhan macet')
+            await t
         finally:await c.disconnect()
-    asyncio.run(go())
+    for k in range(3):
+        try:asyncio.run(go());return
+        except (TimeoutError,asyncio.TimeoutError) as e:
+            if k==2:raise RuntimeError('unduhan file besar macet 3x, coba kirim lewat link Drive')
+            pg(f'⏳ unduhan macet, ulang ({k+2}/3)')
 def ambil(url,out):
     if 'drive.google.com' in url or 'docs.google.com' in url:
         import gdown
