@@ -31,7 +31,15 @@
       sf:[['Outlet',a=>a.length],['Aktif',a=>a.filter(x=>x[1]>0).length],['Potensi',a=>a.filter(x=>x[4]>0).length],['Revenue',a=>rp(a.reduce((s,x)=>s+x[0],0))],['Star',a=>nf(a.reduce((s,x)=>s+x[3],0))]],
       sfk:a=>a.reduce((s,x)=>s+x[0],0),
       st:[['all','Semua',x=>true],['akt','Aktif',x=>x[1]>0],['pot','Potensi belum aktif',x=>x[4]>0&&!(x[1]>0)],['nol','Belum ada',x=>!(x[0]>0)&&!(x[4]>0)]],
-      so:[['rev','Revenue',x=>x[0],-1],['trx','Trx',x=>x[2],-1],['cvm','Trx CVM',x=>x[4],-1],['star','Star',x=>x[3],-1]]}
+      so:[['rev','Revenue',x=>x[0],-1],['trx','Trx',x=>x[2],-1],['cvm','Trx CVM',x=>x[4],-1],['star','Star',x=>x[3],-1]]},
+    pvk:{ik:'🥊',nm:'Pareto Kompetitor',src:'Program Dealing Voucher Fisik Outlet Pareto Kompetitor',sub:'Target = history × growth. Realisasi dari ST.',
+      cols:[['Target',x=>nf(x[2])],['Trx',x=>`<b>${nf(x[5])}</b>`],['%',x=>{const p=pc(x[5],x[2]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[6]),{hm:1}],['XL / Isat',x=>nf(x[7])+' / '+nf(x[9]),{hm:1}]],
+      kpi:L=>{const s=L.reduce((a,x)=>(a.t+=x[2],a.a+=x[5],a.tr+=x[3],a.r+=x[6],a.c+=x[2]>0&&x[5]>=x[2]?1:0,a.w+=x[4],a),{t:0,a:0,tr:0,r:0,c:0,w:0});const p=pc(s.a,s.t),q=pc(s.r,s.tr);
+        return [['Peserta',nf(L.length),`${nf(s.c)} capai target`],['Trx',nf(s.a),`<span class="${pcl(p)}">${p}%</span> dari target ${nf(s.t)}`],['Revenue',rp(s.r),`<span class="${pcl(q)}">${q}%</span> dari target ${rp(s.tr)}`],['Reward',rp(s.w),'total program']]},
+      sf:[['Peserta',a=>a.length],['Capai',a=>a.filter(x=>x[2]>0&&x[5]>=x[2]).length],['Target',a=>nf(a.reduce((s,x)=>s+x[2],0)),{hm:1}],['Trx',a=>nf(a.reduce((s,x)=>s+x[5],0))],['%',a=>{const p=pc(a.reduce((s,x)=>s+x[5],0),a.reduce((s,x)=>s+x[2],0));return `<span class="${pcl(p)}">${p}%</span>`}]],
+      sfk:a=>a.reduce((s,x)=>s+x[5],0),
+      st:[['all','Semua',x=>true],['ok','≥ 100%',x=>x[2]>0&&x[5]>=x[2]],['md','50–99%',x=>{const p=pc(x[5],x[2]);return p>=50&&p<100}],['lo','< 50%',x=>pc(x[5],x[2])<50]],
+      so:[['trx','Trx',x=>x[5],-1],['pct','%',x=>x[2]?x[5]/x[2]:0,1],['tgt','Target',x=>x[2],-1],['rev','Rev',x=>x[6],-1]]}
   };
   const S={};Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100});
   document.addEventListener('dgp-reset',()=>Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100}));
@@ -49,7 +57,7 @@
   function tab(k){
     setTimeout(fit,0);
     const p=PG[k],d=H[k],s=S[k];
-    if(!d||!d.v)return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3><div class="sub">Belum ada data. Kirim file <b>Program HQ Regional Sumbagteng</b> ke bot.</div></div>`;
+    if(!d||!d.v)return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3><div class="sub">Belum ada data. Kirim file <b>${es(p.src||'Program HQ Regional Sumbagteng')}</b> ke bot.</div></div>`;
     const v=id=>d.v[id];
     const L=(typeof sel==='function'?sel():[]).filter(o=>v(o.id));const X=L.map(o=>v(o.id));
     const kp=p.kpi(X).map(([t,val,sb])=>`<div class="k"><div class="t">${t}</div><div class="v">${val}</div><div class="s">${sb}</div></div>`).join('');
