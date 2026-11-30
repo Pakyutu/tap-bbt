@@ -15,21 +15,20 @@ const CV={"d":30,"g":["CVM","Super Seru","Comsak","Hot Promo","Biometrik","Renew
   const agg=(O,i)=>O.reduce((t,o)=>{const x=CC.v[o.id][i];t[0]+=x[0];t[1]+=x[1];t[2]+=x[2];return t},[0,0,0]);
   function grp(O,key,lab){const m={};O.forEach(o=>{(m[o[key]]=m[o[key]]||[]).push(o)});const rs=Object.entries(m).map(([k,os])=>({k,n:os.length,a:agg(os,gi),ac:os.filter(o=>CC.v[o.id][gi][2]>0).length})).sort((x,y)=>(x.a[2]-x.a[1])-(y.a[2]-y.a[1]));const T=agg(O,gi);
     return `<div class="card tw cvx" style="margin-top:12px"><h3>${CC.g[gi]} per ${lab}</h3><table><tr><th style="text-align:left">${lab}</th><th>Outlet</th><th>Aktif Nov</th><th>Okt full</th><th>${CC.dd&&CC.dd[gi]?'Okt (periode sama)':'1–'+CC.d+' Okt'}</th><th>${CC.dd&&CC.dd[gi]?'Nov '+CC.dd[gi]:'1–'+CC.d+' Nov'}</th><th>Gap</th><th>MoM</th></tr>${rs.map(r=>{const g=r.a[2]-r.a[1],p=pc(r.a[2],r.a[1]);return `<tr><td style="text-align:left">${es(r.k)}</td><td>${r.n}</td><td>${r.ac}</td><td>${nf(r.a[0])}</td><td>${nf(r.a[1])}</td><td>${nf(r.a[2])}</td><td class="${g<0?'dn':'up'}">${sg(g)}</td><td class="${p!=null&&p<0?'dn':'up'}">${pf(p)}</td></tr>`}).join('')}<tr class="t"><td style="text-align:left">Total</td><td>${O.length}</td><td>${O.filter(o=>CC.v[o.id][gi][2]>0).length}</td><td>${nf(T[0])}</td><td>${nf(T[1])}</td><td>${nf(T[2])}</td><td class="${T[2]-T[1]<0?'dn':'up'}">${sg(T[2]-T[1])}</td><td>${pf(pc(T[2],T[1]))}</td></tr></table></div>`}
-  let dq='',df='all',dlim=10;document.addEventListener('dgp-reset',()=>{dq='';df='all';dlim=10});
+  let dq='',df='all';document.addEventListener('dgp-reset',()=>{dq='';df='all'});
   function detRows(){const O=list(),q=dq.trim().toLowerCase();let a=O.map(o=>({o,x:CC.v[o.id]}));
     if(q)a=a.filter(r=>(r.o.nm+' '+r.o.id+' '+r.o.rs+' '+r.o.kec+' '+((typeof D!=='undefined'&&D.U&&D.U[r.o.id])||'')).toLowerCase().includes(q));
     const g=r=>r.x[gi];
     if(df==='stop')a=a.filter(r=>g(r)[1]>0&&g(r)[2]===0);else if(df==='turun')a=a.filter(r=>g(r)[2]<g(r)[1]);else if(df==='naik')a=a.filter(r=>g(r)[2]>g(r)[1]);else if(df==='nol')a=a.filter(r=>r.x.every(v=>v[0]===0&&v[2]===0));
     a.sort((p,q2)=>(g(p)[2]-g(p)[1])-(g(q2)[2]-g(q2)[1])||g(q2)[1]-g(p)[1]);if(st.ord)a.sort((p,q2)=>st.ord==="min"?g(p)[2]-g(q2)[2]:g(q2)[2]-g(p)[2]);return a}
-  function detHTML(){const a=detRows(),sl=a.slice(0,dlim),G=CC.g;
+  function detHTML(){const a=detRows(),sl=a,G=CC.g;
     const cards=sl.map(r=>{const x=r.x[gi],gap=x[2]-x[1],cl=gap<0?'dn':'up';return `<div class="oc"><div class="oc-h"><div><b>${es(r.o.nm)}</b><div class="oc-m">${r.o.id} · ${es(r.o.kec)} · ${es(r.o.sf.split(' ').slice(0,2).join(' '))} · PJP ${r.o.pjp.slice(0,3)}</div></div><b class="${cl}" style="font-size:13px;white-space:nowrap">${gap?sg(gap):'0'}</b></div><div class="oc-n"><span>${G[gi]} <b>${nf(x[2])}</b></span><span>Okt <b>${nf(x[1])}</b></span><span>Okt full <b>${nf(x[0])}</b></span></div></div>`}).join('');
-    const more=a.length>dlim?`<div class="cpg"><button data-more="1">Tampilkan lagi (${nf(a.length-dlim)} sisa)</button></div>`:'';
-    return `<div class="ocl">${cards||'<div class="mu">Tidak ada outlet.</div>'}</div>${more}`}
+    return `<div class="ocl">${cards||'<div class="mu">Tidak ada outlet.</div>'}</div>`}
   const st3=document.createElement('style');st3.textContent='.cvd td{vertical-align:top;text-align:right}.cvd td b{display:block;font-size:13px}.cvd td small{display:block;font-size:10.5px;color:var(--mu);white-space:nowrap}.cvd .cs{background:var(--soft)}.cpg{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.cpg button{min-width:32px;padding:5px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}.cpg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}';document.head.appendChild(st3);
   const upd=()=>{const c=document.getElementById('cvd');if(c)c.innerHTML=detHTML()};
-  document.addEventListener('input',e=>{if(e.target.id==='cvq'){dq=e.target.value;dlim=10;upd()}});
-  document.addEventListener('change',e=>{if(e.target.id==='cvf'){df=e.target.value;dlim=10;upd()}});
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(b){dlim+=10;upd()}});
+  document.addEventListener('input',e=>{if(e.target.id==='cvq'){dq=e.target.value;upd()}});
+  document.addEventListener('change',e=>{if(e.target.id==='cvf'){df=e.target.value;upd()}});
+  document.addEventListener('click',e=>{});
   R.cvm=function(){const O=list(),G=CC.g,fl=st.kec||st.sf||st.pjp;
     const kp=G.map((g,i)=>{const a=agg(O,i),p=pc(a[2],a[1]);return `<div class="k"${i===gi?' style="outline:2px solid var(--ac)"':''}><div class="t">${g} ${CC.dd&&CC.dd[i]?CC.dd[i]:'1–'+CC.d+' Nov'}</div><div class="v">${nf(a[2])}</div><div class="s"><span class="${p!=null&&p<0?'dn':'up'}">${pf(p)}</span> vs ${nf(a[1])} Okt · Okt full ${nf(a[0])}</div></div>`}).join('');
     const dr=O.map(o=>({o,x:CC.v[o.id][gi]})).filter(r=>r.x[1]>0).map(r=>({...r,g:r.x[2]-r.x[1]})).sort((a,b)=>a.g-b.g),stop=dr.filter(r=>r.x[2]===0),down=dr.filter(r=>r.g<0);
@@ -40,7 +39,7 @@ const CV={"d":30,"g":["CVM","Super Seru","Comsak","Hot Promo","Biometrik","Renew
       <div class="note">${G[gi]}: ${nf(A[2])} vs ${nf(A[1])} → <b>${sg(gp)} (${pf(pc(A[2],A[1]))})</b>. ${down.length} outlet turun, <b>${stop.length} outlet Okt ada tapi Nov masih 0</b>.</div>
       ${grp(O,'sf','SF')}${grp(O,'kec','Kecamatan')}
       <div class="card tw cvx" style="margin-top:12px"><h3>Outlet turun terdalam · ${G[gi]}</h3><table><tr><th style="text-align:left">Outlet</th><th style="text-align:left">SF</th><th>PJP</th><th>${CC.dd&&CC.dd[gi]?'Okt (periode sama)':'1–'+CC.d+' Okt'}</th><th>${CC.dd&&CC.dd[gi]?'Nov '+CC.dd[gi]:'1–'+CC.d+' Nov'}</th><th>Gap</th></tr>${tl||'<tr><td colspan="6">Tidak ada outlet turun.</td></tr>'}</table></div>`+detCard()};
-  document.addEventListener('click',e=>{const c=e.target.closest('[data-cg]');if(c){gi=+c.dataset.cg;dlim=10;try{localStorage.setItem('cvm_g',gi)}catch(_){}draw();const f2=document.getElementById('cvf');if(f2)f2.value=df}});
+  document.addEventListener('click',e=>{const c=e.target.closest('[data-cg]');if(c){gi=+c.dataset.cg;try{localStorage.setItem('cvm_g',gi)}catch(_){}draw();const f2=document.getElementById('cvf');if(f2)f2.value=df}});
   if(R.tem){const oT=R.tem;R.tem=function(){const h=oT.apply(this,arguments);try{const O=list(),G=CC.g,ls=G.map((g,i)=>{const a=agg(O,i);return{g,a,p:pc(a[2],a[1])}}),w=[...ls].sort((x,y)=>(x.p??0)-(y.p??0))[0];
     const sf={};O.forEach(o=>{const x=CC.v[o.id][0];sf[o.sf]=sf[o.sf]||[0,0];sf[o.sf][0]+=x[1];sf[o.sf][1]+=x[2]});const sw=Object.entries(sf).sort((a,b)=>(a[1][1]-a[1][0])-(b[1][1]-b[1][0]))[0];
     const stop=O.filter(o=>CC.v[o.id][0][1]>0&&CC.v[o.id][0][2]===0).length;
