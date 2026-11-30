@@ -39,7 +39,23 @@
       sf:[['Peserta',a=>a.length],['Capai',a=>a.filter(x=>x[2]>0&&x[5]>=x[2]).length],['Target',a=>nf(a.reduce((s,x)=>s+x[2],0)),{hm:1}],['Trx',a=>nf(a.reduce((s,x)=>s+x[5],0))],['%',a=>{const p=pc(a.reduce((s,x)=>s+x[5],0),a.reduce((s,x)=>s+x[2],0));return `<span class="${pcl(p)}">${p}%</span>`}]],
       sfk:a=>a.reduce((s,x)=>s+x[5],0),
       st:[['all','Semua',x=>true],['ok','≥ 100%',x=>x[2]>0&&x[5]>=x[2]],['md','50–99%',x=>{const p=pc(x[5],x[2]);return p>=50&&p<100}],['lo','< 50%',x=>pc(x[5],x[2])<50]],
-      so:[['trx','Trx',x=>x[5],-1],['pct','%',x=>x[2]?x[5]/x[2]:0,1],['tgt','Target',x=>x[2],-1],['rev','Rev',x=>x[6],-1]]}
+      so:[['trx','Trx',x=>x[5],-1],['pct','%',x=>x[2]?x[5]/x[2]:0,1],['tgt','Target',x=>x[2],-1],['rev','Rev',x=>x[6],-1]]},
+    obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
+      cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
+      kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
+        return [['Peserta',nf(L.length),`${nf(s.oa)} aktif (OA) · ${nf(s.c)} capai baseline`],['Ach trx',nf(s.a),`<span class="${pcl(p)}">${p}%</span> dari baseline ${nf(s.b)}`],['Revenue',rp(s.r),'Hot Promo'],['Est cashback',rp(s.e),`${nf(s.k)} outlet trx >20K`]]},
+      sf:[['Peserta',a=>a.length],['OA',a=>a.filter(x=>x[3]>0).length],['Baseline',a=>nf(a.reduce((s,x)=>s+x[0],0)),{hm:1}],['Ach',a=>nf(a.reduce((s,x)=>s+x[1],0))],['%',a=>{const p=pc(a.reduce((s,x)=>s+x[1],0),a.reduce((s,x)=>s+x[0],0));return `<span class="${pcl(p)}">${p}%</span>`}]],
+      sfk:a=>a.reduce((s,x)=>s+x[1],0),
+      st:[['all','Semua',x=>true],['ok','Capai baseline',x=>x[0]>0&&x[1]>=x[0]],['blm','Belum capai',x=>x[1]<x[0]],['na','Belum aktif',x=>!(x[3]>0)]],
+      so:[['ach','Ach',x=>x[1],-1],['pct','%',x=>x[0]?x[1]/x[0]:0,1],['bs','Baseline',x=>x[0],-1],['rev','Rev',x=>x[2],-1]]},
+    r75:{ik:'⏱️',nm:'Redeem PV 7,5D',src:'Monitoring Program Redeem PV 7,5 Days',sub:'Stok PV 7,5 hari di outlet vs yang sudah di-scan (redeem).',
+      cols:[['Stock',x=>nf(x[0])],['Scan',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Insentif',x=>rp(x[2]),{hm:1}]],
+      kpi:L=>{const s=L.reduce((a,x)=>(a.st+=x[0],a.sc+=x[1],a.i+=x[2],a.os+=x[3]>0?1:0,a.oc+=x[4]>0?1:0,a),{st:0,sc:0,i:0,os:0,oc:0});const p=pc(s.sc,s.st);
+        return [['Peserta',nf(L.length),`${nf(s.os)} ada stok · ${nf(s.oc)} sudah scan`],['Stock',nf(s.st),'pcs di outlet'],['Scan',nf(s.sc),`<span class="${pcl(p)}">${p}%</span> dari stock`],['Insentif',rp(s.i),'total']]},
+      sf:[['Outlet',a=>a.length],['Scan',a=>a.filter(x=>x[4]>0).length],['Stock',a=>nf(a.reduce((s,x)=>s+x[0],0)),{hm:1}],['Pcs scan',a=>nf(a.reduce((s,x)=>s+x[1],0))],['%',a=>{const p=pc(a.reduce((s,x)=>s+x[1],0),a.reduce((s,x)=>s+x[0],0));return `<span class="${pcl(p)}">${p}%</span>`}]],
+      sfk:a=>a.reduce((s,x)=>s+x[1],0),
+      st:[['all','Semua',x=>true],['sc','Sudah scan',x=>x[1]>0],['bs','Ada stok, belum scan',x=>x[0]>0&&!(x[1]>0)],['ns','Tanpa stok',x=>!(x[0]>0)]],
+      so:[['sc','Scan',x=>x[1],-1],['st','Stock',x=>x[0],-1],['pct','%',x=>x[0]?x[1]/x[0]:0,1],['ins','Insentif',x=>x[2],-1]]}
   };
   const S={};Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100});
   document.addEventListener('dgp-reset',()=>Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100}));

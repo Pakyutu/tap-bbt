@@ -6,7 +6,8 @@ Monitoring by ST (trx, Rev), Kompetitor XL & ISTRI (trx, Revenue). Hanya outlet 
 Pakai: python3 tools/pareto_vf.py <file.xlsx> "DD Nov"   (tanggal = tanggal data, dari bot)"""
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from program_hq import buka,low,num,oid,baca_lama,P
+from program_hq import buka,low,num,oid
+from hq_simpan import simpan
 
 def baca(rows,ids):
     rows=list(rows)
@@ -36,15 +37,6 @@ def main(argv):
     if not sh:sys.exit('❌ sheet "TMCB Submit" tidak ada')
     v,n=baca(S[sh](),ids)
     if not v:print(f'➖ Pareto Kompetitor: {n} outlet di file, tidak ada outlet PJP Rohil. Data tidak diubah.');sys.exit(3)
-    HQ=baca_lama();HQ['pvk']={'d':argv[2],'nm':'Dealing Voucher Fisik Outlet Pareto Kompetitor','v':v}
-    t=open(P).read();i=t.index('const HQ=')
-    open(P,'w').write(t[:i]+'const HQ='+json.dumps(HQ,ensure_ascii=False,separators=(',',':'))+';\n')
-    BL=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];dd,mm=argv[2].split()[:2]
-    iso=f'2026-{BL.index(mm.lower()[:3])+1:02d}-{int(dd):02d}';sp=os.path.join(os.path.dirname(P) or '.','status.json')
-    j=json.load(open(sp));it=next((x for x in j['items'] if x['n']=='Pareto Kompetitor'),None)
-    if it:it['d']=iso
-    else:
-        k=next((q for q,x in enumerate(j['items']) if x['n']=='Cuan Renewal'),len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':'Pareto Kompetitor','d':iso})
-    json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
+    simpan('pvk','Dealing Voucher Fisik Outlet Pareto Kompetitor',argv[2],v,'Pareto Kompetitor')
     print(f'✅ Pareto Kompetitor: {len(v)} outlet Rohil dari {n} outlet di file · data {argv[2]}')
 if __name__=='__main__':main(sys.argv)
