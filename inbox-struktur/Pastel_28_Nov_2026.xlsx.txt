@@ -1,0 +1,14 @@
+File: in_Pastel_28_Nov_2026.xlsx (0.1 MB)
+== Sheet "Form Responses 1": 214 baris × 12 kolom
+  1: Timestamp | Cluster | No ESIM | Nama Outlet / Nama DS | ID Outlet / ID DS | Column1
+  2: 2026-11-05 05:44:10.767000 | PEKANBARU | 6285128045786 | Jaya Abadi Jl Riau | 1201135990 | SF
+  3: 2026-11-05 05:49:05.621000 | PEKANBARU | 6285128034829 | Jaya Abadi Jl Riau | 1201135990 | SF |  | ID Outlet / ID DS | No ESIM | Cluster | Nama Outlet / Nama DS | Column1
+  4: 2026-11-05 05:49:25.433000 | PEKANBARU | 6285110512440 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1200008575 | 08220000000 | AGAM | Demora | SF
+  5: 2026-11-05 05:49:56.021000 | PEKANBARU | 6285121287640 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1201031461 | 085121635558 | ROKAN HULU | heriyono | SF
+  6: 2026-11-05 05:50:21.106000 | PEKANBARU | 6285110525720 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1201034489 | 085121662727 | AGAM | muhammad zukri | SF
+== Sheet "Sheet1": 210 baris × 37 kolom
+  3: ID Outlet / ID DS | No ESIM | Cluster | Nama Outlet / Nama DS | Keterengan
+  4: 1200008575 | 08220000000 | AGAM | Demora | SF |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | PASTEL_Pakai Esim Telkomsel
+  5: 1201031461 | 085121635558 | ROKAN HULU | heriyono | SF |  |  | Count of Nama Outlet / Nama DS |  | Keterengan |  |  |  |  |  |  |  |  |  |  |  |  |  | Update tanggal 27 November 2026
+  6: 1201034489 | 085121662727 | AGAM | muhammad zukri | SF |  |  | ID Outlet / ID DS | Cluster | DS | SF | (blank) | Grand Total |  |  |  |  | Row Labels | Count of SF2 | Sum of SF | Count of DS2 | Sum of DS |  | CLUSTER | Jlh DS | Outlet Device | Target Qty | Ach | % | GAP | DS Aktif | Qty by DS | OA Aktif | Qty by OA |  | Ach Week Prev | Improve Qty
+== Sheet "Sheet2": 0 baris × 0 kolom
