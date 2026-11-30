@@ -1,4 +1,4 @@
-const V = "tap-bbt-v300";
+const V = "tap-bbt-v301";
 const SAME = self.location.origin;
 const SHELL = [
  "./", "index.html", "digipos.html", "penjualan.html", "wl.html","kalkulator.html","backup.html","support.html","cekst.html","cekst-data.js","wl-tap.html","wl-tap.js","c128.js", "manifest.json",
