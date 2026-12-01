@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dropingan WL TAP</title>
+<title>Dropingan WL Rohil</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -18,25 +18,45 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 </style></head><body><div class="w">
 <h1 id="h1">Dropingan WL</h1><div class="sub" id="sub"></div>
 <div class="tabs" id="tt"></div><div class="tabs" id="tp"></div><div id="o"></div>
-<div class="sub">Pembanding ke ST belum ada (butuh raw ST BAA). Untuk TAP lain, tambahkan lewat <span class="mono">tools/wl_tap.py</span>.</div>
+<div class="sub" id="ft"></div>
 </div>
-<script src="wl-tap.js"></script>
+<script src="cekst-data.js"></script><script src="wl-tap.js"></script>
 <script>
 const nf=v=>Math.round(v).toLocaleString('id-ID'),es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TN={BAA:'Bagan Siapi-api',UJT:'Ujung Tanjung'},TK=Object.keys(WLT);let T=TK[0],W=WLT[T],P='VF';
-const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],fd=s=>{const[y,m,d]=s.split('-');return +d+' '+MN[+m-1]};
-function draw(){W=WLT[T];const R=W[P],sfs=[...new Set(R.map(r=>r[1]))],pk=[...new Set(R.map(r=>r[2]))].sort(),tot=R.reduce((a,r)=>a+r[5],0);
- const M={};R.forEach(r=>{(M[r[1]]=M[r[1]]||{})[r[2]]=(M[r[1]][r[2]]||0)+r[5]});
- const dd={};R.forEach(r=>dd[r[0]]=(dd[r[0]]||0)+r[5]);const ds=Object.keys(dd).sort();
- const X=(W.X||[]).filter(r=>r[0]===P),xt=X.reduce((a,r)=>a+r[6],0);
- document.getElementById('o').innerHTML=`<div class="kpi"><div>Total di-drop<b>${nf(tot)}</b></div><div>Baris SN<b>${R.length}</b></div><div>Tanggal terakhir<b>${fd(ds[ds.length-1])}</b></div></div>
- <div class="card"><h2>Per SF × paket</h2><div class="tw"><table><tr><th>SF</th>${pk.map(p=>`<th>${es(p)}</th>`).join('')}<th>Total</th></tr>${sfs.map(s=>`<tr><td>${es(s)}</td>${pk.map(p=>`<td>${M[s][p]?nf(M[s][p]):'–'}</td>`).join('')}<td><b>${nf(Object.values(M[s]).reduce((a,b)=>a+b,0))}</b></td></tr>`).join('')}
+const TN={BBT:'Bagan Batu',BAA:'Bagan Siapi-api',UJT:'Ujung Tanjung',ALL:'Cluster Rohil'};
+const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],fd=s=>{if(!s)return '–';const[y,m,d]=s.slice(0,10).split('-');return +d+' '+MN[+m-1]};
+// nama paket diseragamkan antar sumber (Cek WL BBT vs dropingan BAA/UJT) supaya bisa dijumlah se-Cluster
+const np=(p,P)=>{let s=String(p).replace(/(\d)\s+GB/i,'$1GB').replace(/(\d+)\s*(?:hari|H)\b/i,'$1H').replace(/^BYU\b/i,'ByU').replace(/^SA BYU\b/i,'SA ByU');
+ if(P==='SA')s=s.replace(/\s\d+H$/,'');return s.replace(/^Unl\b/i,'ByU Unl')};
+const TK=['BBT','BAA','UJT','ALL'].filter(k=>k==='ALL'||(k==='BBT'?typeof CK!=='undefined'&&CK.G:WLT[k]));
+let T='ALL';try{T=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap')||'ALL'}catch(e){}
+if(!TK.includes(T))T='ALL';let P='VF';
+function one(k,P){ // -> {M:{sf:{paket:pcs}},dd:{tgl:pcs},X:[],upd}
+ const M={},dd={},add=(sf,p,v)=>{const q=np(p,P);(M[sf]=M[sf]||{})[q]=(M[sf][q]||0)+v};
+ if(k==='BBT'){const G=CK.G[P+' NOV'];if(!G)return{M,dd,X:[],upd:''};
+  G.sf.forEach(o=>o.p.forEach(p=>add(o.n.replace(/^Lainnya: /,''),p.p,p.d)));G.tgl.forEach(r=>dd[r[0]]=(dd[r[0]]||0)+r[1]);
+  const ds=Object.keys(dd).sort();return{M,dd,X:[],upd:ds[ds.length-1]||''}}
+ const W=WLT[k];if(!W)return{M,dd,X:[],upd:''};W[P].forEach(r=>{add(r[1],r[2],r[5]);dd[r[0]]=(dd[r[0]]||0)+r[5]});
+ return{M,dd,X:(W.X||[]).filter(r=>r[0]===P),upd:W.upd}}
+function agg(){const ks=T==='ALL'?TK.filter(k=>k!=='ALL'):[T],q=ks.map(k=>[k,one(k,P)]);
+ if(T!=='ALL')return q[0][1];
+ // Cluster: baris = TAP, kolom = paket
+ const M={},dd={},X=[];let upd='';q.forEach(([k,o])=>{const r=M[TN[k]]={};Object.values(o.M).forEach(m=>Object.entries(m).forEach(([p,v])=>r[p]=(r[p]||0)+v));
+  Object.entries(o.dd).forEach(([d,v])=>dd[d]=(dd[d]||0)+v);X.push(...o.X);if(o.upd>upd)upd=o.upd});return{M,dd,X,upd,tap:1}}
+function draw(){const A=agg(),M=A.M,sfs=Object.keys(M).filter(s=>Object.values(M[s]).some(v=>v)),pk=[...new Set(sfs.flatMap(s=>Object.keys(M[s])))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ const tot=sfs.reduce((a,s)=>a+Object.values(M[s]).reduce((x,y)=>x+y,0),0),ds=Object.keys(A.dd).sort(),X=A.X,xt=X.reduce((a,r)=>a+r[6],0);
+ if(!A.tap)sfs.sort((a,b)=>Object.values(M[b]).reduce((x,y)=>x+y,0)-Object.values(M[a]).reduce((x,y)=>x+y,0));
+ document.getElementById('o').innerHTML=!tot?'<div class="card"><div class="sub">Belum ada data dropingan '+P+' untuk '+TN[T]+'.</div></div>':`<div class="kpi"><div>Total di-drop<b>${nf(tot)}</b></div><div>${A.tap?'TAP':'SF'}<b>${sfs.length}</b></div><div>Tanggal terakhir<b>${fd(ds[ds.length-1])}</b></div></div>
+ <div class="card"><h2>Per ${A.tap?'TAP':'SF'} × paket</h2><div class="tw"><table><tr><th>${A.tap?'TAP':'SF'}</th>${pk.map(p=>`<th>${es(p)}</th>`).join('')}<th>Total</th></tr>${sfs.map(s=>`<tr><td>${es(s)}</td>${pk.map(p=>`<td>${M[s][p]?nf(M[s][p]):'–'}</td>`).join('')}<td><b>${nf(Object.values(M[s]).reduce((a,b)=>a+b,0))}</b></td></tr>`).join('')}
  <tr><td><b>Total</b></td>${pk.map(p=>`<td><b>${nf(sfs.reduce((a,s)=>a+(M[s][p]||0),0))}</b></td>`).join('')}<td><b>${nf(tot)}</b></td></tr></table></div></div>
- <div class="card"><h2>Per tanggal drop</h2><div class="tw"><table><tr><th>Tanggal</th><th>Pcs</th></tr>${ds.map(d=>`<tr><td>${fd(d)}</td><td>${nf(dd[d])}</td></tr>`).join('')}</table></div></div>
- ${X.length?`<div class="card"><h2>⚠️ Anomali dipisah (${X.length} baris · ${nf(xt)} pcs)</h2><div class="sub">SN-nya tumpang tindih dengan baris lain, jadi tidak dihitung di atas sampai dikoreksi admin.</div><div class="tw"><table><tr><th>Tgl</th><th>SF</th><th>Paket</th><th>SN</th><th>Pcs</th></tr>${X.sort((a,b)=>a[4]<b[4]?-1:1).map(r=>`<tr><td>${fd(r[1])}</td><td>${es(r[2])}</td><td>${es(r[3])}</td><td class="mono">${r[4]}–${r[5]}</td><td>${nf(r[6])}</td></tr>`).join('')}</table></div></div>`:''}`}
-function hd(){W=WLT[T];document.getElementById('h1').textContent='Dropingan WL · '+(TN[T]||T);document.getElementById('sub').textContent='Data SN STOCK SF Nov 2026 · sampai '+fd(W.upd)}
-document.getElementById('tt').innerHTML=TK.length>1?TK.map(k=>`<button data-t="${k}" class="${k===T?'on':''}">${TN[k]||k}</button>`).join(''):'';
-document.getElementById('tt').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));hd();draw()};hd();
+ <div class="card"><h2>Per tanggal drop</h2><div class="tw"><table><tr><th>Tanggal</th><th>Pcs</th></tr>${ds.slice().reverse().map(d=>`<tr><td>${fd(d)}</td><td>${nf(A.dd[d])}</td></tr>`).join('')}</table></div></div>
+ ${X.length?`<div class="card"><h2>⚠️ Anomali dipisah (${X.length} baris · ${nf(xt)} pcs)</h2><div class="sub">SN-nya tumpang tindih dengan baris lain, jadi tidak dihitung di atas sampai dikoreksi admin.</div><div class="tw"><table><tr><th>Tgl</th><th>SF</th><th>Paket</th><th>SN</th><th>Pcs</th></tr>${X.sort((a,b)=>a[4]<b[4]?-1:1).map(r=>`<tr><td>${fd(r[1])}</td><td>${es(r[2])}</td><td>${es(r[3])}</td><td class="mono">${r[4]}–${r[5]}</td><td>${nf(r[6])}</td></tr>`).join('')}</table></div></div>`:''}`;
+ document.getElementById('h1').textContent='Dropingan WL · '+TN[T];
+ const up=T==='ALL'?TK.filter(k=>k!=='ALL').map(k=>TN[k]+' '+fd(one(k,P).upd)).join(' · '):'sampai '+fd(A.upd);
+ document.getElementById('sub').textContent='Data '+up;
+ document.getElementById('ft').innerHTML=(T==='BBT'||T==='ALL'?'Bagan Batu dari Cek WL (WL dasar + tambahan + rekap SN). ':'')+'Pembanding ke ST ada di halaman <a href="cekst.html">Cek WL</a>.'}
+document.getElementById('tt').innerHTML=TK.map(k=>`<button data-t="${k}" class="${k===T?'on':''}">${k==='ALL'?'Cluster':k}</button>`).join('');
+document.getElementById('tt').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;try{localStorage.setItem('tap',T)}catch(_){}[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
 document.getElementById('tp').innerHTML=['VF','SA'].map(k=>`<button data-k="${k}" class="${k===P?'on':''}">${k==='VF'?'VF · Reguler & ByU':'SA · Simpati & ByU'}</button>`).join('');
 document.getElementById('tp').onclick=e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.k;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));draw()};draw();
 </script><script src="nav.js"></script></body></html>
