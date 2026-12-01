@@ -190,6 +190,10 @@ def assemble(a):
     if a.byu:
         b=openpyxl.load_workbook(a.byu,read_only=True,data_only=True)
         L['SA BYU']=wl_sheet(b,b.sheetnames[0],2,3,None,dc=None,start=4)
+    import wl_mulai  # dropingan sebelum tools/wl_mulai.txt dibuang (bulan berjalan)
+    for k in('VF NOV','SA NOV'):
+        n0=len(L[k]);L[k]=[x for x in L[k] if wl_mulai.ok(x[0])]
+        if n0!=len(L[k]):print(k,'dibuang (sebelum',wl_mulai.mulai()+'):',n0-len(L[k]),file=sys.stderr)
     return L
 def dm(L):
     # peta tanggal drop per rentang SN berurutan: {grup:[[sn_awal,sn_akhir,'YYYY-MM-DD'],...]} (angka tanpa nol di depan) -> umur SN belum ST di cekst.html

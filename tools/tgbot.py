@@ -192,6 +192,31 @@ def run_p(cmd,label,a=30,b=92):
     th=threading.Thread(target=tick,daemon=True);th.start()
     try:return run(cmd)
     finally:st.set();th.join(timeout=5)
+def wl_bangun(nm,extra,st,iso,PY,sc):
+    """bangun ulang Cek WL (BBT + BAA/UJT) dari file yang tersimpan di .inbox; extra[0]=='rekap' -> wl-tap.js dulu"""
+    INB=R/'.inbox';INB.mkdir(exist_ok=True)
+    g=lambda r:sorted(str(x) for x in INB.glob(r+'__*'))
+    wl,wln,adds,byu,pvs,sas=g('wl'),g('wlnov'),g('add'),g('byu'),g('pv'),g('sa');rks=g('rekap')
+    if extra[0]=='rekap':  # BAA/UJT langsung ke wl-tap.js; BBT ikut dibangun ulang lewat cekst_build --rekap
+        rc0,o0=run_p([PY,'tools/rekap_sn.py',rks[-1]],'membaca rekap SN dropingan',a=10,b=30)
+        if rc0:pg('❌ rekap SN: '+(o0.splitlines()[-1][:250] if o0 else 'gagal'));return False
+        if pvs and sas:  # Cek WL BAA/UJT tidak menunggu BBT: bangun dulu dari raw ST yang sudah ada
+            rc3,o3=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=32,b=60)
+            if rc3:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(o3.splitlines()[-1][:200] if o3 else 'gagal'))
+    if not((wl or wln) and pvs and sas):
+        miss=[n for n,v in (('WL dasar',wl or wln),('raw ST PV',pvs),('raw ST SA',sas)) if not v]
+        pg(f'📦 {nm} tersimpan. Cek WL belum dibangun, masih kurang: '+', '.join(miss));return False
+    cmd=[PY,sc]+(['--wl',wl[-1]] if wl else [])+(['--wlnov',wln[-1]] if wln else [])+(['--add']+adds if adds else [])+(['--rekap']+rks if rks else [])+(['--byu',byu[-1]] if byu else [])+['--pv']+pvs+['--sa']+sas
+    rc,out=run_p(cmd,'membangun Cek WL (beberapa menit)')
+    if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal'));return False
+    if (R/'wl-tap.js').exists():  # BAA/UJT ikut dibangun dari raw ST yang sama (kirim sekali cukup)
+        rc2,out2=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=80,b=95)
+        if rc2:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(out2.splitlines()[-1][:200] if out2 else 'gagal'))
+    t=(R/'cekst-data.js').read_text();CK=json.JSONDecoder().raw_decode(t[t.index('const CK=')+9:])[0]
+    iso=CK.get('cutVF') or iso;stat(st,iso)
+    ok,_=run(['git','diff','--quiet'])
+    if ok==0:pg(f'➖ {nm}: tidak ada perubahan data.');return False
+    pg(f'✅ 100% · Cek WL dibangun (data sampai {iso}) — tayang ±1 mnt');return True
 def proses(msg):
     doc=msg.get('document');body=None
     if doc:
@@ -208,6 +233,9 @@ def proses(msg):
             return ub
         # paste panjang dipecah beberapa pesan: "mulai mom pv 21" -> bagian-bagian paste -> "selesai"
         BUF=R/'.inbox'/'paste.txt';BUF.parent.mkdir(exist_ok=True)
+        if re.match(r'^/?bangun[\s_]*(?:ulang[\s_]*)?wl$',t,re.I):  # bangun ulang Cek WL dari file tersimpan (mis. setelah aturan tools/wl_mulai.txt diubah)
+            PG[0]=ACK;pg('⏳ 5% · bangun ulang Cek WL dari file tersimpan')
+            return wl_bangun('Cek WL',['none'],['WL vs ST (VF & SA)'],wib().date().isoformat(),sys.executable,'tools/cekst_build.py')
         if re.match(r'^/?tes[\s_]*notif(?:ikasi)?$',t,re.I):  # uji notifikasi push ke semua HP yang sudah mengaktifkan lonceng
             PG[0]=ACK
             try:
@@ -260,7 +288,7 @@ def proses(msg):
         qm=QRY.match(t) if not lm else None
         if qm:kueri(msg,qm.group(1).lower(),qm.group(2));return False
         if not lm and not CMD.match(spec) and not RVC.match(spec):
-            PG[0]=ACK;pg('Kirim FILE (xlsx/csv), atau perintah: status · tes notif · sn <nomor> · outlet <id/nama> · mom pv 20 · soh sa 19 · rv 27 + paste Redeem vs ST · mulai mom pv 21 / mulai rv 27 (paste panjang) · tempel link Drive saja (boleh banyak link sekaligus, satu per baris)');return False
+            PG[0]=ACK;pg('Kirim FILE (xlsx/csv), atau perintah: status · bangun wl · tes notif · sn <nomor> · outlet <id/nama> · mom pv 20 · soh sa 19 · rv 27 + paste Redeem vs ST · mulai mom pv 21 / mulai rv 27 (paste panjang) · tempel link Drive saja (boleh banyak link sekaligus, satu per baris)');return False
     low=re.sub(r'[\s\-]+','_',nm.lower());cap=msg.get('caption')
     d,mo,iso=tgl(cap);fd=re.search(r'(\d{4})-(\d\d)-(\d\d)',nm)
     if fd and not cap:iso=fd.group(0);d=int(fd.group(3));mo=int(fd.group(2))
@@ -331,28 +359,7 @@ def proses(msg):
             import rekap_sn
             extra=['rekap' if rekap_sn.adalah_rekap(sn) else 'wl' if 'VF NOV' in sn else 'add' if ('VF' in sn or 'WL Return' in sn) else 'wlnov' if any(re.match(r'^\d+[.,]\s?\d+',x) or 'target' in x.lower() for x in sn) else 'wl']
         shutil.move(str(dst),str(INB/f'{extra[0]}__{low}'))
-        g=lambda r:sorted(str(x) for x in INB.glob(r+'__*'))
-        wl,wln,adds,byu,pvs,sas=g('wl'),g('wlnov'),g('add'),g('byu'),g('pv'),g('sa');rks=g('rekap')
-        if extra[0]=='rekap':  # BAA/UJT langsung ke wl-tap.js; BBT ikut dibangun ulang lewat cekst_build --rekap
-            rc0,o0=run_p([PY,'tools/rekap_sn.py',rks[-1]],'membaca rekap SN dropingan',a=10,b=30)
-            if rc0:pg('❌ rekap SN: '+(o0.splitlines()[-1][:250] if o0 else 'gagal'));return False
-            if pvs and sas:  # Cek WL BAA/UJT tidak menunggu BBT: bangun dulu dari raw ST yang sudah ada
-                rc3,o3=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=32,b=60)
-                if rc3:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(o3.splitlines()[-1][:200] if o3 else 'gagal'))
-        if not((wl or wln) and pvs and sas):
-            miss=[n for n,v in (('WL dasar',wl or wln),('raw ST PV',pvs),('raw ST SA',sas)) if not v]
-            pg(f'📦 {nm} tersimpan. Cek WL belum dibangun, masih kurang: '+', '.join(miss));return False
-        cmd=[PY,sc]+(['--wl',wl[-1]] if wl else [])+(['--wlnov',wln[-1]] if wln else [])+(['--add']+adds if adds else [])+(['--rekap']+rks if rks else [])+(['--byu',byu[-1]] if byu else [])+['--pv']+pvs+['--sa']+sas
-        rc,out=run_p(cmd,'membangun Cek WL (beberapa menit)')
-        if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal'));return False
-        if (R/'wl-tap.js').exists():  # BAA/UJT ikut dibangun dari raw ST yang sama (kirim sekali cukup)
-            rc2,out2=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=80,b=95)
-            if rc2:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(out2.splitlines()[-1][:200] if out2 else 'gagal'))
-        t=(R/'cekst-data.js').read_text();CK=json.JSONDecoder().raw_decode(t[t.index('const CK=')+9:])[0]
-        iso=CK.get('cutVF') or iso;stat(st,iso)
-        ok,_=run(['git','diff','--quiet'])
-        if ok==0:pg(f'➖ {nm}: tidak ada perubahan data.');return False
-        pg(f'✅ 100% · Cek WL dibangun (data sampai {iso}) — tayang ±1 mnt');return True
+        return wl_bangun(nm,extra,st,iso,PY,sc)
     if kind=='hq':return proses_hq(nm,dst)
     if kind=='txt':cmd=[PY,sc,str(dst)]+extra
     elif kind=='o':cmd=[PY,sc,extra[0],str(dst)]

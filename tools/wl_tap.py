@@ -63,6 +63,7 @@ def main(argv):
         print('VF',len(VF),sum(r[5] for r in VF),'SA',len(SA),sum(r[5] for r in SA))
         if not VF and not SA:continue
         W[tp_]={'upd':max(r[0] for r in VF+SA+[r[1:] for r in XX]),'VF':VF,'SA':SA,'X':XX}
+    sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)));import wl_mulai;W=wl_mulai.saring_wlt(W)
     open(p,'w').write('// Dropingan SN per SF (TAP selain BBT), dibuat dari tools/wl_tap.py\nconst WLT='+json.dumps(W,ensure_ascii=False,separators=(',',':'))+';\n')
     print('Dropingan masuk:',', '.join(taps),'sampai',max(W[t]['upd'] for t in taps if t in W))
 if __name__=='__main__':main(sys.argv)

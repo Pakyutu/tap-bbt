@@ -1,0 +1,2 @@
+# Dropingan WL bulan berjalan yang dihitung mulai tanggal ini (YYYY-MM-DD). Dropingan sebelum tanggal ini dibuang dari Dropingan WL & Cek WL (semua TAP).
+2026-11-20

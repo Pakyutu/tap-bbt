@@ -13,6 +13,7 @@ def expand(rs,w):
 def main(argv):
     ap=argparse.ArgumentParser();ap.add_argument('--pv',nargs='*',default=[]);ap.add_argument('--sa',nargs='*',default=[]);a=ap.parse_args(argv[1:])
     t=open('wl-tap.js').read();W=json.loads(t[t.index('{'):t.rindex('}')+1])
+    import wl_mulai;W=wl_mulai.saring_wlt(W)
     L={k:{'VF NOV':expand(W[k]['VF'],12),'SA NOV':expand(W[k]['SA'],16)} for k in W if k in HOME}
     need_v={B.key(x[1]) for k in L for x in L[k]['VF NOV']};need_s={B.key(x[1]) for k in L for x in L[k]['SA NOV']}
     STv,STs,mx={},{},{}

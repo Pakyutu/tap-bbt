@@ -63,6 +63,7 @@ def main(argv):
             ov=lambda r:any(len(r[3])==L and int(r[3])<=b and a<=int(r[4]) for L,a,b in iv)
             w[k]=[r for r in w[k] if not ov(r)]+nw
         w['upd']=max([w['upd']]+[r[0] for k in('VF','SA') for r in w[k]])
+    import wl_mulai;W=wl_mulai.saring_wlt(W)
     open(p,'w').write('// Dropingan SN per SF (TAP selain BBT), dibuat dari tools/wl_tap.py / rekap_sn.py\nconst WLT='+json.dumps(W,ensure_ascii=False,separators=(',',':'))+';\n')
     print('wl-tap.js:',{k:(v['upd'],len(v['VF']),len(v['SA'])) for k,v in W.items()})
 if __name__=='__main__':main(sys.argv)
