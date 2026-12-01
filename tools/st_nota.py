@@ -62,4 +62,5 @@ def main(argv):
         if it['n'] in('CVM','Biometrik'):it['d']=iso;it['c']=iso
     json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
     print(f'✅ ST Nota: {len(F)} outlet Rohil · data {tg.day} Nov · '+', '.join(f'{g} MTD {baru(G.index(g)):,}'.replace(',','.') for g in col))
+    import top20_apply;top20_apply.main(['',str(tg.day)])  # FR Top 20 ikut angka biometrik terbaru
 if __name__=='__main__':main(sys.argv)

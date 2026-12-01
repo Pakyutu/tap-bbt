@@ -56,4 +56,5 @@ def main(argv):
         rr.sort(key=lambda r:(r[2],r[3],r[0]));TD[k]['FR']={'d':d,'rows':rr}
         print('FR',k,len(rr),'ikut',sum(r[5] for r in rr))
     open('data-tap.js','w').write('window.TAPD='+json.dumps(TD,ensure_ascii=False,separators=(',',':'))+';\n')
+    import top20_apply;top20_apply.main(['',str(d)])  # Top 20 resmi (tools/top20.txt) menimpa daftar Top 20 dari file
 if __name__=='__main__':main(sys.argv)
