@@ -7,6 +7,15 @@ def mulai():
     try:return next((l.strip() for l in open(F) if l.strip() and not l.startswith('#')),'')
     except OSError:return ''
 def ok(tgl):m=mulai();return not m or not tgl or str(tgl)[:10]>=m
+BLN=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES']
+def per_bulan(L):  # {'VF NOV':[(tgl,sn,..)],...} -> kelompok dipecah per bulan tanggal drop (mis. drop 1 Des -> 'VF DES')
+    O={}
+    for k,rows in L.items():
+        if k.split(' ')[0] not in('VF','SA') or len(k.split(' '))!=2:O.setdefault(k,[]).extend(rows);continue
+        for x in rows:
+            d=str(x[0] or '');g=f"{k.split(' ')[0]} {BLN[int(d[5:7])-1]}" if len(d)>=7 and d[5:7].isdigit() else k
+            O.setdefault(g,[]).append(x)
+    return O
 def saring_wlt(W):  # wl-tap.js: baris [tgl,...] (X: [grup,tgl,...])
     for v in W.values():
         for k in('VF','SA'):v[k]=[r for r in v.get(k,[]) if ok(r[0])]

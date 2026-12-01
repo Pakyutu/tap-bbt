@@ -14,8 +14,8 @@ def main(argv):
     ap=argparse.ArgumentParser();ap.add_argument('--pv',nargs='*',default=[]);ap.add_argument('--sa',nargs='*',default=[]);a=ap.parse_args(argv[1:])
     t=open('wl-tap.js').read();W=json.loads(t[t.index('{'):t.rindex('}')+1])
     import wl_mulai;W=wl_mulai.saring_wlt(W)
-    L={k:{'VF NOV':expand(W[k]['VF'],12),'SA NOV':expand(W[k]['SA'],16)} for k in W if k in HOME}
-    need_v={B.key(x[1]) for k in L for x in L[k]['VF NOV']};need_s={B.key(x[1]) for k in L for x in L[k]['SA NOV']}
+    L={k:wl_mulai.per_bulan({'VF NOV':expand(W[k]['VF'],12),'SA NOV':expand(W[k]['SA'],16)}) for k in W if k in HOME}
+    need_v={B.key(x[1]) for k in L for g in L[k] if g.startswith('VF') for x in L[k][g]};need_s={B.key(x[1]) for k in L for g in L[k] if g.startswith('SA') for x in L[k][g]}
     STv,STs,mx={},{},{}
     B.raw(a.pv,need_v,STv,mx);B.raw(a.sa,need_s,STs,mx)
     cv=max([v for k,v in mx.items() if k in a.pv] or [''])
@@ -23,8 +23,8 @@ def main(argv):
     T={}
     for k in L:
         G={}
-        for g,st in(('VF NOV',STv),('SA NOV',STs)):
-            rows=L[k][g]
+        for g in L[k]:
+            st=STv if g.startswith('VF') else STs;rows=L[k][g]
             if rows:G[g]=B.build(rows,st,home=HOME[k]);print(k,g,sum(o['s'] for o in G[g]['sf']),'/',len(rows),file=sys.stderr)
         T[k]={'G':G,'DM':B.dm(L[k]),'cutVF':cv,'cutSA':cs,'wl':W[k]['upd']}
     import cekst_sn

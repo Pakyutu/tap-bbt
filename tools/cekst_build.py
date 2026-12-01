@@ -174,8 +174,10 @@ def assemble(a):
         kv={key(x[1]) for x in nv};ks={key(x[1]) for x in ns}
         b0=len(L['VF NOV'])
         # file --add bersifat kumulatif (tanggal header = tanggal file): SN yang sudah ada dari file --add sebelumnya tetap pakai tanggal drop pertamanya
-        od={key(x[1]):x[0] for k in ('VF NOV','SA NOV') for x in L[k] if key(x[1]) in seen}
-        nv=[(od.get(key(x[1]),x[0]),)+x[1:] for x in nv];ns=[(od.get(key(x[1]),x[0]),)+x[1:] for x in ns];seen|=kv|ks
+        # SN yang sudah ada (WL dasar atau file --add sebelumnya) tetap pakai tanggal drop paling awal (file --add bisa memuat ulang SN lama dengan tanggal file)
+        od={key(x[1]):x[0] for k in ('VF NOV','SA NOV') for x in L[k] if x[0]}
+        mn=lambda x:(min(od[key(x[1])],x[0]) if x[0] else od[key(x[1])]) if key(x[1]) in od else x[0]
+        nv=[(mn(x),)+x[1:] for x in nv];ns=[(mn(x),)+x[1:] for x in ns];seen|=kv|ks
         L['VF NOV']=[x for x in L['VF NOV'] if key(x[1]) not in ret|kv]+nv
         L['SA NOV']=[x for x in L['SA NOV'] if key(x[1]) not in ks]+ns
         print(f.split('/')[-1],'VF +',len(nv),'SA +',len(ns),'return',len(ret),'VF NOV',b0,'->',len(L['VF NOV']),file=sys.stderr)
@@ -195,7 +197,7 @@ def assemble(a):
     for k in('VF NOV','SA NOV'):
         n0=len(L[k]);L[k]=[x for x in L[k] if wl_mulai.ok(x[0])]
         if n0!=len(L[k]):print(k,'dibuang (sebelum',wl_mulai.mulai()+'):',n0-len(L[k]),file=sys.stderr)
-    return L
+    return wl_mulai.per_bulan(L)
 def dm(L):
     # peta tanggal drop per rentang SN berurutan: {grup:[[sn_awal,sn_akhir,'YYYY-MM-DD'],...]} (angka tanpa nol di depan) -> umur SN belum ST di cekst.html
     D={}

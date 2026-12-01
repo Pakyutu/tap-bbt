@@ -33,8 +33,8 @@ let T='ALL';try{T=new URLSearchParams(location.search).get('tap')||localStorage.
 if(!TK.includes(T))T='ALL';let P='VF';
 function one(k,P){ // -> {M:{sf:{paket:pcs}},dd:{tgl:pcs},X:[],upd}
  const M={},dd={},add=(sf,p,v)=>{const q=np(p,P);(M[sf]=M[sf]||{})[q]=(M[sf][q]||0)+v};
- if(k==='BBT'){const G=CK.G[P+' NOV'];if(!G)return{M,dd,X:[],upd:''};
-  G.sf.forEach(o=>o.p.forEach(p=>add(o.n.replace(/^Lainnya: /,''),p.p,p.d)));G.tgl.forEach(r=>dd[r[0]]=(dd[r[0]]||0)+r[1]);
+ if(k==='BBT'){const Gs=Object.keys(CK.G).filter(g=>g.startsWith(P+' ')).map(g=>CK.G[g]);if(!Gs.length)return{M,dd,X:[],upd:''};
+  Gs.forEach(G=>{G.sf.forEach(o=>o.p.forEach(p=>add(o.n.replace(/^Lainnya: /,''),p.p,p.d)));G.tgl.forEach(r=>dd[r[0]]=(dd[r[0]]||0)+r[1])});
   const ds=Object.keys(dd).sort();return{M,dd,X:[],upd:ds[ds.length-1]||''}}
  const W=WLT[k];if(!W)return{M,dd,X:[],upd:''};W[P].forEach(r=>{add(r[1],r[2],r[5]);dd[r[0]]=(dd[r[0]]||0)+r[5]});
  return{M,dd,X:(W.X||[]).filter(r=>r[0]===P),upd:W.upd}}
