@@ -76,7 +76,22 @@ def unduh_besar(chat,mid,dst):
         except (TimeoutError,asyncio.TimeoutError) as e:
             if k==2:raise RuntimeError('unduhan file besar macet 3x, coba kirim lewat link Drive')
             pg(f'⏳ unduhan macet, ulang ({k+2}/3)')
+GSH=re.compile(r'docs\.google\.com/spreadsheets/d/([\w-]{20,})')
+def gsheet(url,out):  # Google Sheets asli (bukan file xlsx di Drive): ekspor xlsx; nama file = judul sheet dari Content-Disposition
+    i=GSH.search(url).group(1)
+    rq=urllib.request.Request(f'https://docs.google.com/spreadsheets/d/{i}/export?format=xlsx',headers={'User-Agent':'Mozilla/5.0'})
+    def dl():
+        with urllib.request.urlopen(rq,timeout=600) as r:
+            cd=r.headers.get('Content-Disposition') or ''
+            if 'html' in (r.headers.get('Content-Type') or ''):raise RuntimeError('Sheet tidak bisa diakses (atur ke "siapa saja yang memiliki link")')
+            if out:
+                with open(out,'wb') as f:shutil.copyfileobj(r,f)
+            return cd
+    cd=retry(dl)
+    m=re.search(r"filename\*=UTF-8''([^;]+)",cd) or re.search(r'filename="?([^";]+)',cd)
+    return urllib.parse.unquote(m.group(1)) if m else 'sheet.xlsx'
 def ambil(url,out):
+    if GSH.search(url):gsheet(url,out);return
     if 'drive.google.com' in url or 'docs.google.com' in url:
         import gdown
         m=re.search(r'/d/([\w-]{20,})',url) or re.search(r'[?&]id=([\w-]{20,})',url)
@@ -223,6 +238,14 @@ def proses(msg):
                 nm=urllib.parse.unquote(urllib.parse.urlparse(lm.group(1)).path.rsplit('/',1)[-1])
                 if not re.search(r'\.(xlsx|csv|txt)$',nm,re.I):
                     PG[0]=ACK;pg('❌ nama file tidak terbaca dari link. Tambahkan nama file di belakang link, contoh: <link> ST_DIGIPOS_NOV_2026.xlsx');return False
+            if not nm and GSH.search(lm.group(1)):  # Google Sheets asli: nama = judul sheet (.xlsx)
+                try:
+                    PG[0]=ACK;pg('⏳ 3% · membaca Google Sheet')
+                    nm=gsheet(lm.group(1),None)
+                    if not nm.lower().endswith('.xlsx'):nm+='.xlsx'
+                except Exception as e:
+                    PG[0]=ACK;pg('❌ Sheet tidak terbaca: '+str(e)[:150]+' (pastikan akses "siapa saja yang memiliki link")');return False
+                r=None
             if not nm:  # nama file tidak diberikan: ambil nama asli dari Drive
                 try:
                     import gdown
