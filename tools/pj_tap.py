@@ -7,8 +7,9 @@ R0=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 def num(v):return int(float(v)) if str(v).strip() not in('','-') else 0
 def load(f,idc='ID Outlet'):
     R=list(csv.reader(open(f,encoding='utf-8-sig')));h=R[0]
-    mo=[h.index(f'2026-{m:02d}') for m in range(1,11)];k=[j for j,x in enumerate(h) if re.match(r'2026-10 MoM 1-\d+',x)][0]
-    c=int(h[k].split('-')[-1]);nv=h.index('2026-11');ix=h.index(idc);kt=h.index('Kategori Outlet');tp=h.index('TAP')
+    mo=[h.index(f'2026-{m:02d}') for m in range(1,11)];k=next((j for j,x in enumerate(h) if re.match(r'2026-10 MoM 1-\d+',x)),None)
+    if k is None and '2026-12' in h:k=h.index('2026-10')  # Nov sudah tutup (export Des): Nov full vs Okt full, cutoff 30
+    c=30 if h[k]=='2026-10' else int(h[k].split('-')[-1]);nv=h.index('2026-11');ix=h.index(idc);kt=h.index('Kategori Outlet');tp=h.index('TAP')
     return c,h,{r[ix].strip():([num(r[j]) for j in mo]+[num(r[k]),num(r[nv])],r[kt],r[tp]) for r in R[1:] if len(r)>nv and r[ix].strip()}
 def kat(s):return 'Top 20' if s.startswith('Top 20') else 'Reguler'
 def main(argv):
