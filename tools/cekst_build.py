@@ -179,6 +179,14 @@ def assemble(a):
         L['VF NOV']=[x for x in L['VF NOV'] if key(x[1]) not in ret|kv]+nv
         L['SA NOV']=[x for x in L['SA NOV'] if key(x[1]) not in ks]+ns
         print(f.split('/')[-1],'VF +',len(nv),'SA +',len(ns),'return',len(ret),'VF NOV',b0,'->',len(L['VF NOV']),file=sys.stderr)
+    for f in sorted(getattr(a,'rekap',None) or []):  # Rekap SN Dropingan (satu baris per SN, tgl = Tgl Order): menimpa SN yang sama di VF NOV / SA NOV
+        import rekap_sn
+        R=rekap_sn.baca(f).get('BBT') or {'VF':[],'SA':[]}
+        nv=[(x[0],x[1],x[2],x[4]) for x in R['VF']];ns=[(x[0],x[1],x[2],x[4]) for x in R['SA']]
+        kv={key(x[1]) for x in nv}|{key(x[1]) for x in ns}
+        L['VF NOV']=[x for x in L['VF NOV'] if key(x[1]) not in kv]+nv
+        L['SA NOV']=[x for x in L['SA NOV'] if key(x[1]) not in kv]+ns
+        print(f.split('/')[-1],'rekap VF +',len(nv),'SA +',len(ns),file=sys.stderr)
     if a.byu:
         b=openpyxl.load_workbook(a.byu,read_only=True,data_only=True)
         L['SA BYU']=wl_sheet(b,b.sheetnames[0],2,3,None,dc=None,start=4)
@@ -233,13 +241,13 @@ def refresh_okt(out,L,pv,sa):
         g['tgl']=sorted(tgl.values());g['mon']=sorted(mon.items());g['lain']=lain.most_common(10)
         print(gk,'dicocokkan ulang ke ST baru:',mv,'SN',file=sys.stderr)
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--wl');ap.add_argument('--wlnov');ap.add_argument('--byu');ap.add_argument('--add',nargs='*',default=[]);ap.add_argument('--pv',nargs='*',default=[]);ap.add_argument('--sa',nargs='*',default=[]);a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--wl');ap.add_argument('--wlnov');ap.add_argument('--byu');ap.add_argument('--add',nargs='*',default=[]);ap.add_argument('--rekap',nargs='*',default=[]);ap.add_argument('--pv',nargs='*',default=[]);ap.add_argument('--sa',nargs='*',default=[]);a=ap.parse_args()
     L=assemble(a)
     STv,STs,mx={},{},{}
     raw(a.pv,{key(x[1]) for k in L if k.startswith('VF') for x in L[k]},STv,mx)
     raw(a.sa,{key(x[1]) for k in L if k.startswith('SA') for x in L[k]},STs,mx)
     out={'upd':(datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)).strftime('%Y-%m-%dT%H:%M'),'cutVF':max([v for k,v in mx.items() if k in a.pv] or ['']),'cutSA':max([v for k,v in mx.items() if k in a.sa] or ['']),'G':{}}
-    out['ft']={'wl':max([ftime(f) for f in [a.wl,a.wlnov] if f]+[ftime(f) for f in a.add]),'pv':max([ftime(p) for p in a.pv] or ['']),'sa':max([ftime(p) for p in a.sa] or [''])}
+    out['ft']={'wl':max([ftime(f) for f in [a.wl,a.wlnov] if f]+[ftime(f) for f in a.add]+[ftime(f) for f in a.rekap]),'pv':max([ftime(p) for p in a.pv] or ['']),'sa':max([ftime(p) for p in a.sa] or [''])}
     tpn=drop_tp(L);out['DM']=dm(L)
     # Oktober tidak dibangun ulang bila WL lama tidak diberikan: salin dari hasil sebelumnya (bulan sudah selesai)
     try:

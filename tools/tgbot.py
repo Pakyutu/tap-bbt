@@ -328,14 +328,18 @@ def proses(msg):
         if extra[0]=='wlx':  # tentukan WL utama / tambahan dari isi (nama sheet), bukan nama file
             import openpyxl
             sn=openpyxl.load_workbook(dst,read_only=True).sheetnames
-            extra=['wl' if 'VF NOV' in sn else 'add' if ('VF' in sn or 'WL Return' in sn) else 'wlnov' if any(re.match(r'^\d+[.,]\s?\d+',x) or 'target' in x.lower() for x in sn) else 'wl']
+            import rekap_sn
+            extra=['rekap' if rekap_sn.adalah_rekap(sn) else 'wl' if 'VF NOV' in sn else 'add' if ('VF' in sn or 'WL Return' in sn) else 'wlnov' if any(re.match(r'^\d+[.,]\s?\d+',x) or 'target' in x.lower() for x in sn) else 'wl']
         shutil.move(str(dst),str(INB/f'{extra[0]}__{low}'))
         g=lambda r:sorted(str(x) for x in INB.glob(r+'__*'))
-        wl,wln,adds,byu,pvs,sas=g('wl'),g('wlnov'),g('add'),g('byu'),g('pv'),g('sa')
+        wl,wln,adds,byu,pvs,sas=g('wl'),g('wlnov'),g('add'),g('byu'),g('pv'),g('sa');rks=g('rekap')
+        if extra[0]=='rekap':  # BAA/UJT langsung ke wl-tap.js; BBT ikut dibangun ulang lewat cekst_build --rekap
+            rc0,o0=run_p([PY,'tools/rekap_sn.py',rks[-1]],'membaca rekap SN dropingan',a=10,b=30)
+            if rc0:pg('❌ rekap SN: '+(o0.splitlines()[-1][:250] if o0 else 'gagal'));return False
         if not((wl or wln) and pvs and sas):
             miss=[n for n,v in (('WL dasar',wl or wln),('raw ST PV',pvs),('raw ST SA',sas)) if not v]
             pg(f'📦 {nm} tersimpan. Cek WL belum dibangun, masih kurang: '+', '.join(miss));return False
-        cmd=[PY,sc]+(['--wl',wl[-1]] if wl else [])+(['--wlnov',wln[-1]] if wln else [])+(['--add']+adds if adds else [])+(['--byu',byu[-1]] if byu else [])+['--pv']+pvs+['--sa']+sas
+        cmd=[PY,sc]+(['--wl',wl[-1]] if wl else [])+(['--wlnov',wln[-1]] if wln else [])+(['--add']+adds if adds else [])+(['--rekap']+rks if rks else [])+(['--byu',byu[-1]] if byu else [])+['--pv']+pvs+['--sa']+sas
         rc,out=run_p(cmd,'membangun Cek WL (beberapa menit)')
         if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal'));return False
         if (R/'wl-tap.js').exists():  # BAA/UJT ikut dibangun dari raw ST yang sama (kirim sekali cukup)
