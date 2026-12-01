@@ -190,6 +190,7 @@ def assemble(a):
     if a.byu:
         b=openpyxl.load_workbook(a.byu,read_only=True,data_only=True)
         L['SA BYU']=wl_sheet(b,b.sheetnames[0],2,3,None,dc=None,start=4)
+    for k in('VF OKT','SA OKT'):L.pop(k,None)  # WL Oktober tidak dipakai lagi (Cek WL hanya bulan berjalan)
     import wl_mulai  # dropingan sebelum tools/wl_mulai.txt dibuang (bulan berjalan)
     for k in('VF NOV','SA NOV'):
         n0=len(L[k]);L[k]=[x for x in L[k] if wl_mulai.ok(x[0])]
@@ -256,9 +257,7 @@ if __name__=='__main__':
     # Oktober tidak dibangun ulang bila WL lama tidak diberikan: salin dari hasil sebelumnya (bulan sudah selesai)
     try:
         t0=open('cekst-data.js').read();old=json.JSONDecoder().raw_decode(t0[t0.index('const CK=')+9:])[0]
-        for gk in ('VF OKT','SA OKT'):
-            if gk not in L or not L[gk]:
-                if gk in old.get('G',{}):out['G'][gk]=old['G'][gk];out['DM'][gk]=old.get('DM',{}).get(gk,[])
+        pass  # Oktober tidak lagi disalin dari hasil lama (WL Oktober dibuang)
     except Exception:pass
     for k,rows in L.items():
         if not rows:continue
