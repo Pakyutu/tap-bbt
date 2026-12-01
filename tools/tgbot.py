@@ -336,6 +336,9 @@ def proses(msg):
         if extra[0]=='rekap':  # BAA/UJT langsung ke wl-tap.js; BBT ikut dibangun ulang lewat cekst_build --rekap
             rc0,o0=run_p([PY,'tools/rekap_sn.py',rks[-1]],'membaca rekap SN dropingan',a=10,b=30)
             if rc0:pg('❌ rekap SN: '+(o0.splitlines()[-1][:250] if o0 else 'gagal'));return False
+            if pvs and sas:  # Cek WL BAA/UJT tidak menunggu BBT: bangun dulu dari raw ST yang sudah ada
+                rc3,o3=run_p([PY,'tools/cekst_tap.py','--pv']+pvs+['--sa']+sas,'membangun Cek WL BAA/UJT',a=32,b=60)
+                if rc3:pg('⚠️ Cek WL BAA/UJT belum terbangun: '+(o3.splitlines()[-1][:200] if o3 else 'gagal'))
         if not((wl or wln) and pvs and sas):
             miss=[n for n,v in (('WL dasar',wl or wln),('raw ST PV',pvs),('raw ST SA',sas)) if not v]
             pg(f'📦 {nm} tersimpan. Cek WL belum dibangun, masih kurang: '+', '.join(miss));return False
