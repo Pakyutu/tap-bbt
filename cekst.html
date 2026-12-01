@@ -69,7 +69,15 @@ async function copy(t,btn){let ok=false;try{await navigator.clipboard.writeText(
   if(!ok){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none';document.body.appendChild(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,a.value.length);try{document.execCommand('copy')}catch(_){}a.remove()}
   if(btn){const o=btn.textContent,w=btn.offsetWidth,h=btn.offsetHeight;btn.style.minWidth=w+'px';btn.style.minHeight=h+'px';btn.textContent='Tersalin ✓';setTimeout(()=>{btn.textContent=o;btn.style.minWidth='';btn.style.minHeight=''},1500)}}
 const BL=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','AGS','SEP','OKT','NOV','DES'],mi=k=>{const m=k.split(' ')[1]||'';const i=BL.indexOf(m);return i<0?99:(m==='AGS'?7:i>7?i-1:i)};
-let TP='BBT';const CT=()=>TP==='BBT'?CK:((CK.TAP||{})[TP]||{G:{},DM:{}});
+let TP='BBT';let CALL=null;
+// Cluster Rohil: gabungan BBT + BAA + UJT per kelompok (SF tetap per orang, tanggal/bulan/TAP lain dijumlah)
+const cluster=()=>{if(CALL)return CALL;const src=[CK,...['BAA','UJT'].map(k=>(CK.TAP||{})[k]).filter(Boolean)],G={},DM={};
+  const ad=(A,B)=>{const m=new Map(A.map(r=>[r[0],r.slice()]));B.forEach(r=>{const x=m.get(r[0]);if(x)for(let i=1;i<r.length;i++)x[i]+=r[i];else m.set(r[0],r.slice())});return [...m.values()].sort((a,b)=>a[0]<b[0]?-1:1)};
+  src.forEach(c=>{Object.entries(c.G||{}).forEach(([g,x])=>{const o=G[g]=G[g]||{sf:[],tgl:[],mon:[],lain:[],tp:0};o.sf=o.sf.concat(x.sf);o.tgl=ad(o.tgl,x.tgl||[]);o.mon=ad(o.mon,x.mon||[]);o.lain=ad(o.lain,x.lain||[]);o.tp+=x.tp||0});
+    Object.entries(c.DM||{}).forEach(([g,v])=>DM[g]=(DM[g]||[]).concat(v))});
+  Object.values(G).forEach(o=>{o.sf.sort((a,b)=>(a.n.startsWith('Lainnya')-b.n.startsWith('Lainnya'))||b.d-a.d);o.lain=o.lain.filter(r=>!['BAGAN BATU','BAGAN SIAPI-API','UJUNG TANJUNG'].includes(String(r[0]).toUpperCase()))});
+  const mx=k=>src.map(c=>c[k]||'').sort().pop();return CALL={G,DM,cutVF:mx('cutVF'),cutSA:mx('cutSA'),ft:CK.ft,upd:CK.upd}};
+const CT=()=>TP==='BBT'?CK:TP==='ALL'?cluster():((CK.TAP||{})[TP]||{G:{},DM:{}});
 const gks=()=>Object.keys(CT().G||{}).sort((a,b)=>mi(a)-mi(b)||(a.split(' ')[0]>b.split(' ')[0]?-1:a.split(' ')[0]<b.split(' ')[0]?1:0));let P='VF NOV',F='all';
 function ptabs(){const g=gks();if(!g.includes(P))P=g.includes('VF NOV')?'VF NOV':(g[0]||'VF NOV');$('pt').innerHTML=g.map(k=>`<button data-p="${k}" class="${k===P?'on':''}">${k}</button>`).join('')}
 const cut=()=>P.startsWith('VF')?CT().cutVF:CT().cutSA;
@@ -96,7 +104,7 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};if(d.cp){
   if(d.cs!=null)copy(sfTxt(CT().G[P].sf[+d.cs]),t);if(t.id==='cpr')copy(rekap(),t);if(t.id==='cpb')copy(belum(),t)});
 
 // ---- Filter TAP: BBT = Cek WL vs ST (tab di bawah); BAA/UJT = dropingan SN per SF (pembanding ST menyusul)
-const TN={BBT:'BBT',BAA:'BAA',UJT:'UJT'};try{const t=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap');if(TN[t])TP=t}catch(e){}
+const TN={BBT:'BBT',BAA:'BAA',UJT:'UJT',ALL:'Cluster'};try{const t=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap');if(TN[t])TP=t}catch(e){}
 let DP='VF';const MNm=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],fdd=s=>{const[y,m,d]=s.split('-');return +d+' '+MNm[+m-1]};
 function anoCard(){const W=(typeof WLT!=='undefined')&&WLT[TP]; if(!W)return '';const X=(W.X||[]).filter(r=>r[0]===(P.startsWith('SA')?'SA':'VF')),xt=X.reduce((a,r)=>a+r[6],0);return X.length?`<div class="card"><h2>⚠️ Anomali dipisah (${X.length} baris · ${nf(xt)} pcs)</h2><div class="sub">SN tumpang tindih, tidak dihitung sampai dikoreksi admin.</div><div style="overflow-x:auto"><table><tr><th>Tgl</th><th>SF</th><th>Paket</th><th>SN</th><th>Pcs</th></tr>${[...X].sort((a,b)=>a[4]<b[4]?-1:1).map(r=>`<tr><td>${fdd(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${r[4]}–${r[5]}</td><td>${nf(r[6])}</td></tr>`).join('')}</table></div></div>`:''}
 function drawD(){const W=(typeof WLT!=='undefined')&&WLT[TP];const R0=$('res');
@@ -112,7 +120,7 @@ function drawD(){const W=(typeof WLT!=='undefined')&&WLT[TP];const R0=$('res');
   ${anoCard()}`}
 function setTap(t){TP=t;try{localStorage.setItem('tap',t)}catch(e){}
   document.querySelectorAll('#tapb button').forEach(b=>b.classList.toggle('on',b.dataset.tp===TP));
-  const ok=TP==='BBT'||(CK.TAP&&CK.TAP[TP]&&Object.keys(CK.TAP[TP].G).length);
+  const ok=TP==='BBT'||TP==='ALL'||(CK.TAP&&CK.TAP[TP]&&Object.keys(CK.TAP[TP].G).length);
   $('pt').style.display=ok?'':'none';$('sub').style.display=ok?'':'none';
   if(ok){ptabs();draw()}else drawD()}
 $('tapb').innerHTML=Object.keys(TN).map(k=>`<button data-tp="${k}" class="${k===TP?'on':''}">${TN[k]}</button>`).join('');
@@ -144,9 +152,10 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
  async function run(){const R=document.getElementById('c1r'),L=[...new Set((document.getElementById('c1i').value.match(/\d{10,}/g)||[]))].slice(0,50);
   if(!L.length){R.innerHTML='<div class="sub" style="margin-top:8px">Masukkan SN (10 digit atau lebih).</div>';return}
   if(!Object.keys(CT().G||{}).length){R.innerHTML='<div class="sub" style="margin-top:8px">Data cek belum tersedia untuk TAP ini.</div>';return}
-  const K=await loadSN(),T=K&&K.T&&K.T[TP];
+  const K=await loadSN(),T=K&&K.T&&(TP==='ALL'?K.T.BBT:K.T[TP]);
   R.innerHTML=L.map(sn=>{let st,cl,det;
-   if(T){[st,cl,det]=cek2(sn,T)}
+   if(T&&TP==='ALL'){let r=null;for(const k of['BBT','BAA','UJT']){if(!K.T[k])continue;const x=cek2(sn,K.T[k]);if(!x[0].startsWith('❔')){r=[x[0],x[1],'<b>TAP '+k+'</b> · '+x[2]];break}}[st,cl,det]=r||cek2(sn,T)}
+   else if(T){[st,cl,det]=cek2(sn,T)}
    else{const h=cek(sn),b=h.find(x=>x.bel);
     if(b){st='⏳ Belum ST';cl='var(--ac)';{const C=CT(),c=b.g.startsWith('VF')?C.cutVF:C.cutSA;det=esc(b.bel.sf)+' · '+esc(b.bel.pk)+' · '+b.g+(b.drop?' · drop '+tg(b.drop)+umur(b.g,b.drop):'')+(c?'<br><span style="color:var(--mu)">Data ST s/d '+tg(c)+'. ST sesudah itu belum terbaca.</span>':'')}}
     else if(h.length){const x=h[0];st='✅ Sudah ST';cl='var(--ok)';det=x.g+' · drop '+tg(x.drop)+umur(x.g,x.drop)+' (atau sudah terpakai)'}
