@@ -3,71 +3,110 @@
 <title>Backup Data</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#e3e8f0;--soft:#eef2f8;--ac:#c8102e;--ok:#0f8a52}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ok:#4cd38f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
-.w{max-width:620px;margin:0 auto}h1{font-size:22px;margin:6px 60px 4px 0}.sub{color:var(--mu);font-size:13px;margin-bottom:12px;line-height:1.5}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}.card h2{font-size:16px;margin:0 0 6px}
-.btn{padding:11px 16px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:600;font-size:15px;cursor:pointer}.btn.s{background:var(--soft);color:var(--tx);border:1px solid var(--bd)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.it{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--bd);font-size:14px}.it:first-child{border-top:0}.it span:last-child{color:var(--mu)}
+:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#e3e8f0;--soft:#eef2f8;--ac:#c8102e;--ok:#0f8a52;--wn:#b26a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ok:#4cd38f;--wn:#f0b24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 96px}
+.w{max-width:620px;margin:0 auto}h1{font-size:22px;margin:6px 60px 4px 0}.sub{color:var(--mu);font-size:13px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}.card h2{font-size:16px;margin:0 0 4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--ac),#e0364e);color:#fff;font-weight:700;font-size:15.5px;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.98)}button.btn:not(.s){background:linear-gradient(135deg,var(--ac),#e0364e)!important;color:#fff!important;border:0!important}.btn.s{background:var(--soft);color:var(--tx);border:1px solid var(--bd);font-weight:600}.btn:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row.one{grid-template-columns:1fr}
+.st{display:flex;gap:12px;align-items:center;border-radius:16px;padding:14px;margin:10px 0 12px;border:1px solid var(--bd);background:var(--card)}
+.st .ic{font-size:28px;line-height:1}.st b{display:block;font-size:15.5px}.st.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--bd));background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.st.wn{border-color:color-mix(in srgb,var(--wn) 50%,var(--bd));background:color-mix(in srgb,var(--wn) 10%,var(--card))}
+.grp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.grp:first-of-type{border-top:0}
+.grp .ic{width:36px;height:36px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.grp .t{flex:1;min-width:0}.grp .t b{font-size:14.5px}.grp .t div{color:var(--mu);font-size:12.5px;margin-top:2px;line-height:1.45}
+.pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--mu);white-space:nowrap}
 .msg{margin-top:10px;font-size:14px;font-weight:600}.ok{color:var(--ok)}.er{color:var(--ac)}
-ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+.cf{margin-top:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));font-size:13.5px}
+.steps{display:grid;gap:8px;margin-top:8px}.steps div{display:flex;gap:10px;font-size:13.5px;line-height:1.5}.steps i{font-style:normal;flex:none;width:24px;height:24px;border-radius:99px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px}
+details summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}details summary::-webkit-details-marker{display:none}details summary:after{content:'›';float:right;transition:transform .15s;color:var(--mu)}details[open] summary:after{transform:rotate(90deg)}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
-<h1>Backup Data</h1><div class="sub">Simpan semua data aplikasi di HP ini jadi satu file, lalu pulihkan di HP baru. Data tidak dikirim ke server mana pun.</div>
+<h1>Backup Data</h1><div class="sub">Data yang Anda isi sendiri (Penyusun WL, Kalkulator, Sell Out) tersimpan di HP ini saja. Simpan jadi satu file supaya aman saat hapus data, ganti HP, atau install ulang. File tidak dikirim ke server mana pun.</div>
+
+<div class="st" id="st"></div>
 
 <div class="card"><h2>Data di HP ini</h2><div id="sum"></div></div>
 
-<div class="card"><h2>1. Backup (HP lama)</h2>
-  <div class="sub" style="margin:0">Buat file backup, lalu kirim ke HP baru lewat WhatsApp ke nomor sendiri, Google Drive, atau kabel data.</div>
-  <div class="row"><button class="btn" id="sh">📤 Backup & kirim</button><button class="btn s" id="dl">⬇️ Unduh file backup</button></div>
+<div class="card"><h2>💾 Backup</h2>
+  <div class="sub">Kirim file ke WhatsApp nomor sendiri atau simpan ke Google Drive.</div>
+  <div class="row one"><button class="btn" id="sh">📤 Backup &amp; kirim sekarang</button><button class="btn s" id="dl">⬇️ Unduh file saja</button></div>
   <div class="msg" id="m1"></div>
 </div>
 
-<div class="card"><h2>2. Pulihkan (HP baru)</h2>
-  <div class="sub" style="margin:0">Pilih file <b>TAP-BBT-backup-….json</b> yang dikirim dari HP lama.</div>
-  <div class="row"><button class="btn" id="up">📥 Pilih file backup</button></div>
+<div class="card"><h2>♻️ Pulihkan</h2>
+  <div class="sub">Pilih file <b>TAP-BBT-backup-….json</b>. Isi file ditampilkan dulu sebelum dipulihkan.</div>
+  <div class="row one"><button class="btn s" id="up">📥 Pilih file backup</button></div>
   <input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none">
   <div id="pv"></div><div class="msg" id="m2"></div>
 </div>
 
-<div class="card"><h2>Cara pindah ke HP baru</h2><ol>
-  <li>Di HP lama, buka menu ini lalu ketuk <b>Backup & kirim</b>. Kirim file-nya ke WhatsApp sendiri atau simpan ke Drive.</li>
-  <li>Di HP baru, buka <b>pakyutu.github.io/tap-bbt</b> lalu install aplikasinya.</li>
-  <li>Download file backup dari WhatsApp/Drive di HP baru.</li>
-  <li>Buka menu <b>Backup Data</b> → <b>Pilih file backup</b> → <b>Pulihkan</b>.</li>
-</ol></div>
+<div class="card"><details><summary>Kapan data bisa hilang?</summary>
+  <div class="steps">
+    <div><i>✓</i><span><b>Aman:</b> hapus cache / "Gambar dan file dalam cache", update aplikasi, data dashboard diperbarui.</span></div>
+    <div><i>✕</i><span><b>Hilang:</b> hapus "Cookie dan data situs", "Hapus penyimpanan" aplikasi, uninstall, ganti HP atau browser.</span></div>
+  </div></details></div>
+
+<div class="card"><details><summary>Cara pindah ke HP baru</summary><div class="steps">
+  <div><i>1</i><span>Di HP lama: <b>Backup &amp; kirim</b> → kirim ke WhatsApp sendiri / Drive.</span></div>
+  <div><i>2</i><span>Di HP baru: buka <b>pakyutu.github.io/tap-bbt</b>, install aplikasinya.</span></div>
+  <div><i>3</i><span>Unduh file backup dari WhatsApp/Drive.</span></div>
+  <div><i>4</i><span>Menu <b>Backup Data</b> → <b>Pilih file backup</b> → <b>Pulihkan</b>.</span></div>
+</div></details></div>
 </div>
 <script>
-const $=i=>document.getElementById(i),nf=v=>Number(v).toLocaleString('id-ID');
-const LBL={wl2:'WL yang sedang dikerjakan',wlh:'Riwayat WL',wlp:'Daftar produk & harga',wlbf:'Format barcode WL',kalk:'Nota yang sedang diisi',kalkh:'Riwayat nota (kalkulator)',so_vf1:'Sell Out VF',so_sa1:'Sell Out SA',so_md:'Mode Sell Out',cst_sel:'Pilihan Cek WL',vfbbt_up:'Upload data DIGIPOS'};
+const $=i=>document.getElementById(i),nf=v=>Number(v).toLocaleString('id-ID'),es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LAST='bk_last'; // waktu backup terakhir (tidak ikut dibackup)
+const GR=[
+ {ic:'📋',n:'Penyusun WL',k:{wl2:'WL sedang dikerjakan',wlh:'Riwayat WL',wlp:'Daftar produk & harga',wlbf:'Format barcode',wlp_11g7:null}},
+ {ic:'🧮',n:'Kalkulator Nota',k:{kalk:'Nota sedang diisi',kalkh:'Riwayat nota'}},
+ {ic:'📦',n:'Sell Out',k:{so_vf1:'Sell Out VF',so_sa1:'Sell Out SA',so_md:null}},
+ {ic:'📊',n:'Dashboard',k:{vfbbt_up:'Upload data DIGIPOS',vfbbt:null,cst_sel:null,cvm_g:null}},
+ {ic:'⚙️',n:'Pengaturan',k:{theme2:'Tema',tap:'Pilihan TAP',vfbbt_tab:null}}];
 const ARR={wlh:'id',kalkh:'t'};
-function keys(){const o=[];try{for(let i=0;i<localStorage.length;i++)o.push(localStorage.key(i))}catch(e){}return o.sort()}
-function desc(k,v){try{const x=JSON.parse(v);if(Array.isArray(x))return x.length+' item';if(x&&typeof x==='object'){if(x.al)return (x.al.length||0)+' outlet';if(x.m)return Object.keys(x.m).length+' SN ditandai';if(x.it)return Object.values(x.it).filter(y=>y&&y.q).length+' produk'}}catch(e){}return v.length>40?Math.round(v.length/1024*10)/10+' KB':v}
-function sum(){const K=keys();$('sum').innerHTML=K.length?K.map(k=>`<div class="it"><span>${LBL[k]||k}</span><span>${desc(k,localStorage.getItem(k))}</span></div>`).join(''):'<div class="sub" style="margin:0">Belum ada data tersimpan.</div>'}
-function pack(){const d={};keys().forEach(k=>d[k]=localStorage.getItem(k));return JSON.stringify({app:'tap-bbt',v:1,t:new Date().toISOString(),data:d})}
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>localStorage.setItem(k,v),del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function keys(){const o=[];try{for(let i=0;i<localStorage.length;i++)o.push(localStorage.key(i))}catch(e){}return o.filter(k=>k!==LAST).sort()}
+function desc(k,v){if(v==null)return '';try{const x=JSON.parse(v);if(Array.isArray(x))return nf(x.length)+' item';if(x&&typeof x==='object'){if(x.al)return nf(x.al.length||0)+' outlet';if(x.m)return nf(Object.keys(x.m).length)+' SN';if(x.it)return Object.values(x.it).filter(y=>y&&y.q).length+' produk';return Object.keys(x).length+' isian'}}catch(e){}return v.length>24?kb(v.length):v}
+const kb=n=>n<1024?n+' B':(Math.round(n/102.4)/10).toLocaleString('id-ID')+' KB';
+function groups(D){const used=new Set(),out=[];
+  GR.forEach(g=>{const it=Object.keys(g.k).filter(k=>D[k]!=null);it.forEach(k=>used.add(k));if(it.length)out.push({...g,it})});
+  const rest=Object.keys(D).filter(k=>!used.has(k));if(rest.length)out.push({ic:'🗂️',n:'Lainnya',k:{},it:rest});return out}
+function list(D){const G=groups(D);if(!G.length)return '<div class="sub">Belum ada data tersimpan di HP ini.</div>';
+  return G.map(g=>{const sz=g.it.reduce((a,k)=>a+(D[k]||'').length,0),det=g.it.filter(k=>g.k[k]!==null).map(k=>`${es(g.k[k]||k)}: ${es(desc(k,D[k]))}`).join(' · ');
+    return `<div class="grp"><div class="ic">${g.ic}</div><div class="t"><b>${g.n}</b><div>${det||'pengaturan'}</div></div><span class="pill">${kb(sz)}</span></div>`}).join('')}
+function now(){const D={};keys().forEach(k=>D[k]=ls.get(k));return D}
+const penting=D=>['wl2','wlh','wlp','kalk','kalkh','so_vf1','so_sa1'].some(k=>D[k]!=null&&D[k]!=='[]'&&D[k]!=='{}');
+function stat(){const D=now(),t=+ls.get(LAST)||0,h=t?Math.floor((Date.now()-t)/864e5):null,el=$('st');
+  if(!penting(D)){el.className='st';el.innerHTML='<div class="ic">📭</div><div><b>Belum ada data penting</b><span class="sub">Isi Penyusun WL atau Kalkulator dulu, nanti bisa dibackup di sini.</span></div>';return}
+  if(h===null){el.className='st wn';el.innerHTML='<div class="ic">⚠️</div><div><b>Belum pernah backup</b><span class="sub">Data Anda hanya ada di HP ini. Backup sekarang supaya aman.</span></div>';return}
+  const tx=h===0?'hari ini':h===1?'kemarin':h+' hari lalu',lama=h>=7;
+  el.className='st '+(lama?'wn':'ok');el.innerHTML=`<div class="ic">${lama?'⏰':'✅'}</div><div><b>Backup terakhir ${tx}</b><span class="sub">${new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${lama?' · sudah lama, backup lagi ya.':' · data aman.'}</span></div>`}
+function sum(){$('sum').innerHTML=list(now());stat()}
+function pack(){return JSON.stringify({app:'tap-bbt',v:1,t:new Date().toISOString(),data:now()})}
 const fname=()=>`TAP-BBT-backup-${new Date().toISOString().slice(0,10)}.json`;
-function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();$('m1').innerHTML='<span class="ok">✓ File backup diunduh ('+fname()+').</span>'}
+const done=m=>{try{ls.set(LAST,String(Date.now()))}catch(e){}$('m1').innerHTML='<span class="ok">✓ '+m+'</span>';stat()};
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();done('File '+fname()+' diunduh. Simpan ke Drive / WhatsApp sendiri.')}
 $('dl').onclick=download;
 $('sh').onclick=async()=>{const f=new File([pack()],fname(),{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Backup Cluster Rohil'});$('m1').innerHTML='<span class="ok">✓ File backup dikirim.</span>'}catch(e){if(e.name!=='AbortError')download()}}else download()};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Backup Cluster Rohil'});done('File backup dikirim.')}catch(e){if(e.name!=='AbortError')download()}}else download()};
 let IN=null;
 $('up').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('m2').textContent='';
-  try{const j=JSON.parse(await f.text());if(j.app!=='tap-bbt'||!j.data)throw 0;IN=j;
-    $('pv').innerHTML=`<div style="margin-top:10px;font-size:13px;color:var(--mu)">Backup tanggal <b style="color:var(--tx)">${new Date(j.t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div>`+
-      Object.entries(j.data).map(([k,v])=>`<div class="it"><span>${LBL[k]||k}</span><span>${desc(k,v)}</span></div>`).join('')+
-      `<div class="row"><button class="btn" id="rg">Pulihkan (gabung)</button><button class="btn s" id="rt">Timpa semua</button></div><div class="sub" style="margin:6px 0 0">Gabung: riwayat WL & nota dari backup ditambahkan ke yang sudah ada. Timpa: data di HP ini diganti isi backup.</div>`;
-    $('rg').onclick=()=>restore(false);$('rt').onclick=()=>{if(confirm('Ganti semua data di HP ini dengan isi backup?'))restore(true)}}
-  catch(_){IN=null;$('pv').innerHTML='';$('m2').innerHTML='<span class="er">File ini bukan backup TAP BBT.</span>'}};
+  try{const j=JSON.parse(await f.text());if(j.app!=='tap-bbt'||!j.data)throw 0;IN=j;delete j.data[LAST];
+    $('pv').innerHTML=`<div class="sub" style="margin-top:12px">Isi backup tanggal <b style="color:var(--tx)">${new Date(j.t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b>:</div>`+list(j.data)+
+      `<div class="row"><button class="btn" id="rg">Pulihkan (gabung)</button><button class="btn s" id="rt">Timpa semua</button></div><div class="sub" style="margin-top:6px">Gabung: riwayat WL &amp; nota dari backup ditambahkan, data lain di HP ini tidak diubah. Timpa: semua data di HP ini diganti isi backup.</div><div id="cf"></div>`;
+    $('rg').onclick=()=>restore(false);
+    $('rt').onclick=()=>{$('cf').innerHTML='<div class="cf"><b>Ganti semua data di HP ini?</b> Data yang belum dibackup akan hilang.<div class="row"><button class="btn" id="ry">Ya, timpa</button><button class="btn s" id="rn">Batal</button></div></div>';$('ry').onclick=()=>restore(true);$('rn').onclick=()=>$('cf').innerHTML=''}}
+  catch(_){IN=null;$('pv').innerHTML='';$('m2').innerHTML='<span class="er">File ini bukan backup aplikasi ini.</span>'}};
 function restore(over){if(!IN)return;let n=0;
-  try{if(over)keys().forEach(k=>localStorage.removeItem(k));
+  try{if(over)keys().forEach(k=>ls.del(k));
     for(const [k,v] of Object.entries(IN.data)){
-      if(!over&&ARR[k]&&localStorage.getItem(k)){try{const a=JSON.parse(localStorage.getItem(k))||[],b=JSON.parse(v)||[],id=ARR[k],seen=new Set(a.map(x=>x[id]));b.forEach(x=>{if(!seen.has(x[id]))a.push(x)});a.sort((x,y)=>(y.t||0)-(x.t||0));localStorage.setItem(k,JSON.stringify(a));n++;continue}catch(_){}}
-      if(!over&&localStorage.getItem(k)!==null&&!ARR[k]&&k!=='wlp')continue;
-      localStorage.setItem(k,v);n++}
-    $('m2').innerHTML=`<span class="ok">✓ Data dipulihkan (${n} bagian). Buka menu Penyusun WL / Kalkulator untuk cek.</span>`;$('pv').innerHTML='';IN=null;sum()}
-  catch(e){$('m2').innerHTML='<span class="er">Gagal memulihkan: memori HP penuh?</span>'}}
+      if(!over&&ARR[k]&&ls.get(k)){try{const a=JSON.parse(ls.get(k))||[],b=JSON.parse(v)||[],id=ARR[k],seen=new Set(a.map(x=>x[id]));b.forEach(x=>{if(!seen.has(x[id]))a.push(x)});a.sort((x,y)=>(y.t||0)-(x.t||0));ls.set(k,JSON.stringify(a));n++;continue}catch(_){}}
+      if(!over&&ls.get(k)!==null&&!ARR[k]&&k!=='wlp')continue;
+      ls.set(k,v);n++}
+    $('m2').innerHTML=`<span class="ok">✓ ${n} bagian data dipulihkan. Buka Penyusun WL / Kalkulator untuk cek.</span>`;$('pv').innerHTML='';IN=null;sum()}
+  catch(e){$('m2').innerHTML='<span class="er">Gagal memulihkan (memori HP penuh?).</span>'}}
 sum();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 </script><script src="nav.js"></script></body></html>
