@@ -18,12 +18,15 @@ def put(arr,cps,c,m10,okt,nov,n):
         j=sum(1 for x in cps if x<c);ok.insert(j,okt);nv.insert(j,nov)
     return m10+ok+nv
 def main(argv):
-    ap=argparse.ArgumentParser();ap.add_argument('--pv');ap.add_argument('--sa');ap.add_argument('--ngrs');ap.add_argument('--dry',action='store_true');a=ap.parse_args(argv[1:])
+    ap=argparse.ArgumentParser();ap.add_argument('--pv');ap.add_argument('--sa');ap.add_argument('--ngrs');ap.add_argument('--dry',action='store_true');ap.add_argument('--paksa',action='store_true');a=ap.parse_args(argv[1:])
     p='penjualan.html';s=open(p).read();i=s.index('const D=')+8;D,e=json.JSONDecoder().raw_decode(s[i:])
     rep=[]
     for kind,f in (('pv',a.pv),('sa',a.sa)):
         if not f:continue
         c,M,h=load(f,'ID Outlet');n=len(D['CP']);miss=[]
+        ot=sum(o[kind][9] for o in D['O'] if o['id'] in M);nt=sum(M[o['id']][0][9] for o in D['O'] if o['id'] in M)
+        if ot and abs(nt-ot)>0.1*ot and not a.paksa:  # pengaman: Okt full tidak boleh berubah jauh (export format baru bisa menggeser kolom bulan)
+            sys.exit(f'⛔ {kind.upper()}: Okt full di file {nt} vs di aplikasi {ot} (beda >10%). Tidak dimasukkan; cek format file (--paksa untuk melewati).')
         for o in D['O']:
             x=M.get(o['id'])
             if x is None:miss.append(o['nm']);m10,okt,nov=o[kind][:10],0,0
