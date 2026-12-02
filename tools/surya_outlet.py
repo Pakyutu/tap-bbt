@@ -25,8 +25,8 @@ def main(argv):
         if not f:continue
         c,M,h=load(f,'ID Outlet');n=len(D['CP']);miss=[]
         ot=sum(o[kind][9] for o in D['O'] if o['id'] in M);nt=sum(M[o['id']][0][9] for o in D['O'] if o['id'] in M)
-        if ot and abs(nt-ot)>0.1*ot and not a.paksa:  # pengaman: Okt full tidak boleh berubah jauh (export format baru bisa menggeser kolom bulan)
-            sys.exit(f'⛔ {kind.upper()}: Okt full di file {nt} vs di aplikasi {ot} (beda >10%). Tidak dimasukkan; cek format file (--paksa untuk melewati).')
+        if ot and nt!=ot and not a.paksa:  # pengaman: Okt full (bulan tutup) tidak boleh berubah sama sekali (export format baru bisa menggeser kolom bulan)
+            sys.exit(f'⛔ {kind.upper()}: Okt full di file {nt} vs di aplikasi {ot} (harus sama persis). Tidak dimasukkan; cek format file (--paksa untuk melewati).')
         for o in D['O']:
             x=M.get(o['id'])
             if x is None:miss.append(o['nm']);m10,okt,nov=o[kind][:10],0,0
