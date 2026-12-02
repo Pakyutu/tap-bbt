@@ -10,13 +10,13 @@
   const pb=k=>k==='BBT'?(D.PB||{})[PK]:(((window.TAPJ||{})[k]||{}).PB||{})[PK];
   const hk=(a,b)=>{let n=0;for(let i=a;i<=b;i++)if(new Date(2026,11,i).getDay()!==0)n++;return n};
   const pc=(a,b)=>b?Math.round(a/b*100):0;
-  let mode='PV';
+  let mode='PV';const MD=[['PV','VF total'],['PVR','VF Reguler'],['PVB','VF By.U'],['SA','SA total'],['SAS','SA Simpati'],['SAB','SA By.U']],IX={PVR:6,PVB:7,SAS:8,SAB:9},TOT=()=>mode==='PV'||mode==='SA';
   function tabs_(){const s=window.TAPSEL||'BBT';return s==='ALL'?['BBT','BAA','UJT']:[s]}
   function data(k){ // baris target + jual MTD per SF
     const g=G[k],P=pb(k);if(!g||!P)return null;
     const d=Math.max(...Object.keys(P.PV).map(Number)),act={};
     ((P[mode]||{})[d]||{rows:[]}).rows.forEach(r=>{act[r.nm.toUpperCase()]=r.mtd});
-    const rows=g.rows.map(r=>{const reg=mode==='PV'?r[4]:r[2],t20=mode==='PV'?r[5]:r[3];return{sf:r[0],reg,t20,tg:reg+t20,act:act[r[0].toUpperCase()]||0}});
+    const rows=g.rows.map(r=>{const reg=IX[mode]?r[IX[mode]]:mode==='PV'?r[4]:r[2],t20=IX[mode]?0:mode==='PV'?r[5]:r[3];return{sf:r[0],reg,t20,tg:reg+t20,act:act[r[0].toUpperCase()]||0}});
     return{k,d,rows,usulan:!!g.usulan,tg:rows.reduce((s,r)=>s+r.tg,0),act:rows.reduce((s,r)=>s+r.act,0),reg:rows.reduce((s,r)=>s+r.reg,0),t20:rows.reduce((s,r)=>s+r.t20,0)}
   }
   function draw(){const p=document.getElementById('p-tgd');if(!p)return;
@@ -24,16 +24,16 @@
     const d=Math.max(...L.map(x=>x.d)),HKT=hk(1,31),HKL=hk(1,d),HKS=Math.max(1,HKT-HKL),exp=pc(HKL,HKT);
     const col=x=>x>=exp?'#0f8a52':x>=exp*0.8?'#b7791f':'#c8102e';
     const pcell=(a,t)=>{const x=pc(a,t);return `<span class="tg-p" style="color:${col(x)}">${x}%</span>`};
-    const row=(n,r,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${n}</td><td>${nf(r.tg)}<span class="tg-s">${nf(r.reg)} reg · ${nf(r.t20)} top 20</span></td><td>${nf(r.act)}</td><td>${pcell(r.act,r.tg)}</td><td>${nf(Math.max(0,r.tg-r.act))}</td><td>${nf(r.tg/HKT)}</td><td><b>${nf(Math.max(0,r.tg-r.act)/HKS)}</b></td><td>${nf(r.act/HKL)}</td></tr>`;
+    const row=(n,r,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${n}</td><td>${nf(r.tg)}${TOT()?`<span class="tg-s">${nf(r.reg)} reg · ${nf(r.t20)} top 20</span>`:''}</td><td>${nf(r.act)}</td><td>${pcell(r.act,r.tg)}</td><td>${nf(Math.max(0,r.tg-r.act))}</td><td>${nf(r.tg/HKT)}</td><td><b>${nf(Math.max(0,r.tg-r.act)/HKS)}</b></td><td>${nf(r.act/HKL)}</td></tr>`;
     let body='';const T={tg:0,act:0,reg:0,t20:0};
     L.forEach(x=>{if(L.length>1)body+=`<tr class="tt"><td colspan="8">${LB[x.k]}${x.usulan?' · usulan':''}</td></tr>`;
-      x.rows.forEach(r=>{body+=row(es(sn(r.sf)),r)});body+=row('<b>'+LB[x.k]+'</b>',x,'tt');['tg','act','reg','t20'].forEach(f=>T[f]+=x[f])});
+      x.rows.forEach(r=>{body+=row(/^ASMAN/i.test(r.sf)?'<b>Top 20 / Asman</b>':es(sn(r.sf)),r)});body+=row('<b>'+LB[x.k]+'</b>',x,'tt');['tg','act','reg','t20'].forEach(f=>T[f]+=x[f])});
     if(L.length>1)body+=row('<b>Cluster Rohil</b>',T,'tt');
     const us=L.some(x=>x.usulan);
     p.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">🎯 Target Des per SF · ${es(G.bln)}</h3><div class="sub">Target bulanan (Reguler + Top 20) vs jual MTD s/d <b>${d} Des</b> · HK lewat ${HKL} dari ${HKT} (ideal ach <b>${exp}%</b>). Beda dengan tab Target validity (target per validity SURYA).</div>
-      <div class="tg-b">${['PV','SA'].map(m=>`<button data-tgdm="${m}" class="${mode===m?'on':''}">${m==='PV'?'VF (PV)':'Perdana (SA)'}</button>`).join('')}</div>
+      <div class="tg-b">${MD.map(([m,l])=>`<button data-tgdm="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}</div>
       <div class="tg-w"><table class="tg-t"><tr><th>SF</th><th>Target bulan</th><th>Jual MTD</th><th>Ach</th><th>Sisa</th><th>Target/hari</th><th>Kejar/hari</th><th>Rata jual/hari</th></tr>${body}</table></div>
-      <div class="sub" style="margin-top:8px"><b>Top 20</b> = target outlet Top 20 yang dibebankan ke Asman. <b>Kejar/hari</b> = sisa ÷ ${HKS} HK tersisa (tanpa Minggu). Jual Asman mencakup semua penjualannya.${us?' <b>BAA/UJT = usulan</b> (faktor BBT dari penjualan Nov full), bukan angka resmi.':''}</div></div>`}
+      <div class="sub" style="margin-top:8px"><b>Top 20 / Asman</b> = target outlet Top 20, dipegang Asman (tidak dibebankan ke SF). <b>Kejar/hari</b> = sisa ÷ ${HKS} HK tersisa (tanpa Minggu). Jual Asman mencakup semua penjualannya.${us?' <b>BAA/UJT = usulan</b> (faktor BBT dari penjualan Nov full), bukan angka resmi.':''}</div></div>`}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-tgdm]');if(b){mode=b.dataset.tgdm;draw()}});
   const oR=window.render;if(typeof oR==='function'){window.render=function(){const r=oR.apply(this,arguments);draw();return r}}
   draw();try{if(typeof S!=='undefined'&&S.tab==='tgd')render()}catch(e){}
