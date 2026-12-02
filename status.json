@@ -1,153 +1,153 @@
 {
-"items": [
-{
-"g": "DIGIPOS",
-"n": "ST VF & SA",
-"d": "2026-11-30"
-},
-{
-"g": "DIGIPOS",
-"n": "Klik Misi",
-"d": "2026-12-02"
-},
-{
-"g": "DIGIPOS",
-"n": "CVM",
-"d": "2026-11-29"
-},
-{
-"g": "DIGIPOS",
-"n": "Renewal By.U",
-"d": "2026-11-28",
-"c": "2026-11-27"
-},
-{
-"g": "DIGIPOS",
-"n": "Titip Jual",
-"d": "2026-11-28",
-"c": "2026-11-27"
-},
-{
-"g": "DIGIPOS",
-"n": "FR Biometric",
-"d": "2026-11-28"
-},
-{
-"g": "DIGIPOS",
-"n": "Redeem vs ST (branch)",
-"d": "2026-11-21"
-},
-{
-"g": "DIGIPOS",
-"n": "Cuan PV Redeem",
-"d": "2026-11-18"
-},
-{
-"g": "DIGIPOS",
-"n": "Extra Dealing",
-"d": "2026-12-02"
-},
-{
-"g": "DIGIPOS",
-"n": "Sultan Spesial SO",
-"d": "2026-12-02"
-},
-{
-"g": "DIGIPOS",
-"n": "Biometrik",
-"d": "2026-11-28",
-"c": "2026-11-28"
-},
-{
-"g": "DIGIPOS",
-"n": "Site ID & performa site",
-"d": "2026-11-20"
-},
-{
-"g": "Penjualan",
-"n": "Outlet PV / SA",
-"d": "2026-12-01",
-"c": "2026-12-30"
-},
-{
-"g": "Penjualan",
-"n": "NGRS",
-"d": "2026-12-02"
-},
-{
-"g": "Penjualan",
-"n": "Petugas (MoM)",
-"d": "2026-12-01",
-"c": "2026-12-01"
-},
-{
-"g": "Penjualan",
-"n": "Tren bulanan & inject (semua TAP)",
-"d": "2026-11-29",
-"c": "2026-11-28"
-},
-{
-"g": "Penjualan",
-"n": "Stock on Hand",
-"d": "2026-11-29",
-"c": "2026-11-28"
-},
-{
-"g": "Penjualan",
-"n": "Stock Gudang",
-"d": "2026-11-29",
-"c": "2026-11-29"
-},
-{
-"g": "Penjualan",
-"n": "Stok per SF (PV/ByU/SA)",
-"d": "2026-11-29",
-"c": "2026-11-29"
-},
-{
-"g": "Cek WL",
-"n": "WL vs ST (VF & SA)",
-"d": "2026-12-01"
-},
-{
-"g": "Cek WL",
-"n": "Dropingan SN per SF",
-"d": "2026-12-01"
-},
-{
-"g": "DIGIPOS",
-"n": "Banjir Cuan",
-"d": "2026-11-30"
-},
-{
-"g": "DIGIPOS",
-"n": "Sultan Sahabat",
-"d": "2026-11-30"
-},
-{
-"g": "DIGIPOS",
-"n": "Cuan Renewal",
-"d": "2026-11-30"
-},
-{
-"g": "DIGIPOS",
-"n": "Pareto Kompetitor",
-"d": "2026-12-02"
-},
-{
-"g": "DIGIPOS",
-"n": "Redeem PV 7,5D",
-"d": "2026-11-30"
-},
-{
-"g": "DIGIPOS",
-"n": "OBOR Hot Promo",
-"d": "2026-11-28"
-},
-{
-"g": "DIGIPOS",
-"n": "Rollover Outlet (Roulet)",
-"d": "2026-12-02"
-}
-]
+  "items": [
+    {
+      "g": "DIGIPOS",
+      "n": "ST VF & SA",
+      "d": "2026-11-30"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Klik Misi",
+      "d": "2026-12-02"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "CVM",
+      "d": "2026-11-29"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Renewal By.U",
+      "d": "2026-11-28",
+      "c": "2026-11-27"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Titip Jual",
+      "d": "2026-11-28",
+      "c": "2026-11-27"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "FR Biometric",
+      "d": "2026-11-28"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Redeem vs ST (branch)",
+      "d": "2026-11-21"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Cuan PV Redeem",
+      "d": "2026-11-18"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Extra Dealing",
+      "d": "2026-12-02"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Sultan Spesial SO",
+      "d": "2026-12-02"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Biometrik",
+      "d": "2026-11-28",
+      "c": "2026-11-28"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Site ID & performa site",
+      "d": "2026-11-20"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Outlet PV / SA",
+      "d": "2026-12-01",
+      "c": "2026-12-30"
+    },
+    {
+      "g": "Penjualan",
+      "n": "NGRS",
+      "d": "2026-12-02"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Petugas (MoM)",
+      "d": "2026-12-01",
+      "c": "2026-12-01"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Tren bulanan & inject (semua TAP)",
+      "d": "2026-11-29",
+      "c": "2026-11-28"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Stock on Hand",
+      "d": "2026-12-01",
+      "c": "2026-12-01"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Stock Gudang",
+      "d": "2026-11-29",
+      "c": "2026-11-29"
+    },
+    {
+      "g": "Penjualan",
+      "n": "Stok per SF (PV/ByU/SA)",
+      "d": "2026-11-29",
+      "c": "2026-11-29"
+    },
+    {
+      "g": "Cek WL",
+      "n": "WL vs ST (VF & SA)",
+      "d": "2026-12-01"
+    },
+    {
+      "g": "Cek WL",
+      "n": "Dropingan SN per SF",
+      "d": "2026-12-01"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Banjir Cuan",
+      "d": "2026-11-30"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Sultan Sahabat",
+      "d": "2026-11-30"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Cuan Renewal",
+      "d": "2026-11-30"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Pareto Kompetitor",
+      "d": "2026-12-02"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Redeem PV 7,5D",
+      "d": "2026-11-30"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "OBOR Hot Promo",
+      "d": "2026-11-28"
+    },
+    {
+      "g": "DIGIPOS",
+      "n": "Rollover Outlet (Roulet)",
+      "d": "2026-12-02"
+    }
+  ]
 }
