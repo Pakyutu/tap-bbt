@@ -24,7 +24,7 @@
     const d=Math.max(...L.map(x=>x.d)),HKT=hk(1,31),HKL=hk(1,d),HKS=Math.max(1,HKT-HKL),exp=pc(HKL,HKT);
     const col=x=>x>=exp?'#0f8a52':x>=exp*0.8?'#b7791f':'#c8102e';
     const pcell=(a,t)=>{const x=pc(a,t);return `<span class="tg-p" style="color:${col(x)}">${x}%</span>`};
-    const row=(n,r,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${n}</td><td>${nf(r.tg)}${TOT()?`<span class="tg-s">${nf(r.reg)} reg · ${nf(r.t20)} top 20</span>`:''}</td><td>${nf(r.act)}</td><td>${pcell(r.act,r.tg)}</td><td>${nf(Math.max(0,r.tg-r.act))}</td><td>${nf(r.tg/HKT)}</td><td><b>${nf(Math.max(0,r.tg-r.act)/HKS)}</b></td><td>${nf(r.act/HKL)}</td></tr>`;
+    const row=(n,r,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${n}</td><td>${nf(r.tg)}</td><td>${nf(r.act)}</td><td>${pcell(r.act,r.tg)}</td><td>${nf(Math.max(0,r.tg-r.act))}</td><td>${nf(r.tg/HKT)}</td><td><b>${nf(Math.max(0,r.tg-r.act)/HKS)}</b></td><td>${nf(r.act/HKL)}</td></tr>`;
     let body='';const T={tg:0,act:0,reg:0,t20:0};
     L.forEach(x=>{if(L.length>1)body+=`<tr class="tt"><td colspan="8">${LB[x.k]}${x.usulan?' · usulan':''}</td></tr>`;
       x.rows.forEach(r=>{body+=row(/^ASMAN/i.test(r.sf)?'<b>Top 20 / Asman</b>':es(sn(r.sf)),r)});body+=row('<b>'+LB[x.k]+'</b>',x,'tt');['tg','act','reg','t20'].forEach(f=>T[f]+=x[f])});
