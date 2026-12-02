@@ -4,7 +4,10 @@ CVM, Super Seru, Comsak, Hot Promo, Biometrik, Renewal By.U masing-masing [FM1, 
 Pakai: python3 tools/detail_outlet.py <baris.json> <hari_cutoff> ; baris.json = hasil ekstrak tabel Detail Outlet
 (tiap baris: id,nama,kec,sf,tap,pjp,kategori, lalu blok 5 kolom: ST SA, ST PV, CVM, Super Seru, Comsak, Hot Promo, Renewal BYU, Biometrik, 6 kolom Titip Jual)."""
 import json,sys,datetime
-COL=[('CVM',17),('Super Seru',22),('Comsak',27),('Hot Promo',32),('Biometrik',42),('Renewal By.U',37)]
+COL=[('CVM',17),('Super Seru',22),('Comsak',27),('Hot Promo',32),('Biometrik',42),('Renewal By.U',37)]  # posisi default (ekstrak browser)
+TJC=47  # kolom awal Titip Jual (6 kolom) default
+# header xlsx SURYA -> nama program (posisi dicari dari header, karena urutan kolom export bisa bergeser)
+HDR=[('CVM','CVM FM1'),('Super Seru','Super Seru FM1'),('Comsak','Comsak FM1'),('Hot Promo','Hot Promo FM1'),('Biometrik','Biometrik FM1'),('Renewal By.U','Renewal BYU FM1')]
 def n(x):return int(str(x).replace(',','')) if str(x) not in('–','') else 0
 def program(R,CV):
     G=[g for g,_ in COL];old=CV['g']
@@ -14,7 +17,7 @@ def program(R,CV):
         if k not in V:V[k]=[v[old.index(g)] if g in old and old.index(g)<len(v) else [0,0,0] for g in G]
     return G,V
 def titip(R):  # SA Simpati, SA By.U, SA All, PV Reg, PV By.U, PV All
-    return {r[0]:[n(x) for x in r[47:53]] for r in R if any(n(x) for x in r[47:53])}
+    return {r[0]:[n(x) for x in r[TJC:TJC+6]] for r in R if any(n(x) for x in r[TJC:TJC+6])}
 def sel(v):
     """Sel xlsx -> teks seperti hasil ekstrak browser (kosong = '–', angka bulat tanpa .0)."""
     if v is None:return '–'
@@ -26,8 +29,10 @@ def baca(path):
         import openpyxl
         wb=openpyxl.load_workbook(path,read_only=True,data_only=True)
         it=wb['Detail Outlet'].iter_rows(values_only=True);h=next(it)
-        if len(h)<53 or h[0]!='ID Outlet' or h[17]!='CVM FM1' or h[47]!='Titip Jual SA SIMPATI':
+        global COL,TJC
+        if h[0]!='ID Outlet' or 'Titip Jual SA SIMPATI' not in h or any(x not in h for _,x in HDR):
             sys.exit('format Detail Outlet tidak dikenal (kolom berubah?)')
+        COL=[(g,h.index(x)) for g,x in HDR];TJC=h.index('Titip Jual SA SIMPATI')
         return [[sel(v) for v in r] for r in it if r and r[0] is not None]
     return json.load(open(path))
 def kosong(R,c):
@@ -53,6 +58,8 @@ def main(argv):
     paksa='--paksa' in argv;argv=[a for a in argv if a!='--paksa']
     R=baca(argv[1]);d=int(argv[2])
     p='digipos-cvm.js';t=open(p).read();i=t.index('const CV=')+9;CV,e=json.JSONDecoder().raw_decode(t[i:])
+    if all(sum(n(r[c+2]) for r in R)==0 for _,c in COL):  # kolom MTD semua program nol = export belum terisi MTD, jangan ditimpa
+        print('⛔ kolom MTD semua program di file nol (export belum terisi MTD). Tidak dimasukkan.');sys.exit(4)
     G,V=program(R,CV)
     tahan=tahan_kosong(R,CV,V)
     if tahan:print('⚠️ kolom kosong di file, data lama dipertahankan:',', '.join(tahan))

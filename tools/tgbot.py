@@ -316,7 +316,7 @@ def proses(msg):
     elif ext=='.xlsx' and ('st_product' in low or 'monitoring_st' in low):sc,st,extra,kind='tools/st_product.py',['ST VF & SA'],[],'st'
     elif ext=='.xlsx' and 'program_hq' in low:  # Program HQ Regional Sumbagteng (banyak program dalam satu file)
         sc,st,extra,kind='tools/klik_misi.py',['Klik Misi'],[],'hq'
-    elif ext=='.xlsx' and 'detail_outlet' in low:  # export SURYA Detail Outlet (semua TAP): MTD s/d kemarin -> cutoff = tanggal file - 1
+    elif ext=='.xlsx' and ('detail_outlet' in low or 'detail-outlet' in low):  # export SURYA Detail Outlet (semua TAP): MTD s/d kemarin -> cutoff = tanggal file - 1
         if d<=1:PG[0]=ACK;pg(f'➖ {nm}: tanggal 1, MTD s/d kemarin masih bulan lalu. Tidak dimasukkan.');return False
         sc,st,extra,kind='tools/detail_outlet.py',['CVM','Biometrik','Renewal By.U','Titip Jual'],[],'dm1'
     else:
