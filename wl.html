@@ -211,7 +211,7 @@ function reload(){ed=-1;F.q=[];F.h=[];drawSeri();drawForm();render();drawH();win
 document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;drawH();const i=$('hq');i.focus();i.setSelectionRange(HQ.length,HQ.length)}});
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
   if(t.id==='hsv'){if(!S.al.length){alert('Belum ada outlet.');return}const it=snap();putH(it);S.hid=it.id;save();drawH();t.textContent='Tersimpan ✓';setTimeout(()=>{const b=$('hsv');if(b)b.textContent='💾 Simpan ke riwayat'},1500)}
-  if(t.id==='nw'){if(S.al.length&&!HL.some(h=>h.id===S.hid)&&!confirm('WL sekarang belum disimpan ke riwayat. Tetap mulai baru?'))return;S={sr:S.sr.map(r=>({p:r.p,h:r.h,rw:[['','']]})),al:[]};reload()}
+  if(t.id==='nw'){if(S.al.length&&!HL.some(h=>h.id===S.hid)&&!confirm('WL sekarang belum disimpan ke riwayat. Tetap mulai baru?'))return;const c=carryRW();S={sr:c.sr,al:[]};reload();notif(c.cnt)}
   if(d.ho){const h=HL.find(x=>x.id===d.ho);if(!h)return;if(S.al.length&&S.hid!==h.id&&!confirm('Ganti WL yang sedang dikerjakan dengan riwayat ini?'))return;
     S=mig(JSON.parse(JSON.stringify(h)));S.hid=h.id;delete S.t;delete S.id;reload()}
   if(d.hx&&confirm('Hapus riwayat ini?')){HL=HL.filter(h=>h.id!==d.hx);if(S.hid===d.hx)delete S.hid;saveH();save();drawH()}});
@@ -220,14 +220,23 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
 function sisaData(A){return (A||alloc()).filter(x=>!x.st&&x.q>0)}
 function sisaHTML(A){const B=sisaData(A),all=A.filter(x=>x.q>0).length,pcs=B.reduce((s,x)=>s+x.q,0);
   return `<div class="card"><h2>4. Sisa WL belum ST</h2><div class="stk"><div><small>Outlet sudah ST</small><b style="color:var(--ok)">${all-B.length}/${all}</b></div><div><small>Sisa belum ST</small><b style="color:${pcs?'var(--ac)':'var(--ok)'}">${nf(pcs)} pcs</b></div></div>
-  ${B.length?B.map(x=>`<div class="al"><div class="h"><b>${x.i+1}. ${esc(x.n||'(tanpa nama)')}</b><span class="m">${nf(x.q)} pcs</span></div>${x.it.map(y=>`<div class="it">${multi()?`<div class="ip">${esc(y.p)} · ${nf(y.q)} pcs</div>`:''}<div class="rg mono">${rgL(y).replace(/\n/g,'<br>')}</div></div>`).join('')}</div>`).join('')+`<div class="row"><button class="btn" id="kum">📋 Kumpulkan semua sisa WL</button><button class="btn s" id="kst">↩ Jadikan stok WL baru</button></div><div class="m" style="margin-top:6px;color:var(--mu);font-size:12.5px">Kumpulkan = salin rentang SN sisa per outlet. Jadikan stok = simpan WL ini ke riwayat, lalu mulai WL baru dengan stok dari SN sisa (per seri).</div>`:'<div class="m" style="margin-top:8px;color:var(--ok);font-weight:600">Semua outlet sudah ST ✓</div>'}</div>`}
+  ${B.length?B.map(x=>`<div class="al"><div class="h"><b>${x.i+1}. ${esc(x.n||'(tanpa nama)')}</b><span class="m">${nf(x.q)} pcs</span></div>${x.it.map(y=>`<div class="it">${multi()?`<div class="ip">${esc(y.p)} · ${nf(y.q)} pcs</div>`:''}<div class="rg mono">${rgL(y).replace(/\n/g,'<br>')}</div></div>`).join('')}</div>`).join('')+`<div class="row"><button class="btn" id="kum">📋 Kumpulkan semua sisa WL</button><button class="btn s" id="kst">↩ Jadikan stok WL baru</button></div><div class="m" style="margin-top:6px;color:var(--mu);font-size:12.5px">Kumpulkan = salin rentang SN sisa per outlet. Jadikan stok = simpan WL ini ke riwayat, lalu mulai WL baru dengan stok dari SN sisa (sisa stok + belum ST, per seri). Tombol Mulai baru juga membawa sisa ini.</div>`:'<div class="m" style="margin-top:8px;color:var(--ok);font-weight:600">Semua outlet sudah ST ✓</div>'}</div>`}
 function sisaTxt(){const B=sisaData();const per={};B.forEach(x=>x.it.forEach(y=>per[y.p]=(per[y.p]||0)+y.q));
   return `*Sisa WL belum ST – ${prods()}*\n`+B.map((x,k)=>`${k+1}. ${x.n||'-'} (${nf(x.q)} pcs)\n`+(multi()?'\n':'')+x.it.map(y=>(multi()?`${y.p} (${nf(y.q)} pcs)\n`:'')+rgL(y)).join(multi()?'\n\n':'\n')).join(multi()?'\n\n\n':'\n\n')+(multi()?'\n\n\n':'\n\n')+`Total sisa: ${nf(B.reduce((s,x)=>s+x.q,0))} pcs`+(multi()?'\n\n'+Object.entries(per).map(([p,q])=>`${p}: ${nf(q)} pcs`).join('\n'):'')}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='kum'){copy(sisaTxt(),t);return}
   if(t.id==='kst'){const B=sisaData();if(!B.length)return;if(!confirm(`Simpan WL ini ke riwayat lalu mulai WL baru dengan stok ${nf(B.reduce((s,x)=>s+x.q,0))} SN sisa?`))return;
-    putH(snap());const rw=S.sr.map(()=>[]);B.forEach(x=>x.it.forEach(y=>y.parts.forEach(([a,b,l])=>rw[y.s].push([pad(a,l),a===b?'':pad(b,l)]))));
-    S={sr:S.sr.map((r,k)=>({p:r.p,h:r.h,rw:rw[k]})).filter(r=>r.rw.length),al:[]};if(!S.sr.length)S.sr=[blankSr()];reload()}});
+    putH(snap());const c=carryRW();S={sr:c.sr.filter(r=>r.rw[0][0]),al:[]};if(!S.sr.length)S.sr=[blankSr()];reload();notif(c.cnt)}});
+// Sisa ikut ke WL berikutnya: sisa stok belum dibagi + SN outlet yang belum ST, per seri, rentang berurutan digabung
+function carryRW(){const R=S.sr.map(rng),A=alloc(),rw=S.sr.map(()=>[]),cnt={stok:0,st:0},n=p=>Number(p[1]-p[0])+1;
+  S.sr.forEach((r,k)=>{const u=usedS(k),rest=Math.max(0,R[k].tot-u);if(rest)take(R[k],u,rest).parts.forEach(p=>{rw[k].push(p);cnt.stok+=n(p)})});
+  sisaData(A).forEach(x=>x.it.forEach(y=>y.parts.forEach(p=>{rw[y.s].push(p);cnt.st+=n(p)})));
+  const sr=S.sr.map((r,k)=>{const L=rw[k].slice().sort((a,b)=>a[2]-b[2]||(a[0]<b[0]?-1:a[0]>b[0]?1:0)),m=[];
+    L.forEach(p=>{const q=m[m.length-1];if(q&&q[2]===p[2]&&q[1]+1n===p[0])q[1]=p[1];else m.push([p[0],p[1],p[2]])});
+    return{p:r.p,h:r.h,rw:m.length?m.map(([a,b,l])=>[pad(a,l),a===b?'':pad(b,l)]):[['','']]}});
+  return{sr,cnt}}
+function notif(c){if(!(c.stok+c.st))return;const e=document.createElement('div');e.className='sst';e.style.cssText='background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:8px';
+  e.innerHTML=`↩ Terbawa dari WL sebelumnya: <b>${nf(c.stok+c.st)}</b> SN (sisa stok ${nf(c.stok)} + belum ST ${nf(c.st)}).`;$('srl').insertAdjacentElement('beforebegin',e);setTimeout(()=>e.remove(),15000)}
 
 // ---------- barcode SN awal & akhir ----------
 const BQ=document.createElement('div');BQ.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;color:#000;display:none;overflow:auto;padding:calc(64px + env(safe-area-inset-top,0px)) 16px 30px;text-align:center';document.body.appendChild(BQ);
