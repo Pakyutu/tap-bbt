@@ -54,10 +54,31 @@ def sama_dengan_lama(CV,V,tahan):
     og,oV=CV['g'],CV['v'];cek=[(gi,og.index(g)) for gi,(g,_) in enumerate(COL) if g not in tahan and g in og]
     if not cek:return False
     return all(sum(v[gi][2] for v in V.values())==sum(v[j][2] for v in oV.values() if len(v)>j) for gi,j in cek)
+def nov_tutup(R,d,p,t,i,e,CV):
+    """Export bulan baru (kolom FM1 = Nov full, MTD = Des): Okt full TIDAK disentuh (tetap dari aplikasi); Okt periode sama := Okt full;
+    Nov := FM1 file (cutoff d). Program yang tidak ada di file (Internet Sakti, Digital) tetap, labelnya mengikuti tanggal lama."""
+    G=CV['g'];V=CV['v'];old_d=CV['d'];dd=CV.get('dd') or {};upd=set()
+    for g,_ in COL:
+        if g not in G:sys.exit('program tidak ada di data: '+g)
+    for r in R:
+        o=V.setdefault(r[0],[[0,0,0] for _ in G])
+        for g,c in COL:
+            gi=G.index(g);f=o[gi][0];o[gi]=[f,f,n(r[c])];upd.add(gi)
+    for gi in range(len(G)):
+        if gi in upd:dd.pop(str(gi),None)
+        else:dd.setdefault(str(gi),f'1–{old_d} Nov')
+    CV['d']=d;CV['dd']=dd
+    open(p,'w').write(t[:i]+json.dumps(CV,separators=(',',':'),ensure_ascii=False)+t[i+e:])
+    TJ=titip(R)
+    open('digipos-tj.js','w').write('// Titip Jual per outlet (SURYA Detail Outlet, posisi terkini): [SA Simpati, SA By.U, SA All, VF Reg, VF By.U, VF All]. Dibuat tools/detail_outlet.py\nconst TJ='+json.dumps({'d':d,'v':TJ},separators=(',',':'))+';\n')
+    tot=[sum(v[k][2] for v in V.values() if len(v)>k) for k in range(len(G))]
+    print(f'Detail Outlet {d} Nov (Nov tutup, Okt full dari aplikasi): '+' · '.join(f'{g} {x}' for g,x in zip(G,tot)),f'({len(V)} outlet)',f'· Titip Jual {len(TJ)} outlet')
 def main(argv):
-    paksa='--paksa' in argv;argv=[a for a in argv if a!='--paksa']
+    paksa='--paksa' in argv;tutup='--nov-tutup' in argv;argv=[a for a in argv if a not in('--paksa','--nov-tutup')]
+    if tutup:argv.append('--nov-tutup')
     R=baca(argv[1]);d=int(argv[2])
     p='digipos-cvm.js';t=open(p).read();i=t.index('const CV=')+9;CV,e=json.JSONDecoder().raw_decode(t[i:])
+    if '--nov-tutup' in argv:return nov_tutup(R,d,p,t,i,e,CV)
     if all(sum(n(r[c+2]) for r in R)==0 for _,c in COL):  # kolom MTD semua program nol = export belum terisi MTD, jangan ditimpa
         print('⛔ kolom MTD semua program di file nol (export belum terisi MTD). Tidak dimasukkan.');sys.exit(4)
     G,V=program(R,CV)
