@@ -88,6 +88,12 @@
     },
     {
       "g": "Penjualan",
+      "n": "Target Des per SF (BBT, BAA, UJT)",
+      "d": "2026-12-02",
+      "c": "2026-12-02"
+    },
+    {
+      "g": "Penjualan",
       "n": "Stock on Hand",
       "d": "2026-12-01",
       "c": "2026-12-01"
