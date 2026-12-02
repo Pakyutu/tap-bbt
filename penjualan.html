@@ -499,7 +499,7 @@ function rPet(){
   const z=R.tap.m1===0;const gg=v=>z?'<td class="mu">–</td>':g(v);
   const list=main.concat([dsRow]).sort((a,b)=>b.mtd-a.mtd);
   const bo=R.rows.find(r=>/^BO /.test(r.nm));const T=R.tap;
-  const sd=r=>r.days==null?'<td class="mu">–</td>':`<td class="${r.days<=2||r.days>=15?'dn':''}">${r.days} hari</td>`;
+  const sd=r=>r.days==null?'<td class="mu">–</td>':`<td class="${parseInt(r.days)<=2||parseInt(r.days)>=15?'dn':''}">${String(r.days).replace(/\s*hari$/,'')} hari</td>`;
   const tr=(r,sub)=>`<tr${sub?' class="mu" style="font-size:12px"':''}><td>${sub?'&nbsp;&nbsp;↳ ':''}${esc(r._ds?r.nm:tc(r.nm))}</td><td>${f(r.full)}</td><td>${f(r.m1)}</td><td>${f(r.mtd)}</td>${gg(r.mtd-r.m1)}${r.m1?pc(r.mtd,r.m1):`<td class="mu">${T.m1===0?'–':'baru'}</td>`}${prev?(()=>{const v=today(r);return `<td>${v>0?f(v):'<span class="mu">0</span>'}</td>`})():''}${pa?`<td>${f(rng(r))}</td>`:''}<td>${f(r.stok)}</td>${sd(r)}</tr>`;
   const body=list.map(r=>tr(r)+(r._ds?ds.map(x=>tr(x,true)).join(''):'')).join('');
   const tt=today({nm:'__',mtd:T.mtd});
