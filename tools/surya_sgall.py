@@ -3,8 +3,8 @@
 # BBT -> D.STK penjualan.html; BAA & UJT -> TAPJ[k].STK di data-tap-pj.js
 import sys,csv,json,re,os
 def nm(c):
-    if c=='REGULER SEGEL SEGEL':return('Reguler','Segel')
-    if c=='BYU SEGEL BYU SEGEL':return('byU','Segel')
+    if c in('REGULER SEGEL SEGEL','REGULER SEGEL PV SEGEL'):return('Reguler','Segel')
+    if c in('BYU SEGEL BYU SEGEL','BYU SEGEL PV BYU SEGEL'):return('byU','Segel')
     m=re.match(r'REGULER (\d+) HARI (.+)$',c)
     if m:return('Reguler',f'{m.group(1)} hari {m.group(2)}')
     m=re.match(r'BYU (UNLIMITED \d+ JAM) ',c)
