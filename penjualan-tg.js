@@ -26,7 +26,7 @@
     const pcell=(a,t)=>{const x=pc(a,t);return `<span class="tg-p" style="color:${col(x)}">${x}%</span>`};
     const row=(n,r,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${n}</td><td>${nf(r.tg)}</td><td>${nf(r.act)}</td><td>${pcell(r.act,r.tg)}</td><td>${nf(Math.max(0,r.tg-r.act))}</td><td>${nf(r.tg/HKT)}</td><td><b>${nf(Math.max(0,r.tg-r.act)/HKS)}</b></td><td>${nf(r.act/HKL)}</td></tr>`;
     let body='';const T={tg:0,act:0,reg:0,t20:0};
-    L.forEach(x=>{if(L.length>1)body+=`<tr class="tt"><td colspan="8">${LB[x.k]}${x.usulan?' · usulan':''}</td></tr>`;
+    L.forEach(x=>{if(L.length>1)body+=`<tr class="tt"><td colspan="8">${LB[x.k]}</td></tr>`;
       x.rows.forEach(r=>{body+=row(/^ASMAN/i.test(r.sf)?'<b>Top 20 / Asman</b>':es(sn(r.sf)),r)});body+=row('<b>'+LB[x.k]+'</b>',x,'tt');['tg','act','reg','t20'].forEach(f=>T[f]+=x[f])});
     if(L.length>1)body+=row('<b>Cluster Rohil</b>',T,'tt');
     const us=L.some(x=>x.usulan);
