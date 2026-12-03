@@ -21,7 +21,10 @@ def main(argv):
     for k,v in CV['v'].items():
         r=M.get(k)
         for gi,g in enumerate(G):
-            v[gi]=[n(r[h.index(f'{g} {c}')]) for c in ('Okt','Okt-MoM','Nov')] if r else [v[gi][0],0,0]
+            if f'{g} Okt-MoM' not in h:  # format export Des (Nov tutup, tanpa kolom MoM): Okt full & pembanding tetap dari aplikasi, hanya Nov yang diperbarui
+                v[gi]=[v[gi][0],v[gi][1],n(r[h.index(f'{g} Nov')]) if r else 0]
+            else:
+                v[gi]=[n(r[h.index(f'{g} {c}')]) for c in ('Okt','Okt-MoM','Nov')] if r else [v[gi][0],0,0]
     CV['d']=d
     print(f'CVM {d} Nov masuk: '+' · '.join(f'{g} {tot[g]}' for g in G))
     if not dry:open(P,'w').write(s[:i]+json.dumps(CV,ensure_ascii=False,separators=(',',':'))+s[i+e:])
