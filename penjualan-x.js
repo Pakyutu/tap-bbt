@@ -31,7 +31,6 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
 .xk-hm th{font-weight:500;color:var(--mu);padding:4px 3px;text-align:center;position:static;background:none}
 .xk-hm th:first-child,.xk-hm td:first-child{text-align:left;white-space:nowrap;padding-right:8px;font-size:12.5px}
 .xk-hm td.c{text-align:center;padding:6px 2px;border-radius:5px;font-variant-numeric:tabular-nums;min-width:38px;border:0}
-.xk-hm td.nov{outline:1.5px dashed var(--mu);outline-offset:-2px}
 .xk-hm tr:hover td.c{filter:brightness(.93)}
 .xk-hm td.sp{padding:0 4px;border:0}
 .xk-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0 4px}
