@@ -7,7 +7,7 @@
   if(wrap&&!document.getElementById('p-tgd')){const p=document.createElement('section');p.className='panel';p.id='p-tgd';wrap.parentNode.insertBefore(p,wrap)}
   const PK='2026-12',LB={BBT:'TAP BBT',BAA:'TAP BAA',UJT:'TAP UJT'},nf=v=>Math.round(v).toLocaleString('id-ID'),es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),sn=s=>tc(s).split(' ').slice(0,2).join(' ');
-  const pb=k=>k==='BBT'?(D.PB||{})[PK]:(((window.TAPJ||{})[k]||{}).PB||{})[PK];
+  const pb=k=>k==='BBT'?(window.PB_BBT||D.PB||{})[PK]:(((window.TAPJ||{})[k]||{}).PB||{})[PK];
   const hk=(a,b)=>{let n=0;for(let i=a;i<=b;i++)if(new Date(2026,11,i).getDay()!==0)n++;return n};
   const pc=(a,b)=>b?Math.round(a/b*100):0;
   let mode='PV';const MD=[['PV','VF total'],['PVR','VF Reguler'],['PVB','VF By.U'],['SA','SA total'],['SAS','SA Simpati'],['SAB','SA By.U']],IX={PVR:6,PVB:7,SAS:8,SAB:9},TOT=()=>mode==='PV'||mode==='SA';
