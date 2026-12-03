@@ -30,7 +30,7 @@
       x.rows.forEach(r=>{body+=row(/^ASMAN/i.test(r.sf)?'<b>Top 20 / Asman</b>':es(sn(r.sf)),r)});body+=row('<b>'+LB[x.k]+'</b>',x,'tt');['tg','act','reg','t20'].forEach(f=>T[f]+=x[f])});
     if(L.length>1)body+=row('<b>Cluster Rohil</b>',T,'tt');
     const us=L.some(x=>x.usulan);
-    p.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">🎯 Target per SF · ${es(G.bln)}</h3><div class="sub">Target bulanan (Reguler + Top 20) vs jual MTD s/d <b>${d} Des</b> · HK lewat ${HKL} dari ${HKT} (ideal ach <b>${exp}%</b>). Beda dengan tab Target SF (target per validity SURYA).</div>
+    p.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">🎯 Target per SF · ${es(G.bln)}</h3><div class="sub">Target bulanan (Reguler + Top 20) vs jual MTD s/d <b>${d} Des</b> · HK lewat ${HKL} dari ${HKT} (ideal ach <b>${exp}%</b>). Beda dengan tab Target SURYA (target per validity SURYA).</div>
       <div class="tg-b">${MD.map(([m,l])=>`<button data-tgdm="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}</div>
       <div class="tg-w"><table class="tg-t"><tr><th>SF</th><th>Target bulan</th><th>Jual MTD</th><th>Ach</th><th>Sisa</th><th>Target/hari</th><th>Kejar/hari</th><th>Rata jual/hari</th></tr>${body}</table></div>
       <div class="sub" style="margin-top:8px"><b>Top 20 / Asman</b> = target outlet Top 20, dipegang Asman (tidak dibebankan ke SF). <b>Kejar/hari</b> = sisa ÷ ${HKS} HK tersisa (tanpa Minggu). Jual Asman mencakup semua penjualannya.${us?' <b>BAA/UJT = usulan</b> (faktor BBT dari penjualan Nov full), bukan angka resmi.':''}</div></div>`}
