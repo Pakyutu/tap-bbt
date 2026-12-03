@@ -474,7 +474,7 @@ function rTren(rs){
   const a=agg(rs);let h=`<div class="card"><h3>Tren ${S.prod} Jan–Okt + Nov MTD</h3>${barChart(a,200)}</div>`;
   h+=`<div class="card tw"><table><tr><th>Bulan</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Nov*</th></tr><tr><td>${unit()}</td>${a.m.map(v=>`<td>${f(v)}</td>`).join('')}<td>${f(a.n)}</td></tr><tr><td>MoM</td><td class="mu">–</td>${a.m.slice(1).map((v,i)=>pc(v,a.m[i])).join('')}<td class="mu">MTD</td></tr></table></div>`;
   const G=group(rs,'kec').sort((x,y)=>y.full-x.full);
-  h+=`<div class="card tw"><h3>Per kecamatan per bulan</h3><table><tr><th>Kecamatan</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Nov*</th></tr>${G.map(x=>{const mx=Math.max(...x.m,1);return `<tr><td>${esc(x.k)}</td>${x.m.map(v=>`<td style="background:color-mix(in srgb,var(--ac) ${Math.round(v/mx*28)}%,transparent)">${f(v)}</td>`).join('')}<td>${f(x.n)}</td></tr>`}).join('')}</table></div><div class="sub">*Nov = MTD ${per('Nov')}. Warna = besar relatif dalam baris yang sama.</div>`;
+  h+=`<div class="card tw"><h3>Per kecamatan per bulan</h3><table><tr><th>Kecamatan</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Nov*</th></tr>${G.map(x=>{const mx=Math.max(...x.m,1);return `<tr><td>${esc(x.k)}</td>${x.m.map(v=>`<td style="background:color-mix(in srgb,var(--ac) ${Math.round(v/mx*28)}%,transparent)">${f(v)}</td>`).join('')}<td>${f(x.n)}</td></tr>`}).join('')}</table></div>`;
   $('p-tren').innerHTML=h;
 }
 let PETM='D';// bulan laporan petugas: 'N' = Nov (D.P), 'D' = Des (D.PB['2026-12'])
