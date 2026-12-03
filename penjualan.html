@@ -443,10 +443,6 @@ function rRing(rs){
   const P=group(rs,'pjp').filter(x=>x.k!=='–').sort((a,b)=>PJP.indexOf(a.k)-PJP.indexOf(b.k));
   h+=`<div class="grid2"><div class="card tw"><h3>Top 20 vs Reguler · outlet PJP</h3><table><tr><th>Kategori</th><th>Outlet</th><th>Okt full</th><th>Gap</th><th>MoM</th></tr>${K.map(x=>`<tr class="cl" data-k="kat" data-v="${x.k}"><td>${x.k}</td><td>${x.cnt}</td><td>${f(x.full)}</td>${g(x.gap)}${pc(x.n,x.o)}</tr>`).join('')}</table></div>
   <div class="card tw"><h3>Per hari kunjungan · outlet PJP</h3><table><tr><th>PJP</th><th>${per('Okt')}</th><th>${per('Nov')}</th><th>Gap</th></tr>${P.map(x=>`<tr class="cl" data-k="pjp" data-v="${x.k}"><td>${x.k}</td><td>${f(x.o)}</td><td>${f(x.n)}</td>${g(x.gap)}</tr>`).join('')}</table></div></div>`;
-  if(hasD()){
-    const o6=rs.filter(r=>r.d6>0);const bp=group(o6,'pjp').sort((a,b)=>PJP.indexOf(a.k)-PJP.indexOf(b.k));
-    h+=`<div class="card tw"><h3>Order tanggal ${rb()} Nov (${dn(rb())}): ${f(o6.length)} outlet, ${f(o6.reduce((s,r)=>s+r.d6,0))} ${unit()}</h3><div class="sub" style="margin-bottom:6px">${rb()>1?`Dihitung dari selisih data ${rb()} Nov dan ${rb()-1} Nov.`:'Data 1 Nov.'} Jumlah outlet per hari PJP:</div>${bp.map(x=>`<span class="chip">${x.k}: ${x.cnt}</span>`).join('')||'<span class="mu">Tidak ada</span>'}<div class="sub" style="margin-top:6px">Order terbanyak di hari kunjungan SF, tapi bisa di luar jadwal.</div></div>`;
-  }
   const s=[...rs].sort((a,b)=>(a.n-a.o)-(b.n-b.o));
   h+=`<div class="grid2">${olist(s.slice(0,6).filter(r=>r.n-r.o<0),'Turun terbesar')}${olist(s.slice(-6).reverse().filter(r=>r.n-r.o>0),'Naik terbesar')}</div>`;
   $('p-ring').innerHTML=h;
