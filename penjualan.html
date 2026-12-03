@@ -492,9 +492,9 @@ function rPet(){
   if(!R){$('p-pet').innerHTML=ctl+`<div class="note">Laporan petugas <b>${S.prod}${VA?' '+VN:''}</b> untuk tanggal <b>${N} Nov</b> belum ada. Laporan yang tersedia: <b>${days.map(d=>d+' '+M).join(', ')||'–'}</b>. Pilih tanggal itu sebagai tanggal akhir (s.d.).</div>`;bindV();return}
   const lead=N>N0?`<div class="note" style="margin-bottom:10px">Laporan petugas memakai cutoff terbaru <b>${N} Nov</b>. Data outlet di tab lain masih s.d. <b>${DC} Nov</b>.</div>`:'';const prev=P[N-1];const A0=PETM==='D'?1:ra(),pa=(A0>1&&A0<=N)?P[A0-1]:null,am={};if(pa)pa.rows.forEach(r=>am[r.nm]=r);const rng=r=>r._ds?r.mtd-ds.reduce((s,x)=>s+((am[x.nm]||{}).mtd||0),0):r.mtd-((am[r.nm]||{}).mtd||0);const hasR=A0>1&&A0<=N;const noR=hasR&&!pa;const pm={};if(prev)prev.rows.forEach(r=>pm[r.nm]=r);
   const rows=R.rows.filter(r=>r.mtd||r.m1||r.full||r.stok);
-  const ds=rows.filter(r=>/^DS - /.test(r.nm)),main=rows.filter(r=>!/^DS - /.test(r.nm));
+  const AG=/^(DS - |CS - |CS |HELPER - |ASMAN )/i,ds=rows.filter(r=>AG.test(r.nm)),main=rows.filter(r=>!AG.test(r.nm));
   const sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0);
-  const dsRow={nm:'Semua DS',mtd:sum(ds,'mtd'),m1:sum(ds,'m1'),full:sum(ds,'full'),stok:sum(ds,'stok'),days:null,_ds:true};
+  const dsRow={nm:'Asman (Top 20 + CS + DS)',mtd:sum(ds,'mtd'),m1:sum(ds,'m1'),full:sum(ds,'full'),stok:sum(ds,'stok'),days:null,_ds:true};
   const today=r=>{if(!prev)return null;if(r._ds)return r.mtd-ds.reduce((s,x)=>s+((pm[x.nm]||{}).mtd||0),0);const p=pm[r.nm];return p?r.mtd-p.mtd:r.mtd};
   const z=R.tap.m1===0;const gg=v=>z?'<td class="mu">–</td>':g(v);
   const list=main.concat([dsRow]).sort((a,b)=>b.mtd-a.mtd);
