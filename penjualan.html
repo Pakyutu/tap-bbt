@@ -831,7 +831,7 @@ async function shot(a){
 $('shot').onclick=e=>{e.stopPropagation();$('shotmenu').classList.toggle('open')};
 $('shotmenu').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();shot(b.dataset.a)}};
 document.addEventListener('click',()=>$('shotmenu').classList.remove('open'));
-$('gq').oninput=e=>gsearch(e.target.value);$('gq').onkeydown=e=>{if(e.key==='Enter'){const b=document.querySelector('#gres button');if(b)b.click()}if(e.key==='Escape'){$('gres').hidden=true}};
+const dbn=(f,ms)=>{let t;return(...x)=>{clearTimeout(t);t=setTimeout(()=>f(...x),ms)}};const gsd=dbn(gsearch,220);$('gq').oninput=e=>gsd(e.target.value);$('gq').onkeydown=e=>{if(e.key==='Enter'){const b=document.querySelector('#gres button');if(b)b.click()}if(e.key==='Escape'){$('gres').hidden=true}};
 $('outwa').onclick=()=>{const r=LASTOUT||[],fl=[S.kec,S.sf,S.kat,S.pjp].filter(Boolean),stt=S.st!=='all'?$('st').selectedOptions[0].text:'';
   const O=[`📋 *Daftar outlet ${NG()?'NGRS':S.prod} ${TAP==="ALL"?"Cluster Rohil":"TAP "+TAPS[TAP]}*`,`${per('Nov')} vs ${per('Okt')}${fl.length?' · '+fl.join(', '):''}${stt?' · '+stt:''}${S.q?' · cari: '+S.q:''}`,`${f(r.length)} outlet`,''];
   r.forEach((x,i)=>{O.push(`${i+1}. *${x.nm}* (${x.id})${x.kat==='Top 20'?' ⭐':''}\n   ${fst(x.sf)} · ${x.kec} · ${x.pjp} · ${per('Okt')}: ${f(x.o)} → ${per('Nov')}: ${f(x.n)} (${sgn(x.n-x.o)})`)});
@@ -843,7 +843,7 @@ $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclos
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
 document.addEventListener('click',e=>{const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined)S.kat=b.dataset.fk;else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
 $('reset').onclick=()=>{S.kec=S.sf=S.kat=S.pjp='';S.sk='gap';S.sd=1;S.q='';$('q').value='';S.st='all';$('st').value='all';S.page=0;render()};
-$('q').oninput=e=>{S.q=e.target.value;S.page=0;render()};
+const rq=dbn(()=>{S.page=0;render()},220);$('q').oninput=e=>{S.q=e.target.value;rq()};
 $('st').onchange=e=>{S.st=e.target.value;S.page=0;render()};
 rStok();render();
 </script><script>(function(){const e=document.getElementById("ftap");if(!e)return;e.value=TAP;e.onchange=function(){try{localStorage.setItem("tap",e.value)}catch(x){}location.search="?tap="+e.value};

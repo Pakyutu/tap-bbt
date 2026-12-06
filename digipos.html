@@ -336,7 +336,7 @@ function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelector
   if(st.tab==="byu"||st.tab==="km")document.querySelectorAll(".cp").forEach(b=>b.onclick=e=>{e.preventDefault();const t=BY[b.dataset.s],ok=()=>{$("cpm").textContent="· Daftar "+b.dataset.s+" disalin"};
     const fb=()=>{const ta=$("cpt");ta.value=t;ta.style.left="0";ta.select();try{document.execCommand("copy");ok()}catch(_){$("cpm").textContent="· Salin gagal, pilih teks manual"}ta.style.left="-9999px"};
     try{navigator.clipboard.writeText(t).then(ok,fb)}catch(_){fb()}});
-  if(st.tab==="out"){$("ost").value=st.ost;$("q").oninput=e=>{st.q=e.target.value;st.pg=0;const p=e.target.selectionStart;draw();$("q").focus();$("q").setSelectionRange(p,p)};
+  if(st.tab==="out"){$("ost").value=st.ost;{let tq;$("q").oninput=e=>{st.q=e.target.value;st.pg=0;const p=e.target.selectionStart;clearTimeout(tq);tq=setTimeout(()=>{draw();const q=$("q");if(q){q.focus();q.setSelectionRange(p,p)}},220)}}
     $("ost").onchange=e=>{st.ost=e.target.value;st.pg=0;draw()};
     document.querySelectorAll("th.s").forEach(t=>t.onclick=()=>{st.sort=t.dataset.s;draw()});
     if($("osrt"))$("osrt").onchange=e=>{st.sort=e.target.value;st.pg=0;draw()};
