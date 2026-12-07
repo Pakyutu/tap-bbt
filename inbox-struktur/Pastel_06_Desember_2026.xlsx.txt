@@ -1,0 +1,27 @@
+File: in_Pastel_06_Desember_2026.xlsx (8.1 MB)
+== Sheet "Form Responses 1": 226 baris × 12 kolom
+  1: Timestamp | Cluster | No ESIM | Nama Outlet / Nama DS | ID Outlet / ID DS | Column1
+  2: 2026-11-05 05:44:10.767000 | PEKANBARU | 6285128045786 | Jaya Abadi Jl Riau | 1201135990 | SF
+  3: 2026-11-05 05:49:05.621000 | PEKANBARU | 6285128034829 | Jaya Abadi Jl Riau | 1201135990 | SF |  | ID Outlet / ID DS | No ESIM | Cluster | Nama Outlet / Nama DS | Column1
+  4: 2026-11-05 05:49:25.433000 | PEKANBARU | 6285110512440 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1200008575 | 08220000000 | AGAM | Demora | SF
+  5: 2026-11-05 05:49:56.021000 | PEKANBARU | 6285121287640 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1201031461 | 085121635558 | ROKAN HULU | heriyono | SF
+  6: 2026-11-05 05:50:21.106000 | PEKANBARU | 6285110525720 | Jaya Abadi Jl Riau | 1201135990 | SF |  | 1201034489 | 085121662727 | AGAM | muhammad zukri | SF
+== Sheet "Summary": 223 baris × 40 kolom
+  3: ID Outlet / ID DS | No ESIM | Cluster | Nama Outlet / Nama DS | Keterengan
+  4: 1200008575 | 08220000000 | AGAM | Demora | SF |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | PASTEL_Pakai Esim Telkomsel
+  5: 1201031461 | 085121635558 | ROKAN HULU | heriyono | SF |  |  | Count of Nama Outlet / Nama DS |  | Keterengan |  |  |  |  |  |  |  |  |  |  |  |  |  | Update tanggal 6 Desember 2026
+  6: 1201034489 | 085121662727 | AGAM | muhammad zukri | SF |  |  | ID Outlet / ID DS | Cluster | DS | SF | Grand Total |  |  |  |  |  | Row Labels | Count of SF2 | Sum of SF | Count of DS2 | Sum of DS |  | CLUSTER | Jlh DS | Outlet Device | Target Qty | Ach | % | GAP | DS Aktif | Qty by DS | OA | Qty by OA |  | Ach Week Prev | Improve Qty |  | Activity DS | Activity Outlet
+== Sheet "Site ESIM": 208958 baris × 8 kolom
+  1: site_id | kab | design_type | esim_flag | esim_capable | msisdn | Cluster | Branch
+  2: BTM968 | KOTA B A T A M | APPLE IPHONE 13 | N | Y | 224 | NEW BATAM | BATAM
+  3: PBR107 | KOTA PEKANBARU | APPLE IPHONE 13 | N | Y | 207 | PEKANBARU | PEKANBARU
+  4: PAD153 | KOTA PADANG | APPLE IPHONE 13 | N | Y | 191 | KOTA PADANG | PADANG
+  5: PAD077 | KOTA PADANG | APPLE IPHONE 13 | N | Y | 187 | KOTA PADANG | PADANG
+  6: BKG039 | KOTA PEKANBARU | APPLE IPHONE 13 | N | Y | 171 | PEKANBARU | PEKANBARU
+== Sheet "Activity": 34 baris × 14 kolom
+  1: Timestamp | CLUSTER | Petugas | ID Petugas/Outlet | Dokumentasi | Nama Site | Cluster2
+  2: 2026-11-30 09:50:12.122000 | PJG017 | Indirect Sales | ID Outlet | https://drive.google.com/open?id=1Mf852… | PJG017 | SIJUNJUNG DHARMASRAYA
+  3: 2026-11-30 10:54:02.969000 | Ryan Dwi Putra | Direct Sales | ID DS | https://drive.google.com/open?id=1EAuMe… | Ryan Dwi Putra
+  4: 2026-11-30 12:40:19.457000 | Pkr140 | Direct Sales | ID DS | https://drive.google.com/open?id=1PHfi4… | Pkr140 | NEW PELALAWAN
+  5: 2026-11-30 12:48:47.216000 | PKR 140 | Direct Sales | ID DS | https://drive.google.com/open?id=1cPBs-… | Pkr140 | NEW PELALAWAN
+  6: 2026-11-30 12:51:34.496000 | Pkr140 | Direct Sales | ID DS | https://drive.google.com/open?id=1Q47Ot… | Pkr140 | NEW PELALAWAN

@@ -1,0 +1,57 @@
+File: in_Program_SO_Desember_2026.xlsx (20.6 MB)
+== Sheet "Summary": 26537 baris × 64 kolom
+  1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Cek | (All) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2026-12-04 | Sellout |  |  |  |  |  |  | Sellthru |  | PJP |  | SO SSGJ |  |  |  |  |  |  |  |  | PROGRAM SO
+  2: id_outlet | nama_outlet | area | regional | kabupaten | Branch | Cluster | Cek | Site ID | Stock | Stock >5 | Scan | OA Scan | Bintang |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Teritory | MtD | MoM | Ach | MtD Simpati | MoM Simpati | MtD byU | MoM byU | MtD | MoM |  |  | Site SO | % Site SO | Site SSGJ No SO | Qty Site | % Qty | Site Focus | Visit Site | % |  | Outlet SSGJ | Outlet Scan | % | GAP | Stock SA >5 | % | Jumlah Stock | Jumlah Scan | …(+4 kolom)
+  3: 1201098655 | CHAIRUL AZWAR | SUMATERA | SUMBAGTENG | S I A K | PEKANBARU | SIAK MERANTI | SSGJ | SSI259 | 1 | 0 | 0 | 0 | 0 |  | Row Labels | Count of id_outlet | Sum of Stock | Sum of Stock >5 | Sum of Scan | Sum of Bintang | Sum of OA Scan |  |  |  |  |  |  |  |  |  | BATAM | 6051 | 0.0973884657236126 | 0.5749060435574297 | 5262 | 0.09056994818652853 | 789 | 0.1451378809869377 | 4930 | 0.5566782443953269 | 2767 |  | 511 | 0.9922330097087378 | -4 | 3952 | 0.6531151875723021 | 59 | 53 | 0.8983050847457628 |  | 3199 | 595 | 0.18599562363238512 | -2604 | 720 | 0.22507033447952485 | 19176 | 2890 | …(+4 kolom)
+  4: 1201002082 | saraswati cell Amk | SUMATERA | SUMBAGTENG | INDRAGIRI HULU | PEKANBARU | INDRAGIRI HULU | Non SSGJ |  | 0 | 0 | 0 | 0 | 0 |  | BATAM | 3199 | 19176 | 720 | 2890 | 1348000 | 595 |  |  |  |  |  |  |  |  |  | BATAM | 4558 | 0.07449316360207447 | 0.5680200769021088 | 4087 | 0.07665964172813489 | 471 | 0.056053811659192876 | 3825 | 0.6221374045801527 | 1672 |  | 412 | 0.9927710843373494 | -3 | 3339 | 0.7325581395348837 | 47 | 45 | 0.9574468085106383 |  | 1923 | 485 | 0.25221008840353615 | -1438 | 554 | 0.2880915236609464 | 16227 | 2169 | …(+4 kolom)
+  5: 1200012668 | TIA PONSEL | SUMATERA | SUMBAGTENG | KOTA PEKANBARU | PEKANBARU | PEKANBARU | Non SSGJ |  | 0 | 0 | 0 | 0 | 0 |  | BATAM | 1923 | 16227 | 554 | 2169 | 1174000 | 485 |  |  |  |  |  |  |  |  |  | TANJUNG PINANG | 1493 | 0.17374213836477992 | 0.5968440811144623 | 1175 | 0.14188532555879485 | 318 | 0.308641975308642 | 1105 | 0.3658838071693449 | 1095 |  | 99 | 0.99 | -1 | 613 | 0.4105827193569993 | 12 | 8 | 0.6666666666666666 |  | 1276 | 110 | 0.08620689655172414 | -1166 | 166 | 0.13009404388714735 | 2949 | 721 | …(+4 kolom)
+  6: 1200003898 | SABAR CELL | SUMATERA | SUMBAGTENG | PESISIR SELATAN | PADANG | MENTAWAI DAN PESISIR | Non SSGJ |  | 3 | 0 | 0 | 0 | 0 |  | TANJUNG PINANG | 1276 | 2949 | 166 | 721 | 174000 | 110 |  |  |  |  |  |  |  |  |  | BUKIT TINGGI | 3806 | 0.004486671945104215 | 0.5034469177475837 | 3300 | 0.03028410864814246 | 506 | -0.13651877133105805 | 3922 | 0.3285907859078592 | 3948 |  | 425 | 1 | 0 | 2035 | 0.5346820809248555 | 37 | 37 | 1 |  | 4096 | 475 | 0.115966796875 | -3621 | 1275 | 0.311279296875 | 16568 | 1042 | …(+4 kolom)
+== Sheet "ST": 42 baris × 15 kolom
+  1:  |  |  |  |  | BRANCH | Cluster | City | MTD | M-1
+  2:  |  |  |  |  | BATAM | NEW BATAM | KARIMUN | 969 | 777 |  | Row Labels | Sum of M-1 | Sum of MTD | MoM
+  3: Row Labels | 11 | 12 |  |  | BATAM | NEW BATAM | KOTA B A T A M | 2856 | 1581 |  | BATAM | 3167 | 4930 | 0.5566782443953269
+  4: AGAM | 256 | 282 |  |  | BATAM | TANJUNG PINANG | BINTAN | 420 | 322 |  | NEW BATAM | 2358 | 3825 | 0.6221374045801527
+  5: BENGKALIS | 1564 | 942 |  |  | BATAM | TANJUNG PINANG | KEPULAUAN ANAMBAS | 200 | 85 |  | TANJUNG PINANG | 809 | 1105 | 0.3658838071693449
+  6: BINTAN | 322 | 420 |  |  | BATAM | TANJUNG PINANG | KOTA TANJUNG PINANG | 275 | 56 |  | BUKIT TINGGI | 2952 | 3922 | 0.3285907859078592
+== Sheet "SO": 11267 baris × 30 kolom
+  1: c.region_vol | c.cluster_vol | c.kabupaten_vol | Branch | c.brand | c.first_payload_date | c.paket | c.cat_denom | unique_msisdn_count | rev | Month | Branch |  |  |  |  |  |  |  | c.brand | pra |  |  |  |  | c.brand | byu
+  2: SUMBAGTENG | DUMAI BENGKALIS | KOTA DUMAI | DUMAI | pra | 2026-11-02 | 113514 | MICRO | 5 | 99500 | 202611 | DUMAI |  | Sum of unique_msisdn_count | Column Labels
+  3: SUMBAGTENG | KAMPAR | KAMPAR | DUMAI | pra | 2026-11-02 |  | Preload | 36 |  | 202611 | DUMAI |  | Row Labels | 202611 | 202612 | Grand Total |  |  | Sum of unique_msisdn_count | Column Labels |  |  |  |  | Sum of unique_msisdn_count | Column Labels
+  4: SUMBAGTENG | INDRAGIRI HILIR | INDRAGIRI HILIR | PEKANBARU | pra | 2026-12-01 | 113514 | MICRO | 13 | 258700 | 202612 | PEKANBARU |  | BATAM | 5514 | 6051 | 11565 | 0.0973884657236126 |  | Row Labels | 202611 | 202612 | Grand Total |  |  | Row Labels | 202611 | 202612 | Grand Total
+  5: SUMBAGTENG | DUMAI BENGKALIS | KOTA DUMAI | DUMAI | pra | 2026-11-01 | 113514 | MICRO | 8 | 159200 | 202611 | DUMAI |  | BATAM | 4242 | 4558 | 8800 | 0.07449316360207447 |  | BATAM | 4825 | 5262 | 10087 | 0.09056994818652853 |  | BATAM | 689 | 789 | 1478 | 0.1451378809869377
+  6: SUMBAGTENG | DUMAI BENGKALIS | KOTA DUMAI | DUMAI | pra | 2026-12-02 | 113514 | MICRO | 18 | 358200 | 202612 | DUMAI |  | TANJUNG PINANG | 1272 | 1493 | 2765 | 0.17374213836477992 |  | BATAM | 3796 | 4087 | 7883 | 0.07665964172813489 |  | BATAM | 446 | 471 | 917 | 0.056053811659192876
+== Sheet "Raw": 104197 baris × 33 kolom
+  1: REGIONAL | BRANCH | CLUSTER | CITY | Site Focus Mtd | KECAMATAN | Site ID | Sitename | Program | Cek | Ket
+  2: SUMBAGTENG | BATAM | NEW BATAM | KARIMUN | NON SSGJ | BELAT | TBK015 | DESALEBUH | NON SSGJ | 0 | 0 |  | msisdn | site_id |  |  |  |  |  | Sum of Cek | Column Labels |  |  |  | Sum of Ket | Column Labels |  |  |  | Count of Site Focus Mtd | Column Labels
+  3: SUMBAGTENG | BATAM | NEW BATAM | KARIMUN | NON SSGJ | BELAT | TBK090 | LEBUHKARIMUN | NON SSGJ | 2 | 1 |  | 6285139603181 | BIN013 |  | Row Labels | Count of msisdn |  |  | Row Labels | NON SSGJ | SSGJ | Grand Total |  | Row Labels | NON SSGJ | SSGJ | Grand Total |  | Row Labels | NON SSGJ | SSGJ | Grand Total
+  4: SUMBAGTENG | BATAM | NEW BATAM | KARIMUN | NON SSGJ | BELAT | TBK153 | PENARAHTBG | NON SSGJ | 0 | 0 |  | 6285181037133 | TMP006 |  | AGR001 | 19 |  |  | BATAM | 2044 | 3952 | 5996 |  | BATAM | 498 | 511 | 1009 |  | BATAM | 526 | 515 | 1041
+  5: SUMBAGTENG | BATAM | NEW BATAM | KARIMUN | NON SSGJ | BURU | TBK009 | PELABUHANBURU | NON SSGJ | 2 | 1 |  | 6285178606346 | PSP475 |  | AGR002 | 5 |  |  | NEW BATAM | 1182 | 3339 | 4521 |  | NEW BATAM | 224 | 412 | 636 |  | NEW BATAM | 228 | 415 | 643
+  6: SUMBAGTENG | BATAM | NEW BATAM | KARIMUN | SSGJ | BURU | TBK161 | TANJUNGBATUKECILBURU | JAGAIN | 1 | 1 |  | 6285113813582 | MDN392 |  | AGR003 | 5 |  |  | TANJUNG PINANG | 862 | 613 | 1475 |  | TANJUNG PINANG | 274 | 99 | 373 |  | TANJUNG PINANG | 298 | 100 | 398
+== Sheet "Visit Site": 27 baris × 16 kolom
+  1: A | B | SSGJ | p1 | p2 | p3 | Actual
+  2: A | SUMBAGTENG | 353 | 116 | 164 | 54 | 320 |  | Row Labels | Sum of SSGJ | Sum of Actual
+  3: BRANCH | BATAM | 59 | 18 | 19 | 7 | 53 |  | BATAM | 59 | 53
+  4: BRANCH | BUKIT TINGGI | 37 | 28 | 24 | 7 | 37 |  | NEW BATAM | 47 | 45
+  5: BRANCH | DUMAI | 93 | 26 | 55 | 19 | 86 |  | TANJUNG PINANG | 12 | 8
+  6: BRANCH | PADANG | 67 | 13 | 29 | 6 | 65 |  | BUKITTINGGI | 37 | 37
+== Sheet "Raw Scan": 7885 baris × 42 kolom
+  1: sales_id | outlet_id | serial_number | created_at | created_by | updated_at | updated_by | event_id | poi_num | type | star_point | product_name | msisdn | price | star_status | cashback_status | cashback_desc | cashback_amount | prepaidreg_date | outlet_price | sales_uuid | status | status_desc | is_dgp_lite | channel_id | summary_id | version | file_id | load_ts | load_user | product_id | event_date | id_outlet | kabupaten | branch | cluster | date_created_at
+  2: 669857034 | 1201127207 | 150000063236292 | 03-DEC-26 08.03.08.729000 AM | 5571755585 | 03-DEC-26 08.03.08.762000 AM |  |  |  | PERDANA | 0 | Paket Internet Telkomsel 4GB 28 Hari | 82360231848 | 0 |  | 0 |  |  |  | 0 | ba46120842e3bb9ea7fc107a96cdb55cd803eeb… | SUCCESS | SUCCESS |  |  |  |  | report_product_sales_20261203.csv | 2026-12-04 08:41:29 | nifi_igt | 141785 | 2026-12-03 | 1201127207 | KOTA PADANG | PADANG | KOTA PADANG | 2026-12-03 |  |  | Row Labels | Count of star_point2 | Sum of star_point
+  3: 670016530 | 1200000447 | 150000064442290 | 03-DEC-26 09.25.32.465000 AM | 5555766990 | 03-DEC-26 09.25.32.494000 AM |  |  |  | PERDANA | 1000 | Preload 19.9K 30 Hari | 82384849566 | 0 |  | 0 |  |  |  | 0 | 78cfa2b8838bfa280b5217098ab2fc703c52ea0… | SUCCESS | SUCCESS |  |  |  |  | report_product_sales_20261203.csv | 2026-12-04 08:41:29 | nifi_igt | 113514 | 2026-12-03 | 1200000447 | KOTA B A T A M | BATAM | BATAM | 2026-12-03 |  |  | 1200014507 | 35 | 32000
+  4: 670034189 | 1201030184 | 850000187983178 | 03-DEC-26 09.35.20.907000 AM | 5558804405 | 03-DEC-26 09.35.20.934000 AM |  |  |  | PERDANA | 0 | Paket Internet Telkomsel 3GB 30 Hari | 8136748926 | 0 |  | 0 |  |  |  | 0 | 3122ff178d5815bf7c62dce7a6c253d45423151… | SUCCESS | SUCCESS |  |  |  |  | report_product_sales_20261203.csv | 2026-12-04 08:41:29 | nifi_igt | 108081 | 2026-12-03 | 1201030184 | PELALAWAN | PEKANBARU | PELALAWAN | 2026-12-03 |  |  | 1200015027 | 19 | 19000
+  5: 670124549 | 1201141573 | 850000197662979 | 03-DEC-26 10.18.59.122000 AM | 5572250361 | 03-DEC-26 10.23.46.387000 AM |  |  |  | PERDANA | 1000 | Paket Internet Telkomsel 4GB 28 Hari | 8217095512 | 0 | PAYLOAD | 0 |  |  | 2026-12-03 | 0 | 2c35e3624c41cc8df18544d879092cfef8db06e… | SUCCESS | SUCCESS |  |  |  |  | report_product_sales_20261203.csv | 2026-12-04 08:41:29 | nifi_igt | 141785 | 2026-12-03 | 1201141573 | PADANG PARIAMAN | BUKIT TINGGI | AGAM | 2026-12-03 |  |  | 1200014261 | 19 | 17000
+  6: 670137998 | 1201092820 | 850000198456444 | 03-DEC-26 10.25.06.074000 AM | 5570045847 | 03-DEC-26 10.25.06.103000 AM |  |  |  | PERDANA | 1000 | Preload 19.9K 30 Hari | 8218495706 | 0 |  | 0 |  |  |  | 0 | adbe42e1bb45a0f12b0865af5fe225a78152ee7… | SUCCESS | SUCCESS |  |  |  |  | report_product_sales_20261203.csv | 2026-12-04 08:41:29 | nifi_igt | 113514 | 2026-12-03 | 1201092820 | ROKAN HILIR | DUMAI | ROKAN HILIR | 2026-12-03 |  |  | 1201005656 | 43 | 17000
+== Sheet "Sheet2": 159176 baris × 7 kolom
+  1: id_outlet | nama_outlet | kelurahan | kecamatan | kabupaten | cluster | branch
+  2: 6001300029 | 6001300029 - 82170092677 | PAUH | MORO | KARIMUN | BATAM | BATAM
+  3: 1200008563 | 82170235371-CHA AM CELL | KEL. SILAING BAWAH | PADANG PANJANG BARAT | KOTA PADANG PANJANG | AGAM | BUKIT TINGGI
+  4: 1201010560 | khamel ponsel | KEL. BABUSSALAM | MANDAU | BENGKALIS | DUMAI BENGKALIS | DUMAI
+  5: 6001289599 | 6001289599 - 81261207099 | PANTAI | KUANTAN MUDIK | KUANTAN SINGINGI | KUANTAN | DUMAI
+  6: 6001300497 | 6001300497 - 82172900781 | KEL. BALAI JARING | PAYAKUMBUH TIMUR | KOTA PAYAKUMBUH | PAYAKUMBUH | BUKIT TINGGI
+== Sheet "Stock Sa": 18968 baris × 7 kolom
+  1: outlet_id_st | package_keyword | stock_outlet_sa
+  2: 1100016061 | 2 | 33
+  3: 1100016658 | 2 | 3 |  |  | Row Labels | Sum of stock_outlet_sa
+  4: 1100016708 | 2 | 5 |  |  | 1100016061 | 33
+  5: 1100029466 | 3 | 5 |  |  | 1100016658 | 3
+  6: 1100029476 | 2 | 7 |  |  | 1100016708 | 5
