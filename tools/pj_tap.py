@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """Data outlet Penjualan BAA & UJT -> data-tap-pj.js dari export SURYA (semua TAP dalam satu file):
 python3 tools/pj_tap.py --pv Detail_Outlet_PV_*.csv --sa Detail_Outlet_SA_*.csv --ngrs NGRS_2026_TRX.csv
-Layout sama dgn penjualan.html D.O: 10 bulan (Jan-Okt) + Okt periode sama (1-DD) + Nov MTD (1-DD). Hanya 1 cutoff (terbaru)."""
+Layout sama dgn penjualan.html D.O: 10 bulan penuh + bulan lalu periode sama (1-DD) + bulan berjalan MTD (1-DD). Hanya 1 cutoff (terbaru); bulan dibaca dari header export."""
 import sys,csv,json,re,argparse,os
+from outlet_bulan import num,load as _load
 R0=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-def num(v):return int(float(v)) if str(v).strip() not in('','-') else 0
 def load(f,idc='ID Outlet'):
-    R=list(csv.reader(open(f,encoding='utf-8-sig')));h=R[0]
-    mo=[h.index(f'2026-{m:02d}') for m in range(1,11)];k=next((j for j,x in enumerate(h) if re.match(r'2026-10 MoM 1-\d+',x)),None)
-    if k is None and '2026-12' in h:k=h.index('2026-10')  # Nov sudah tutup (export Des): Nov full vs Okt full, cutoff 30
-    c=30 if h[k]=='2026-10' else int(h[k].split('-')[-1]);nv=h.index('2026-11');ix=h.index(idc);kt=h.index('Kategori Outlet');tp=h.index('TAP')
-    return c,h,{r[ix].strip():([num(r[j]) for j in mo]+[num(r[k]),num(r[nv])],r[kt],r[tp]) for r in R[1:] if len(r)>nv and r[ix].strip()}
+    c,cur,m0,h,M=_load(f,idc);kt=h.index('Kategori Outlet');tp=h.index('TAP')
+    return c,h,{i:(x[0]+[x[1],x[2]],x[3][kt],x[3][tp]) for i,x in M.items()}
 def kat(s):return 'Top 20' if s.startswith('Top 20') else 'Reguler'
 def main(argv):
     ap=argparse.ArgumentParser();ap.add_argument('--pv');ap.add_argument('--sa');ap.add_argument('--ngrs');a=ap.parse_args(argv[1:])

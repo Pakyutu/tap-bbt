@@ -131,7 +131,7 @@ def test_st_digipos_fix_dan_n():
 
 
 # --- biometrik / pj_tap / surya_outlet / cekst_tap ---
-import biometrik, pj_tap, surya_outlet, cekst_tap
+import biometrik, pj_tap, surya_outlet, cekst_tap, outlet_bulan
 
 
 def test_biometrik_hitung_trx():
@@ -422,3 +422,23 @@ def test_tgbot_perintah_rv_redeem_vs_st():
     assert not tgbot.RVC.match('rv') and not tgbot.RVC.match('mom pv 27')
     src = open(os.path.join(TOOLS, 'tgbot.py')).read()
     assert "'tools/rv_tap.py',['Redeem vs ST (branch)']" in src and '(?:rv|redeem)[\\s_]+\\d{1,2})\\s*$' in src
+
+
+def test_outlet_bulan_ym_dan_info():
+    assert outlet_bulan.ym_add('2026-11', 1) == '2026-12' and outlet_bulan.ym_add('2026-12', 1) == '2027-01' and outlet_bulan.ym_add('2026-02', -9) == '2025-05'
+    h = ['ID Outlet', '2026-10', '2026-11', '2026-11 MoM 1-04', '2026-12']
+    assert outlet_bulan.info(h) == ('2026-11', '2026-12', 4, 3)
+    assert outlet_bulan.info(['2026-10 MoM 1-30'])[:3] == ('2026-10', '2026-11', 30)
+    assert outlet_bulan.info(['2026-10']) is None
+
+
+def test_outlet_bulan_load_pilih_baris_asal_bukan_infiltrasi(tmp_path):
+    ms = [outlet_bulan.ym_add('2026-11', i - 9) for i in range(10)]
+    h = ['ID Outlet', 'TAP'] + ms + ['2026-11 MoM 1-04', '2026-12']
+    asal = ['1', 'BAGAN BATU'] + ['5'] * 10 + ['3', '0']
+    inf = ['1', 'INFILTRASI ROHIL'] + ['0'] * 10 + ['0', '7']
+    for urut in ([asal, inf], [inf, asal]):
+        f = tmp_path / 'x.csv'
+        f.write_text('\n'.join(','.join(r) for r in [h] + urut), encoding='utf-8')
+        c, cur, m0, hh, M = outlet_bulan.load(str(f))
+        assert (c, cur, m0) == (4, '2026-12', '2026-02') and M['1'][0] == [5] * 10 and M['1'][1:3] == (3, 0) and M['1'][4] is True
