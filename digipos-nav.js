@@ -1,7 +1,7 @@
 // DIGIPOS: konfigurasi grup tab (dipakai tabgroup.js) + header ringkas (Filter & menu ⋯).
 window.TABG={key:'dgp',
-  groups:[['ring','📊 Ringkasan',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','cvm','bio','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst']],['alat','🏷️ Scan',['bc','so']]],
-  names:{ring:'Ringkasan',hari1:'Hari Ini',tem:'Temuan',sf:'Per SF',hari:'SF × Hari',kec:'Kecamatan',site:'Site',out:'Outlet',km:'Klik Misi',xd:'Extra Dealing',sso:'Sultan SO',cuan:'Cuan PV',bjc:'Banjir Cuan',sts:'Sultan Sahabat',crn:'Cuan Renewal',pvk:'Pareto Kompetitor',obr:'OBOR Hot Promo',rol:'Rollover Outlet',r75:'Redeem PV 7,5D',pst:'Pastel',cvm:'CVM',bio:'Biometrik',tj:'Titip Jual',bc:'Barcode',so:'Sell Out'}};
+  groups:[['ring','📊 Ringkasan',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','cvm','bio','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst','pso']],['alat','🏷️ Scan',['bc','so']]],
+  names:{ring:'Ringkasan',hari1:'Hari Ini',tem:'Temuan',sf:'Per SF',hari:'SF × Hari',kec:'Kecamatan',site:'Site',out:'Outlet',km:'Klik Misi',xd:'Extra Dealing',sso:'Sultan SO',cuan:'Cuan PV',bjc:'Banjir Cuan',sts:'Sultan Sahabat',crn:'Cuan Renewal',pvk:'Pareto Kompetitor',obr:'OBOR Hot Promo',rol:'Rollover Outlet',r75:'Redeem PV 7,5D',pst:'Pastel',pso:'Program SO',cvm:'CVM',bio:'Biometrik',tj:'Titip Jual',bc:'Barcode',so:'Sell Out'}};
 (function(){
   const $=i=>document.getElementById(i),prod=$('prod'),row=prod&&prod.parentElement;if(!row)return;
   const css=document.createElement('style');css.textContent=`

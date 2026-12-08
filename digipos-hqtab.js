@@ -40,6 +40,14 @@
       sfk:a=>a.reduce((s,x)=>s+x[5],0),
       st:[['all','Semua',x=>true],['ok','≥ 100%',x=>x[2]>0&&x[5]>=x[2]],['md','50–99%',x=>{const p=pc(x[5],x[2]);return p>=50&&p<100}],['lo','< 50%',x=>pc(x[5],x[2])<50]],
       so:[['trx','Trx',x=>x[5],-1],['pct','%',x=>x[2]?x[5]/x[2]:0,1],['tgt','Target',x=>x[2],-1],['rev','Rev',x=>x[6],-1]]},
+    pso:{ik:'🎯',nm:'Program SO',src:'Program SO Sumbagteng',sub:'Scan stok di outlet (sell-out). SSGJ = outlet di site SSGJ.',
+      cols:[['Stock',x=>nf(x[0])],['Stok >5',x=>nf(x[1]),{hm:1}],['Scan',x=>`<b>${nf(x[2])}</b>`],['Bintang',x=>nf(x[4]),{hm:1}],['SSGJ',x=>x[5]?'✓':'–',{hm:1}]],
+      kpi:L=>{const s=L.reduce((a,x)=>(a.st+=x[0],a.s5+=x[1],a.sc+=x[2],a.oa+=x[3]>0?1:0,a.b+=x[4],a.g+=x[5],a.go+=x[5]&&x[3]>0?1:0,a),{st:0,s5:0,sc:0,oa:0,b:0,g:0,go:0});
+        return [['Outlet',nf(L.length),`${nf(s.g)} SSGJ`],['Outlet scan',nf(s.oa),`${pc(s.oa,L.length)}% dari outlet · SSGJ ${nf(s.go)}/${nf(s.g)}`],['Scan',nf(s.sc),`stok ${nf(s.st)} · >5: ${nf(s.s5)}`],['Bintang',nf(s.b),'total program']]},
+      sf:[['Outlet',a=>a.length],['SSGJ',a=>a.filter(x=>x[5]).length],['Scan outlet',a=>a.filter(x=>x[3]>0).length],['Scan',a=>nf(a.reduce((s,x)=>s+x[2],0))],['Stock',a=>nf(a.reduce((s,x)=>s+x[0],0)),{hm:1}]],
+      sfk:a=>a.reduce((s,x)=>s+x[2],0),
+      st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
+      so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
