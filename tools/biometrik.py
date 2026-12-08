@@ -3,26 +3,33 @@
 #  2) digipos.html: D.FR = Top 20 outlet TAP BBT (Sheet1 kolom "TOP 20" = TOP 20 OUTLET TAP, tap BAGAN BATU), nama/SF/kecamatan dari PJP (D.O), jumlah = Nov MTD, flag = jumlah>0
 # Pakai: python3 tools/biometrik.py <file.xlsx> "DD Nov"   (lalu update status.json: Biometrik + FR Biometric)
 import sys,json,re,collections,openpyxl
-def hitung_trx(rows,d):
-    """rows sheet trx (tanpa header) -> {id outlet: [Okt full, Okt 1-d, Nov 1-d]} untuk trx Biometrik SUKSES channel Outlet."""
-    c=collections.defaultdict(lambda:[0,0,0])
+def kolom(h):
+    """indeks kolom dari header (format file bisa bergeser: ada/tidak kolom Order ID)."""
+    h=[str(x or '').strip().lower() for x in h]
+    g=lambda *n:next(h.index(x) for x in n if x in h)
+    return g('status registrasi'),g('channel'),g('outlet / ds id'),g('mode'),g('date1')
+def hitung_trx(rows,d,bln=(10,11),idx=(6,8,9,11,12)):
+    """rows sheet trx (tanpa header) -> {id outlet: [bulan lalu full, bulan lalu 1-d, bulan ini 1-d]} untuk trx Biometrik SUKSES channel Outlet."""
+    c=collections.defaultdict(lambda:[0,0,0]);a,b,o,m,t=idx
     for r in rows:
-        if r[0] is None or r[6]!='SUKSES' or r[8]!='Outlet' or r[11]!='Biometrik' or not r[12]:continue
-        dt=r[12];oid=str(r[9])
-        if dt.year!=2026:continue
-        if dt.month==10:
+        if r[0] is None or r[a]!='SUKSES' or r[b]!='Outlet' or r[m]!='Biometrik' or not r[t]:continue
+        dt=r[t];oid=str(r[o])
+        if dt.year!=2026 and not(dt.year==2025 and bln[0]==12):continue
+        if dt.month==bln[0]:
             c[oid][0]+=1
             if dt.day<=d:c[oid][1]+=1
-        elif dt.month==11 and dt.day<=d:c[oid][2]+=1
+        elif dt.month==bln[1] and dt.day<=d:c[oid][2]+=1
     return c
 def main(argv):
     from tapids import ALL,TD
     f,lab=argv[1],argv[2];d=int(lab.split()[0])
     w=openpyxl.load_workbook(f,read_only=True,data_only=True)
-    it=w['trx'].iter_rows(values_only=True);next(it)
-    c=hitung_trx(it,d)
+    it=w['trx'].iter_rows(values_only=True);idx=kolom(next(it))
+    MON={'Jan':1,'Feb':2,'Mar':3,'Apr':4,'Mei':5,'Jun':6,'Jul':7,'Agu':8,'Sep':9,'Okt':10,'Nov':11,'Des':12}
+    cur=MON[lab.split()[1][:3].title()] if len(lab.split())>1 else 11
+    c=hitung_trx(it,d,((cur-2)%12+1,cur),idx)
     top={};topx={'BAGAN SIAPI-API':{},'UJUNG TANJUNG':{}}
-    for r in w['Sheet1'].iter_rows(min_row=5,values_only=True):
+    for r in (w['Sheet1'].iter_rows(min_row=5,values_only=True) if 'Sheet1' in w.sheetnames else ()):
         if r[2]=='TOP 20 OUTLET TAP' and r[5]=='BAGAN BATU':top.setdefault(str(r[0]),(r[3],r[4]))
         elif r[2]=='TOP 20 OUTLET TAP' and r[5] in topx:topx[r[5]].setdefault(str(r[0]),(r[3],r[4]))
     p='digipos-cvm.js';t=open(p).read();m=re.search(r'const CV=',t);CV,e=json.JSONDecoder().raw_decode(t[m.end():])

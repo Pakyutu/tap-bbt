@@ -4,6 +4,7 @@
   const BI=CV.g.indexOf('Biometrik');if(BI<0)return;
   const es=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nf=v=>Math.round(v).toLocaleString('id-ID'),tc=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   const mom=(a,b)=>b?Math.round((a/b-1)*100):null,pf=p=>p==null?'–':(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'%',cl=p=>p==null?'':p<0?'dn':'up';
+  const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],cu=()=>{const m=/(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)/.exec(lb());return m?m[1]:'Nov'},pv=()=>MN[(MN.indexOf(cu())+11)%12];
   const lb=()=>CV.dd&&CV.dd[BI]?CV.dd[BI]:'1–'+CV.d+' Nov';
   let mode='all',q='',srt='nov',lim=100;document.addEventListener('dgp-reset',()=>{mode='all';q='';srt='nov';lim=100});
   const tb=document.getElementById('tabs');
@@ -15,7 +16,7 @@
   setTop();addEventListener('resize',setTop);try{const t=document.querySelector('.top');if(t&&window.ResizeObserver)new ResizeObserver(setTop).observe(t)}catch(e){}
   const v=id=>(CV.v[id]||[])[BI]||null;
   function sum(L){const s={n:0,a:0,of:0,o:0,nv:0};L.forEach(o=>{const x=v(o.id);if(!x)return;s.n++;s.of+=x[0];s.o+=x[1];s.nv+=x[2];if(x[2]>0)s.a++});return s}
-  R.bio=function(){
+  const _bio=function(){
     const L=sel().filter(o=>v(o.id)),T=sum(L),p=mom(T.nv,T.o);
     const by={};L.forEach(o=>(by[o.sf]=by[o.sf]||[]).push(o));
     const rows=Object.entries(by).map(([sf,a])=>({sf,...sum(a)})).sort((a,b)=>b.nv-a.nv);
@@ -43,10 +44,12 @@
       <input id="bi-q" class="bi-q" type="search" placeholder="Cari nama / ID / kecamatan / SF" value="${es(q)}" autocomplete="off">
       <div class="bi-ch">${ch('all','Semua')}${ch('akt','Aktif Nov')}${ch('dn','Turun')}${ch('up','Naik')}${ch('off','Okt ada, Nov 0')}${ch('nol','Belum pernah')}</div>
       <div class="bi-ch bi-s"><span class="mu">Urutkan</span>${sc('nov','Nov')}${sc('gap','Gap')}${sc('okt','Okt full')}${sc('mom','MoM %')}${sc('nm','Nama')}</div>
-      <div class="sub">${nf(LA.length)} outlet${LA.length>LL.length?` · tampil ${nf(LL.length)}`:''} · Nov ${nf(LT.nv)} · Gap <span class="${LT.nv-LT.o<0?'dn':'up'}">${LT.nv-LT.o>0?'+':''}${nf(LT.nv-LT.o)}</span></div>
+      <div class="sub">${nf(LA.length)} outlet${LA.length>LL.length?` · tampil ${nf(LL.length)}`:''} · ${es(cu())} ${nf(LT.nv)} · Gap <span class="${LT.nv-LT.o<0?'dn':'up'}">${LT.nv-LT.o>0?'+':''}${nf(LT.nv-LT.o)}</span></div>
       <table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>Okt full</th><th>Okt</th><th>Nov</th><th>Gap</th><th>MoM</th></tr>${ol||'<tr><td colspan="7" class="mu" style="text-align:center;padding:14px">Tidak ada outlet yang cocok</td></tr>'}</table>
       ${LA.length>LL.length?`<div class="bi-ch" style="justify-content:center"><button data-bil="100">Tampilkan 100 lagi</button><button data-bil="all">Tampilkan semua (${nf(LA.length)})</button></div>`:''}</div>
-      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20 Nota</h3><div class="sub">Data ${D.FR.d} Nov · daftar Top 20 resmi TAP.</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
+      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20 Nota</h3><div class="sub">Data ${D.FR.d} ${es(cu())} · daftar Top 20 resmi TAP.</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
+  const FN={Jan:'Januari',Feb:'Februari',Mar:'Maret',Apr:'April',Mei:'Mei',Jun:'Juni',Jul:'Juli',Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'};
+  R.bio=function(){const c=cu(),q=pv();return _bio().replace(/Oktober|\bOkt\b|\bNov\b/g,m=>m==='Oktober'?FN[q]:m==='Okt'?q:c)};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-bim],[data-bis],[data-bil]');if(!b)return;
     if(b.dataset.bim)mode=b.dataset.bim,lim=100;else if(b.dataset.bis)srt=b.dataset.bis;else lim=b.dataset.bil==='all'?1e9:lim+100;draw()});
   let qt;document.addEventListener('input',e=>{if(e.target.id!=='bi-q')return;q=e.target.value;lim=100;clearTimeout(qt);qt=setTimeout(()=>{const p=e.target.selectionStart;draw();const n=document.getElementById('bi-q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},200)});
