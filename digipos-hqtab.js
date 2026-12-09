@@ -48,7 +48,7 @@
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
       st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
       so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
-    osk:{ik:'🏫',nm:'OSAKA · OSB',src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'Outlet dekat sekolah/kampus (OSAKA = OSS + OSK, jarak ≤ 0,5 km) dan dekat bank (OSB). Jarak dari outlet ke lokasi terdekat.',
+    osk:{ik:'🏫',nm:'OSAKA · OSB',nosub:1,src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'Outlet dekat sekolah/kampus (OSAKA = OSS + OSK, jarak ≤ 0,5 km) dan dekat bank (OSB). Jarak dari outlet ke lokasi terdekat.',
       lbl:x=>[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join(' · ')||'–',
       cols:[['Sekolah km',x=>x[3]?x[3].toLocaleString('id-ID'):'–'],['Kampus km',x=>x[4]?x[4].toLocaleString('id-ID'):'–',{hm:1}],['Bank km',x=>x[5]?x[5].toLocaleString('id-ID'):'–'],['Tipe',x=>`<b>${[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join('+')||'–'}</b>`]],
       kpi:L=>{const a=L.filter(x=>x[0]||x[1]).length,b=L.filter(x=>x[2]).length,ab=L.filter(x=>(x[0]||x[1])&&x[2]).length;
@@ -115,7 +115,7 @@
     const ol=LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${es(o.nm)}</b><br><span class="mu" style="font-size:11px">${p.lbl?`<b>${p.lbl(v(o.id))}</b> · `:''}${p.cols.filter(c=>c[2]&&c[2].hm).map(c=>`<span class="hq-m">${c[0]} ${c[1](v(o.id))} · </span>`).join('')}${o.id} · ${es(tc(o.sf).split(' ')[0])} · ${es(o.kec||'')}</span></td>${p.cols.map(c=>`<td${hm(c)}>${c[1](v(o.id))}</td>`).join('')}</tr>`).join('');
     const ch=p.st.map(([m,l])=>`<button data-hqm="${k}:${m}" class="${s.mode===m?'on':''}">${l} <span class="mu">${nf(cnt[m])}</span></button>`).join('');
     const sc=p.so.map(([m,l])=>`<button data-hqs="${k}:${m}" class="${s.srt===m?'on':''}">${l}</button>`).join('');
-    return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3><div class="sub">${es(d.nm||p.nm)}${d.d?` · data s/d ${es(d.d)}`:''}. ${p.sub} Ikut filter TAP/SF/Kecamatan/PJP di atas.</div>
+    return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3>${p.nosub?'':`<div class="sub">${es(d.nm||p.nm)}${d.d?` · data s/d ${es(d.d)}`:''}. ${p.sub} Ikut filter TAP/SF/Kecamatan/PJP di atas.</div>`}
       ${L.length?`<div class="kpi kc" style="margin-top:10px">${kp}</div>`:`<div class="sub" style="margin-top:10px">Tidak ada outlet peserta untuk filter ini.</div>`}</div>
       ${L.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>Per SF</h3><table class="bi-t"><tr><th class="l">SF</th>${p.sf.map(c=>`<th${hm(c)}>${c[0]}</th>`).join('')}</tr>${sfr}${tot}</table></div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet</h3>
