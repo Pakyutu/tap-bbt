@@ -142,10 +142,10 @@ def q_outlet(txt):
     D=jl('penjualan.html','const D=');n=len(D['CP']);c=D['CP'][-1]
     h=[o for o in D['O'] if q==o['id'] or q in o['nm'].lower() or q in (o.get('rs') or '')][:5]
     if not h:return f'Tidak ada outlet PJP yang cocok dengan "{txt.strip()}".'
-    out=[]
+    out=[];bc=BLN[int(D['CM'][5:7])-1];bp=BLN[(int(D['CM'][5:7])-2)%12]
     for o in h:
         pv,sa=o['pv'],o['sa']
-        out.append(f"{o['nm']} ({o['id']})\n{o['kec']} · SF {o['sf']} · PJP {o['pjp']} · {o['kat']}\nPV 1-{c} Nov {pv[-1]:,} (Okt {pv[10+n-1]:,}) · SA {sa[-1]:,} (Okt {sa[10+n-1]:,})".replace(',','.'))
+        out.append(f"{o['nm']} ({o['id']})\n{o['kec']} · SF {o['sf']} · PJP {o['pjp']} · {o['kat']}\nPV 1-{c} {bc} {pv[-1]:,} ({bp} {pv[10+n-1]:,}) · SA {sa[-1]:,} ({bp} {sa[10+n-1]:,})".replace(',','.'))
     return '\n\n'.join(out)
 def kueri(m,k,a):
     PG[0]=ACK
@@ -153,9 +153,9 @@ def kueri(m,k,a):
     pg(r)
 CMD=re.compile(r'^(mom|soh)[\s_]+(pv|sa)[\s_]+(\d{1,2})(?:[\s_]+(\d{1,2}))?',re.I)
 RVC=re.compile(r'^/?(?:rv|redeem)[\s_]+(\d{1,2})\s*$',re.I)  # Redeem vs ST: 'rv <hari>' + paste laporan Branch "VF <tgl>" tab Kecamatan
-def ver_label(d,iso):
+def ver_label(d,iso,bln='Nov'):
     f=R/'digipos.html';t=f.read_text()
-    t=re.sub(r'update \d+ Nov 2026',f'update {d} Nov 2026',t)
+    t=re.sub(r'update \d+ [A-Za-z]{3} 2026',f'update {d} {bln} 2026',t)
     now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=7)
     t=re.sub(r'"VER":"[^"]*"',f'"VER":"{iso}-{now:%H%M}"',t,count=1);f.write_text(t)
 def stat_tambah(name,iso,g='DIGIPOS'):
@@ -324,8 +324,9 @@ def proses(msg):
         if not rt and ext in('.xlsx','.xlsm','.csv'):sc,st,extra,kind='tools/xlsx_struktur.py',[],[],'unk'  # file baru: unduh & catat strukturnya
         elif not rt:say(f'File "{nm}" belum dikenali bot (butuh sesi Claude).');return False
         else:sc,st,extra,kind='tools/'+rt[1],rt[2],[lab],'f'
-    if kind=='st' and re.search(r'oct|okt|sep|agu|aug',low):
-        PG[0]=ACK;pg(f'➖ {nm}: ini file bulan lalu, bukan data berjalan. Tidak dimasukkan supaya data Nov tidak tertimpa (kalau perlu, lewat sesi Claude).');return False
+    LALU=[('jan',),('feb',),('mar',),('apr',),('mei','may'),('jun',),('jul',),('agu','aug'),('sep',),('okt','oct'),('nov',),('des','dec')]
+    if kind=='st' and re.search('|'.join(w for g in LALU[:mo-1] for w in g),low):
+        PG[0]=ACK;pg(f'➖ {nm}: ini file bulan lalu, bukan data berjalan. Tidak dimasukkan supaya data {BLN[mo-1]} tidak tertimpa (kalau perlu, lewat sesi Claude).');return False
     BIG=bool(doc and not doc.get('_url') and doc.get('file_size',0)>19*1024*1024)
     if BIG and not(os.environ.get('TG_API_ID') and os.environ.get('TG_API_HASH')):say('File >20MB, batas Bot API. Kirim lewat link atau sesi Claude.');return False
     PG[0]=ACK;pg(f'⏳ 5% · {nm} diterima, mulai diproses')
@@ -376,9 +377,10 @@ def proses(msg):
         if '"per":""' in (R/'digipos-sso.js').read_text():
             run(['git','checkout','digipos-sso.js']);pg('❌ Sultan SO: kolom periode kosong, butuh dicek Claude. Tidak diubah.');return False
     if kind=='st':
-        dm=[int(x) for x in re.findall(r'(\d{1,2}) Nov 2026',out)]
-        if dm:d=max(dm);iso=f'2026-11-{d:02d}';lab=f'{d} Nov'
-        ver_label(d,iso)
+        dm=[(BLN.index(b.title()),int(x)) for x,b in re.findall(r'(\d{1,2}) (Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des) 2026',out,re.I)]
+        bl=BLN[mo-1]
+        if dm:mm,d=max(dm);mo=mm+1;bl=BLN[mm];iso=f'2026-{mo:02d}-{d:02d}';lab=f'{d} {bl}'
+        ver_label(d,iso,bl)
     pg('⏳ 96% · menyimpan & deploy');stat(st,iso,cut=(f'{iso[:8]}{d-1:02d}' if kind=='dm1' else None))
     ok,_=run(['git','diff','--quiet'])
     if ok==0:pg(f'➖ {nm}: tidak ada perubahan data (file sama?).');return False
