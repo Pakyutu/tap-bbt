@@ -26,10 +26,10 @@
     ${SF.map(r=>`<tr><td>${es(sn(r.sf))}</td>${VL.map(v=>`<td>${cell(r.c[v])}</td>`).join('')}</tr>`).join('')}
     <tr class="tt"><td>${TL}</td>${VL.map(v=>`<td>${cell(T.c[v])}</td>`).join('')}</tr></table></div>`}
   function draw(){const p=document.getElementById('p-tgt');if(!p)return;
-    p.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">🎯 Target SURYA per SF · Desember</h3><div class="sub">Target bulanan = jumlah target semua validity dari SURYA. Data jual s/d <b>${V.ad} Des</b> · HK lewat ${HKL} dari ${HKT} (ideal ach <b>${exp}%</b>).</div>
+    p.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">🎯 Target SURYA per SF · Desember</h3><div class="sub">Data s/d <b>${V.ad} Des</b></div>
       <div class="tg-b">${[['sf','Per SF'],['val','Per validity']].map(([k,t])=>`<button data-tgm="${k}" class="${mode===k?'on':''}">${t}</button>`).join('')}</div>
       ${mode==='sf'?sfTable():valTable()}
-      <div class="sub" style="margin-top:8px"><b>Target/hari</b> = target bulan ÷ ${HKT} HK. <b>Kejar/hari</b> = sisa target ÷ ${HKS} HK tersisa (angka SURYA). Warna Ach: hijau ≥ ideal, kuning ≥80% ideal, merah di bawahnya.</div></div>`}
+      </div>`}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-tgm]');if(!b)return;mode=b.dataset.tgm;draw()});
   const oR=window.render;if(typeof oR==='function'){window.render=function(){const r=oR.apply(this,arguments);draw();return r}}
   draw();try{if(typeof S!=='undefined'&&S.tab==='tgt')render()}catch(e){}

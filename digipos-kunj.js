@@ -29,7 +29,7 @@
     const cnt=k=>all.filter(r=>r.t.some(x=>x[0].startsWith(k))).length;
     const allSF=[...new Set(O.map(o=>o.sf))].sort();
     let h=`<div class="kj-top"><select id="kjh">${HR.slice(1).map(d=>`<option${d===hari?' selected':''}>${d}</option>`).join('')}</select><select id="kjs"><option value="">Semua SF</option>${allSF.map(s=>`<option value="${es(s)}"${s===ksf?' selected':''}>${es(s)}</option>`).join('')}</select></div>
-      <div class="note">Rute PJP hari <b>${hari}</b>: ${all.length} outlet, <b>${need.length}</b> perlu dikejar. Data: ST ${L.sub&&/update (\d+ Nov)/.exec(L.sub)?/update (\d+ Nov)/.exec(L.sub)[1]:''}, Klik Misi, CVM 1–${typeof CV!=='undefined'?CV.d:'?'} Nov, FR Top 20.</div>
+      <div class="note">Rute PJP hari <b>${hari}</b>: ${all.length} outlet, <b>${need.length}</b> perlu dikejar.</div>
       <div class="kj-sum"><span>VF Reg belum OA: <b>${cnt('VF Reg')}</b></span><span>VF By.U belum OA: <b>${cnt('VF By.U')}</b></span><span>SA Simpati belum OA: <b>${cnt('SA Simpati')}</b></span><span>SA By.U belum OA: <b>${cnt('SA By.U')}</b></span><span>Belum Klik Misi Reg: <b>${cnt('Klik Misi Reg')}</b></span><span>Belum Klik Misi By.U: <b>${cnt('Klik Misi By.U')}</b></span><span>CVM Nov 0: <b>${cnt('CVM Nov 0')}</b></span></div>`;
     if(!sfs.length)h+='<div class="card" style="margin-top:12px">Tidak ada outlet PJP di hari ini untuk filter yang dipilih.</div>';
     sfs.forEach((sf,ix)=>{const a=by[sf],n=a.filter(r=>r.t.length).length;

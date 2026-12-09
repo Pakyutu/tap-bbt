@@ -220,7 +220,7 @@ function sfTab(){
     return `<tr><td>${s}</td><td>${f(x.n)}</td>${fs?`<td>${TT[s][0]}</td>`:""}<td>${x.reg}</td><td>${fs?pill(x.reg,TT[s][0]):pc(x.reg,x.n)}</td>${fs?`<td class="dn">${x.reg-TT[s][0]}</td><td>${TT[s][1]}</td>`:""}<td>${x.byu}</td><td>${fs?pill(x.byu,TT[s][1]):pc(x.byu,x.n)}</td>${fs?`<td class="dn">${x.byu-TT[s][1]}</td>`:""}<td>${x.nol}</td><td>${f(x.stR)}</td></tr>`}).join("");
   return `<div class="card tw"><h3>Pencapaian per sales force</h3><table><tr><th>SF</th><th>Outlet</th>${fs?`<th>Tgt ${L.sa}</th>`:""}<th>OA ${L.sa}</th><th>${fs?"% Tgt":"% Outlet"}</th>${fs?`<th>Gap</th><th>Tgt ${L.sb}</th>`:""}<th>OA ${L.sb}</th><th>${fs?"% Tgt":"% Outlet"}</th>${fs?"<th>Gap</th>":""}<th>Outlet nol</th><th>ST ${L.sa}</th></tr>${r}
   <tr class="tot"><td>Total</td><td>${f(T.n)}</td>${fs?`<td>${tt[0]}</td>`:""}<td>${T.reg}</td><td>${fs?pill(T.reg,tt[0]):pc(T.reg,T.n)}</td>${fs?`<td class="dn">${T.reg-tt[0]}</td><td>${tt[1]}</td>`:""}<td>${T.byu}</td><td>${fs?pill(T.byu,tt[1]):pc(T.byu,T.n)}</td>${fs?`<td class="dn">${T.byu-tt[1]}</td>`:""}<td>${T.nol}</td><td>${f(T.stR)}</td></tr></table>
-  ${fs?"":`<div class="sub" style="margin-top:6px">Target tampil tanpa filter kecamatan/hari (target per SF).</div>`}</div>`;
+  ${fs?"":``}</div>`;
 }
 function hari(){
   const a=sel(),hs=HARI.filter(h=>a.some(o=>o.pjp===h)),hb=st.hj==="b",nmh=hb?L.b:L.a,tg=hb?L.tb:L.ta,un=hb?L.ub:L.ua,val=x=>hb?x.byu:x.reg;
@@ -309,13 +309,13 @@ function kmTab(){
   h+=`<div class="card tw"><h3>${nm} per SF</h3><table><tr><th>SF</th><th>Outlet PJP</th><th>Sudah klik</th><th>% klik</th><th>Belum klik</th><th>Target belum klik</th></tr>${rows}<tr class="tot"><td>Total</td><td>${tt.n}</td><td>${tt.k}</td><td>${kpill(tt.k,tt.n)}</td><td>${tt.n-tt.k}</td><td>${rp(tt.T)}</td></tr></table><div class="kpl"><span><i style="background:#0f8a52"></i>≥90%</span><span><i style="background:#6aa828"></i>75–89%</span><span><i style="background:#e08a00"></i>50–74%</span><span><i style="background:#c8102e"></i>&lt;50%</span></div></div>`;
   {const ms=sel().filter(o=>!(K[o.id]&&K[o.id][t])),KN=(D.KN&&D.KN[t])||{},ns=sel().filter(o=>KN[o.id]);
    if(ms.length||ns.length)h+=`<div class="card tw" style="margin-top:12px;border-left:4px solid var(--wr)"><h3>Catatan khusus ${nm}</h3>`+
-   (ms.length?`<div class="sub" style="margin-bottom:6px"><b>${ms.length} outlet PJP tanpa tanda klik misi</b> (bertanda "-" atau tidak ada di file). Tidak dihitung di angka di atas.</div><table><tr><th>Outlet</th><th>ID / RS</th><th>SF</th><th>PJP</th></tr>${ms.map(o=>`<tr><td class="l">${esc(o.nm)}</td><td class="l mu">${o.id}<br>${o.rs}</td><td class="l">${o.sf}</td><td class="l">${o.pjp}</td></tr>`).join("")}</table>`:"")+
+   (ms.length?`<div class="sub" style="margin-bottom:6px"><b>${ms.length} outlet PJP tanpa tanda klik misi</b></div><table><tr><th>Outlet</th><th>ID / RS</th><th>SF</th><th>PJP</th></tr>${ms.map(o=>`<tr><td class="l">${esc(o.nm)}</td><td class="l mu">${o.id}<br>${o.rs}</td><td class="l">${o.sf}</td><td class="l">${o.pjp}</td></tr>`).join("")}</table>`:"")+
    (ns.length?`<div class="sub" style="margin-top:10px">${ns.map(o=>`<b>${esc(o.nm)}</b> (${o.sf.split(" ")[0]}): ${KN[o.id]}`).join("<br>")}</div>`:"")+`</div>`;}
   const tier=[...new Set(b.map(o=>o.k[0]))].sort((p,q)=>q-p).map(v=>({nm:"Target "+rp(v),v:b.filter(o=>o.k[0]===v).length}));
   const mt=Math.max(1,...tier.map(x=>x.v));
   let side="";
-  if(t==="r"){const sc=["Up","Sama","Down"].map(s=>({nm:s==="Up"?"Naik":s==="Down"?"Turun":"Sama",v:b.filter(o=>o.k[4]===s).length}));side=`<div class="card"><h3>Status target vs bulan lalu (belum klik)</h3>${hbars(sc,Math.max(1,...sc.map(x=>x.v)))}<div class="sub">Dari kolom Status di file sumber.</div></div>`}
-  else{const sc=["Basic","Boost"].map(s=>({nm:s,v:b.filter(o=>o.k[4]===s).length}));side=`<div class="card"><h3>Jenis program (belum klik)</h3>${hbars(sc,Math.max(1,...sc.map(x=>x.v)))}<div class="sub">Basic target Rp 100 rb, Boost Rp 300 rb.</div></div>`}
+  if(t==="r"){const sc=["Up","Sama","Down"].map(s=>({nm:s==="Up"?"Naik":s==="Down"?"Turun":"Sama",v:b.filter(o=>o.k[4]===s).length}));side=`<div class="card"><h3>Status target vs bulan lalu (belum klik)</h3>${hbars(sc,Math.max(1,...sc.map(x=>x.v)))}</div>`}
+  else{const sc=["Basic","Boost"].map(s=>({nm:s,v:b.filter(o=>o.k[4]===s).length}));side=`<div class="card"><h3>Jenis program (belum klik)</h3>${hbars(sc,Math.max(1,...sc.map(x=>x.v)))}</div>`}
   h+=`<div class="grid2"><div class="card"><h3>Outlet belum klik per besaran target</h3>${hbars(tier,mt)}</div>${side}</div>`;
   BY={};
   h+=`<div class="mu" style="font-size:12.5px;margin-top:14px">${f(b.length)} outlet belum klik misi · daftar urut target terbesar <span id="cpm"></span></div>`+SF.filter(s=>b.some(o=>o.sf===s)).map(s=>{const x=b.filter(o=>o.sf===s),hs=HARI.filter(d=>x.some(o=>o.pjp===d));

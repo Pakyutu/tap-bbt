@@ -21,7 +21,7 @@ const RXT={"BAA":{"21":{"B":[["TAP BAGAN SIAPI-API",475.0,20.56,81.0,303.0,14.8,
       return `<tr class="${tap?'t':''}"${hl}><td style="text-align:left">${tc(r[0])}</td>${rd}<td>${nf(st[0])}</td><td class="${cl(st[1])}">${pf(st[1])}</td><td class="${cl(st[2])}">${sg(st[2])}</td><td>${st[3].toFixed(1).replace('.',',')}%${arw(st[3],p&&(by?p[7]:p[4]))}</td></tr>`}).join('');
     const hd=by?'<th>Redeem BYU</th><th>MoM</th>':'';
     const nm={B:'ST VF By.U ÷ Redeem VF By.U',S:'ST VF Simpati 357 ÷ Redeem VF Reguler',U:'ST VF By.U Unlimited ÷ Redeem VF Reguler'}[v];
-    return `<table class="rv"><tr><th style="text-align:left">Kecamatan</th>${hd}<th>ST MTD</th><th>MoM</th><th>Gap</th><th>Rasio ST to Redeem</th></tr>${rows}</table><div class="sub" style="margin-top:6px">Rasio = ${nm}. Cutoff <b>${d} Nov</b>${pdx?` · ▲▼ dibanding ${pdx} Nov`:''}.</div>`;
+    return `<table class="rv"><tr><th style="text-align:left">Kecamatan</th>${hd}<th>ST MTD</th><th>MoM</th><th>Gap</th><th>Rasio ST to Redeem</th></tr>${rows}</table><div class="sub" style="margin-top:6px">Cutoff <b>${d} Nov</b>${pdx?` · ▲▼ dibanding ${pdx} Nov`:''}.</div>`;
   }
   function card(){
     if(!Object.keys(RVx).length)return '<div class="card" style="margin-top:14px"><h3>Redeem vs ST VF Reguler</h3><div class="sub">Belum ada data.</div></div>';

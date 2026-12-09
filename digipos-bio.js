@@ -33,7 +33,7 @@
     const ch=(k,l)=>`<button data-bim="${k}" class="${mode===k?'on':''}">${l} <span class="mu">${nf(cnt[k])}</span></button>`,sc=(k,l)=>`<button data-bis="${k}" class="${srt===k?'on':''}">${l}</button>`;
     const ids=new Set(L.map(o=>o.id)),FR=((D.FR||{}).rows||[]).filter(r=>ids.has(r[0])||!L.length).sort((a,b)=>b[4]-a[4]);
     const fr=FR.map((r,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${es(r[1])}</b><br><span class="mu" style="font-size:11px">${r[0]} · ${es(tc(r[2]).split(' ')[0])} · ${es(tc(r[3]))}</span></td><td><b>${nf(r[4])}</b></td><td>${r[4]>0?'<span class="up">✓ Aktif</span>':'<span class="dn">Belum</span>'}</td></tr>`).join('');
-    return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>🧬 Biometrik</h3><div class="sub">Program Biometrik per outlet (data CVM, ${es(lb())}) dibanding Oktober periode yang sama. Ikut filter SF/Kecamatan/PJP di atas.</div>
+    return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>🧬 Biometrik</h3>
       <div class="kpi kc" style="margin-top:10px"><div class="k"><div class="t">Trx Nov (${es(lb())})</div><div class="v">${nf(T.nv)}</div><div class="s"><span class="${cl(p)}">${pf(p)}</span> vs ${nf(T.o)} Okt</div></div>
       <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${nf(T.a)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.n)}</span></div><div class="s">punya trx biometrik</div></div>
       <div class="k"><div class="t">Gap vs Okt</div><div class="v ${T.nv-T.o<0?'dn':'up'}">${T.nv-T.o>0?'+':''}${nf(T.nv-T.o)}</div><div class="s">periode sama</div></div>
@@ -47,7 +47,7 @@
       <div class="sub">${nf(LA.length)} outlet${LA.length>LL.length?` · tampil ${nf(LL.length)}`:''} · ${es(cu())} ${nf(LT.nv)} · Gap <span class="${LT.nv-LT.o<0?'dn':'up'}">${LT.nv-LT.o>0?'+':''}${nf(LT.nv-LT.o)}</span></div>
       <table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>Okt full</th><th>Okt</th><th>Nov</th><th>Gap</th><th>MoM</th></tr>${ol||'<tr><td colspan="7" class="mu" style="text-align:center;padding:14px">Tidak ada outlet yang cocok</td></tr>'}</table>
       ${LA.length>LL.length?`<div class="bi-ch" style="justify-content:center"><button data-bil="100">Tampilkan 100 lagi</button><button data-bil="all">Tampilkan semua (${nf(LA.length)})</button></div>`:''}</div>
-      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20 Nota</h3><div class="sub">Data ${D.FR.d} ${es(cu())} · daftar Top 20 resmi TAP.</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
+      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20 Nota</h3><div class="sub">Data ${D.FR.d} ${es(cu())}</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
   const FN={Jan:'Januari',Feb:'Februari',Mar:'Maret',Apr:'April',Mei:'Mei',Jun:'Juni',Jul:'Juli',Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'};
   R.bio=function(){const c=cu(),q=pv();return _bio().replace(/Oktober|\bOkt\b|\bNov\b/g,m=>m==='Oktober'?FN[q]:m==='Okt'?q:c)};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-bim],[data-bis],[data-bil]');if(!b)return;
