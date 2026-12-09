@@ -51,11 +51,11 @@
     osk:{ik:'🏫',nm:'OSAKA · OSB',nosub:1,src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'Outlet dekat sekolah/kampus (OSAKA = OSS + OSK, jarak ≤ 0,5 km) dan dekat bank (OSB). Jarak dari outlet ke lokasi terdekat.',
       lbl:x=>[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join(' · ')||'–',
       cols:[['Sekolah km',x=>x[3]?x[3].toLocaleString('id-ID'):'–'],['Kampus km',x=>x[4]?x[4].toLocaleString('id-ID'):'–',{hm:1}],['Bank km',x=>x[5]?x[5].toLocaleString('id-ID'):'–'],['Tipe',x=>`<b>${[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join('+')||'–'}</b>`]],
-      kpi:L=>{const a=L.filter(x=>x[0]||x[1]).length,b=L.filter(x=>x[2]).length,ab=L.filter(x=>(x[0]||x[1])&&x[2]).length;
-        return [['Outlet',nf(L.length),'sesuai filter'],['OSAKA',nf(a),`${pc(a,L.length)}% · OSS ${nf(L.filter(x=>x[0]).length)} · OSK ${nf(L.filter(x=>x[1]).length)}`],['OSB',nf(b),`${pc(b,L.length)}% dekat bank`],['OSAKA + OSB',nf(ab),'dekat sekolah/kampus & bank']]},
-      sf:[['Outlet',a=>a.length],['OSAKA',a=>a.filter(x=>x[0]||x[1]).length],['OSS',a=>a.filter(x=>x[0]).length,{hm:1}],['OSB',a=>a.filter(x=>x[2]).length],['Keduanya',a=>a.filter(x=>(x[0]||x[1])&&x[2]).length,{hm:1}]],
+      kpi:L=>{const a=L.filter(x=>x[0]||x[1]).length,b=L.filter(x=>x[2]).length,g2=L.filter(x=>x[0]+x[1]+x[2]>=2).length;
+        return [['Outlet',nf(L.length),'sesuai filter'],['OSAKA',nf(a),`${pc(a,L.length)}% · OSS ${nf(L.filter(x=>x[0]).length)} · OSK ${nf(L.filter(x=>x[1]).length)}`],['OSB',nf(b),`${pc(b,L.length)}% dekat bank`],['Ganda',nf(g2),'kena ≥ 2 kategori (OSS/OSK/OSB)']]},
+      sf:[['Outlet',a=>a.length],['OSS',a=>a.filter(x=>x[0]).length],['OSK',a=>a.filter(x=>x[1]).length],['OSB',a=>a.filter(x=>x[2]).length],['Ganda',a=>a.filter(x=>x[0]+x[1]+x[2]>=2).length]],
       sfk:a=>a.filter(x=>x[0]||x[1]).length+a.filter(x=>x[2]).length/1e3,
-      st:[['all','Semua',x=>true],['ak','OSAKA',x=>x[0]||x[1]],['oss','OSS (sekolah)',x=>x[0]],['osk','OSK (kampus)',x=>x[1]],['osb','OSB (bank)',x=>x[2]],['dua','OSAKA + OSB',x=>(x[0]||x[1])&&x[2]],['non','Bukan keduanya',x=>!x[0]&&!x[1]&&!x[2]]],
+      st:[['all','Semua',x=>true],['ak','OSAKA',x=>x[0]||x[1]],['oss','OSS (sekolah)',x=>x[0]],['osk','OSK (kampus)',x=>x[1]],['osb','OSB (bank)',x=>x[2]],['dua','Ganda (≥ 2)',x=>x[0]+x[1]+x[2]>=2],['non','Tidak ada',x=>!x[0]&&!x[1]&&!x[2]]],
       so:[['tipe','Tipe',x=>(x[0]||x[1]?2:0)+(x[2]?1:0),-1],['jsk','Jarak sekolah',x=>x[3]||99,1],['jbk','Jarak bank',x=>x[5]||99,1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
