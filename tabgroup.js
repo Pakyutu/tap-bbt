@@ -8,7 +8,7 @@
   let mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   const css=document.createElement('style');css.textContent=`#tabs{display:none!important}
   .tg{display:grid;grid-template-columns:repeat(${G.length},minmax(0,1fr));gap:2px;margin-top:12px}
-  .tg button{border:0;background:none;color:var(--heromu,var(--band-mu,var(--mu)));font:inherit;font-size:12px;font-weight:600;padding:7px 2px 8px;border-bottom:3px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;transition:color .15s;min-width:0}
+  .tg button{border:0;background:none;color:var(--heromu,var(--band-mu,var(--mu)));font:inherit;font-size:11.5px;font-weight:600;padding:7px 2px 8px;border-bottom:3px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;transition:color .15s;min-width:0}
   .tg button i{font-style:normal;font-size:19px}.tg button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tg button.on{color:var(--herotx,var(--band-fg,var(--tx)));border-bottom-color:var(--ac)}
   .ts{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.ts::-webkit-scrollbar{display:none}
@@ -27,7 +27,7 @@
   @media(prefers-reduced-motion:reduce){.tsh,.tsh>div{transition:none}}`;document.head.appendChild(css);
   const w=document.createElement('div');w.innerHTML='<nav class="tg" id="tg" aria-label="Menu"></nav><div class="ts" id="ts"></div>';tb.after(...w.children);
   const sh=document.createElement('div');sh.className='tsh';sh.id='tsh';sh.innerHTML='<div role="dialog" aria-modal="true"><div class="hd"></div><h4 id="tsht"></h4><div class="gr" id="tshg"></div></div>';document.body.appendChild(sh);
-  const ik=s=>{const t=(btn(s)?btn(s).textContent:'').trim(),m=/^(\S+)\s+(.+)$/.exec(t);return m&&!/^[A-Za-z0-9]/.test(m[1])?[m[1],m[2]]:['📌',t]};
+  const ik=s=>{if((C.icons||{})[s])return [C.icons[s],nm(s)];const t=(btn(s)?btn(s).textContent:'').trim(),m=/^(\S+)\s+(.+)$/.exec(t);return m&&!/^[A-Za-z0-9]/.test(m[1])?[m[1],m[2]]:['📌',t]};
   const nm=s=>N[s]||ik(s)[1],cl=()=>sh.classList.remove('o');
   const cur=()=>{const b=tb.querySelector('button.on');return b?b.dataset.t:G[0][2][0]};
   const grp=t=>G.find(g=>g[2].includes(t))||G[0];
