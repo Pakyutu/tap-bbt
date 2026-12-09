@@ -1,6 +1,6 @@
 // DIGIPOS: konfigurasi grup tab (dipakai tabgroup.js) + header ringkas (Filter & menu ⋯).
 window.TABG={key:'dgp',
-  groups:[['ring','📊 Ringkas',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','osk']],['trx','💳 Trans',['cvm','bio','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst','pso']],['alat','🏷️ Scan',['bc','so']]],
+  groups:[['ring','📊 Ringkas',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','osk']],['trx','💳 Trx',['cvm','bio','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst','pso']],['alat','🏷️ Scan',['bc','so']]],
   icons:{km:'🧭',cvm:'🎁',bio:'🪪',tj:'📦',out:'🏪',sf:'👥',ring:'📊'},
   names:{ring:'Ringkasan',hari1:'Hari Ini',tem:'Temuan',sf:'Per SF',hari:'SF × Hari',kec:'Kecamatan',site:'Site',out:'Outlet',km:'Klik Misi',xd:'Extra Dealing',sso:'Sultan SO',cuan:'Cuan PV',bjc:'Banjir Cuan',sts:'Sultan Sahabat',crn:'Cuan Renewal',pvk:'Pareto Kompetitor',osk:'OSAKA · OSB',obr:'OBOR Hot Promo',rol:'Rollover Outlet',r75:'Redeem PV 7,5D',pst:'Pastel',pso:'Program SO',cvm:'CVM',bio:'Biometrik',tj:'Titip Jual',bc:'Barcode',so:'Sell Out'}};
 (function(){
