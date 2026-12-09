@@ -48,6 +48,15 @@
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
       st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
       so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
+    osk:{ik:'🏫',nm:'OSAKA · OSB',src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'Outlet dekat sekolah/kampus (OSAKA = OSS + OSK, jarak ≤ 0,5 km) dan dekat bank (OSB). Jarak dari outlet ke lokasi terdekat.',
+      lbl:x=>[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join(' · ')||'–',
+      cols:[['Sekolah km',x=>x[3]?x[3].toLocaleString('id-ID'):'–'],['Kampus km',x=>x[4]?x[4].toLocaleString('id-ID'):'–',{hm:1}],['Bank km',x=>x[5]?x[5].toLocaleString('id-ID'):'–'],['Tipe',x=>`<b>${[x[0]?'OSS':'',x[1]?'OSK':'',x[2]?'OSB':''].filter(Boolean).join('+')||'–'}</b>`]],
+      kpi:L=>{const a=L.filter(x=>x[0]||x[1]).length,b=L.filter(x=>x[2]).length,ab=L.filter(x=>(x[0]||x[1])&&x[2]).length;
+        return [['Outlet',nf(L.length),'sesuai filter'],['OSAKA',nf(a),`${pc(a,L.length)}% · OSS ${nf(L.filter(x=>x[0]).length)} · OSK ${nf(L.filter(x=>x[1]).length)}`],['OSB',nf(b),`${pc(b,L.length)}% dekat bank`],['OSAKA + OSB',nf(ab),'dekat sekolah/kampus & bank']]},
+      sf:[['Outlet',a=>a.length],['OSAKA',a=>a.filter(x=>x[0]||x[1]).length],['OSS',a=>a.filter(x=>x[0]).length,{hm:1}],['OSB',a=>a.filter(x=>x[2]).length],['Keduanya',a=>a.filter(x=>(x[0]||x[1])&&x[2]).length,{hm:1}]],
+      sfk:a=>a.filter(x=>x[0]||x[1]).length+a.filter(x=>x[2]).length/1e3,
+      st:[['all','Semua',x=>true],['ak','OSAKA',x=>x[0]||x[1]],['oss','OSS (sekolah)',x=>x[0]],['osk','OSK (kampus)',x=>x[1]],['osb','OSB (bank)',x=>x[2]],['dua','OSAKA + OSB',x=>(x[0]||x[1])&&x[2]],['non','Bukan keduanya',x=>!x[0]&&!x[1]&&!x[2]]],
+      so:[['tipe','Tipe',x=>(x[0]||x[1]?2:0)+(x[2]?1:0),-1],['jsk','Jarak sekolah',x=>x[3]||99,1],['jbk','Jarak bank',x=>x[5]||99,1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
