@@ -48,22 +48,6 @@
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
       st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
       so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
-    fok:{ik:'⭐',nm:'Outlet Fokus',nosub:1,src:'',sub:'',
-      cols:[['Kategori',x=>`<b>${[x[0]?'Top 100':'',x[1]?'Top 20':'',x[2]?'OSAKA':'',x[3]?'OSB':''].filter(Boolean).join('<br>')}</b>`]],
-      kpi:L=>{const c=i=>L.filter(x=>x[i]).length;return [['Top 100',nf(c(0)),'outlet'],['Top 20',nf(c(1)),'outlet'],['OSAKA',nf(c(2)),'outlet'],['OSB',nf(c(3)),'outlet']]},
-      sf:[['Top 100',a=>a.filter(x=>x[0]).length],['Top 20',a=>a.filter(x=>x[1]).length],['OSAKA',a=>a.filter(x=>x[2]).length],['OSB',a=>a.filter(x=>x[3]).length]],
-      sfk:a=>a.length,
-      st:[['all','Semua',x=>true],['t100','Top 100',x=>x[0]],['t20','Top 20',x=>x[1]],['ak','OSAKA',x=>x[2]],['osb','OSB',x=>x[3]]],
-      so:[['kat','Jumlah kategori',x=>x[0]+x[1]+x[2]+x[3],-1]]},
-    osk:{ik:'🏫',nm:'OSAKA · OSB',nosub:1,src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'',
-      lbl:x=>[x[0]||x[1]?'OSAKA':'',x[2]?'OSB':''].filter(Boolean).join(' · ')||'–',
-      cols:[['Sekolah/kampus km',x=>{const j=Math.min(x[3]||99,x[4]||99);return j<99?j.toLocaleString('id-ID'):'–'}],['Bank km',x=>x[5]?x[5].toLocaleString('id-ID'):'–'],['Tipe',x=>`<b>${[x[0]||x[1]?'OSAKA':'',x[2]?'OSB':''].filter(Boolean).join('+')||'–'}</b>`]],
-      kpi:L=>{const a=L.filter(x=>x[0]||x[1]).length,b=L.filter(x=>x[2]).length,g2=L.filter(x=>(x[0]||x[1])&&x[2]).length;
-        return [['Outlet',nf(L.length),'sesuai filter'],['OSAKA',nf(a),`${pc(a,L.length)}%`],['OSB',nf(b),`${pc(b,L.length)}%`],['Ganda',nf(g2),'OSAKA + OSB']]},
-      sf:[['Outlet',a=>a.length],['OSAKA',a=>a.filter(x=>x[0]||x[1]).length],['OSB',a=>a.filter(x=>x[2]).length],['Ganda',a=>a.filter(x=>(x[0]||x[1])&&x[2]).length]],
-      sfk:a=>a.filter(x=>x[0]||x[1]).length+a.filter(x=>x[2]).length/1e3,
-      st:[['all','Semua',x=>true],['ak','OSAKA',x=>x[0]||x[1]],['osb','OSB',x=>x[2]],['dua','Ganda',x=>(x[0]||x[1])&&x[2]],['non','Tidak ada',x=>!x[0]&&!x[1]&&!x[2]]],
-      so:[['tipe','Tipe',x=>(x[0]||x[1]?2:0)+(x[2]?1:0),-1],['jsk','Jarak sekolah/kampus',x=>Math.min(x[3]||99,x[4]||99),1],['jbk','Jarak bank',x=>x[5]||99,1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
@@ -89,6 +73,20 @@
       st:[['all','Semua',x=>true],['sc','Sudah scan',x=>x[1]>0],['bs','Ada stok, belum scan',x=>x[0]>0&&!(x[1]>0)],['ns','Tanpa stok',x=>!(x[0]>0)]],
       so:[['sc','Scan',x=>x[1],-1],['st','Stock',x=>x[0],-1],['pct','%',x=>x[0]?x[1]/x[0]:0,1],['ins','Insentif',x=>x[2],-1]]}
   };
+  // Menu Fokus: Top 100, Top 20, OSAKA, OSB (satu menu per kategori). v = [t100,t20,osaka,osb,jarakSekolahKampus,jarakBank]
+  const FK=[['t100','💯','Top 100'],['t20','🏆','Top 20'],['ak','🏫','OSAKA'],['osb','🏦','OSB']];
+  const fkn=x=>FK.map((f,i)=>x[i]?f[2]:'').filter(Boolean);
+  const kmf=v=>v&&v<99?v.toLocaleString('id-ID'):'–';
+  FK.forEach(([key,ik,nm],ix)=>{
+    const oth=FK.map((f,i)=>[f,i]).filter(a=>a[1]!==ix);
+    PG[key]={ik,nm,nosub:1,src:'',sub:'',
+      cols:[['Kategori',x=>`<b>${fkn(x).join('<br>')}</b>`]].concat(key==='ak'?[['Sekolah/kampus km',x=>kmf(x[4])]]:key==='osb'?[['Bank km',x=>kmf(x[5])]]:[]),
+      kpi:L=>[['Outlet',nf(L.length),nm]].concat(oth.map(([f,i])=>[f[2],nf(L.filter(x=>x[i]).length),'juga '+f[2]])).slice(0,4),
+      sf:[['Outlet',a=>a.length]].concat(oth.map(([f,i])=>[f[2],a=>a.filter(x=>x[i]).length])),
+      sfk:a=>a.length,
+      st:[['all','Semua',x=>true]].concat(oth.map(([f,i])=>['k'+i,'+ '+f[2],x=>x[i]])).concat([['solo','Hanya ini',x=>fkn(x).length===1]]),
+      so:[['kat','Jumlah kategori',x=>fkn(x).length,-1]].concat(key==='ak'?[['jr','Jarak terdekat',x=>x[4]||99,1]]:key==='osb'?[['jr','Jarak terdekat',x=>x[5]||99,1]]:[])};
+  });
   const S={};Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100});
   document.addEventListener('dgp-reset',()=>Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100}));
   const tb=document.getElementById('tabs');
@@ -102,13 +100,12 @@
   function fit(){document.querySelectorAll('.card.tw.bi-c').forEach(c=>{const t=c.querySelector('table');if(!t)return;c.classList.remove('bi-x');if(t.scrollWidth>c.clientWidth+1)c.classList.add('bi-x')})}
   addEventListener('resize',()=>{if(PG[st.tab])fit()});
   const hm=c=>c[2]&&c[2].hm?' class="hq-hm"':'';
-  function buildFok(){const t1=new Set((window.TOP100||[]).map(String)),t2=typeof top20==='function'?top20():new Set(),os=(H.osk&&H.osk.v)||{},v={};
-    const ids=new Set([...t1,...t2,...Object.keys(os)]);
-    ids.forEach(id=>{const o=os[id]||[],x=[t1.has(id)?1:0,t2.has(id)?1:0,o[0]||o[1]?1:0,o[2]?1:0];if(x[0]+x[1]+x[2]+x[3])v[id]=x});
-    H.fok={d:(H.osk&&H.osk.d)||'',v}}
+  function buildFok(k){const t1=new Set((window.TOP100||[]).map(String)),t2=typeof top20==='function'?top20():new Set(),os=(H.osk&&H.osk.v)||{},v={},ix=FK.findIndex(f=>f[0]===k);
+    new Set([...t1,...t2,...Object.keys(os)]).forEach(id=>{const o=os[id]||[],x=[t1.has(id)?1:0,t2.has(id)?1:0,o[0]||o[1]?1:0,o[2]?1:0,Math.min(o[3]||99,o[4]||99)%99||0,o[5]||0];if(x[ix])v[id]=x});
+    H[k]={d:(H.osk&&H.osk.d)||'',v}}
   function tab(k){
     setTimeout(fit,0);
-    if(k==='fok')buildFok();
+    if(FK.some(f=>f[0]===k))buildFok(k);
     const p=PG[k],d=H[k],s=S[k];
     if(!d||!d.v)return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3><div class="sub">Belum ada data. Kirim file <b>${es(p.src||'Program HQ Regional Sumbagteng')}</b> ke bot.</div></div>`;
     const v=id=>d.v[id];
