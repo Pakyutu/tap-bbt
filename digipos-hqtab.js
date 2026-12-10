@@ -53,7 +53,7 @@
       kpi:L=>{const pv=L.reduce((a,x)=>a+x[0],0),sa=L.reduce((a,x)=>a+x[1],0);return [['Outlet ST',nf(L.length),'ada ST'],['ST PV',nf(pv),'pcs'],['ST SA',nf(sa),'pcs'],['Aktif PV ≥40',nf(L.filter(x=>x[0]>=40).length),`${pc(L.filter(x=>x[0]>=40).length,L.length)}%`]]},
       sf:[['Outlet',a=>a.length],['PV',a=>nf(a.reduce((s,x)=>s+x[0],0))],['SA',a=>nf(a.reduce((s,x)=>s+x[1],0))],['Aktif PV',a=>a.filter(x=>x[0]>=40).length],['Aktif SA',a=>a.filter(x=>x[1]>=5).length]],
       sfk:a=>a.reduce((s,x)=>s+x[0],0),
-      st:[['all','Semua',x=>true],['pv','PV ≥ 40',x=>x[0]>=40],['pvl','PV < 40',x=>x[0]<40],['sa','SA ≥ 5',x=>x[1]>=5],['sa0','Ada SA',x=>x[1]>0]],
+      st:[['all','Semua',x=>true],['pv','PV ≥ 40',x=>x[0]>=40],['pvl','PV < 40',x=>x[0]<40],['sa','SA ≥ 5',x=>x[1]>=5],['sa0','Ada SA',x=>x[1]>0],['p20','Top 20',x=>x[4]],['p100','Top 100',x=>x[5]],['pak','OSAKA',x=>x[6]],['posb','OSB',x=>x[7]]],
       so:[['pv','ST PV',x=>x[0],-1],['sa','ST SA',x=>x[1],-1],['tg','Terakhir',x=>+x[2]||0,-1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
@@ -102,6 +102,12 @@
     if(typeof TABN!=='undefined')TABN[k]=PG[k].nm;
     R[k]=()=>tab(k);
   });
+  // ST Bot: rincian per profil (Top 20, Top 100, OSAKA, OSB, Reguler); aktif SA: Top 100 ≥10, OSB ≥3, lainnya ≥5 pcs; PV ≥40
+  const PF=[['Top 20',4,5],['Top 100',5,10],['OSAKA',6,5],['OSB',7,3],['Reguler',8,5]];
+  function profStb(){const d=H.stb;if(!d||!d.v||typeof sel!=='function')return '';const L=sel().map(o=>d.v[o.id]).filter(Boolean);if(!L.length)return '';
+    const rows=PF.map(([n,i,t])=>{const a=L.filter(x=>x[i]);return `<tr><td class="l"><b>${n}</b></td><td>${a.length}</td><td>${a.filter(x=>x[1]>=t).length}</td><td>${nf(a.reduce((s,x)=>s+x[1],0))}</td><td>${a.filter(x=>x[0]>=40).length}</td><td>${nf(a.reduce((s,x)=>s+x[0],0))}</td></tr>`}).join('');
+    return `<div class="card tw bi-c" style="margin-top:12px"><h3>Per profil</h3><table class="bi-t"><tr><th class="l">Profil</th><th>Outlet ST</th><th>Aktif SA</th><th>ST SA</th><th>Aktif PV</th><th>ST PV</th></tr>${rows}</table></div>`}
+  const tabStb=R.stb;R.stb=()=>{const h=tabStb();const m=h.indexOf('<div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet');return m<0?h+profStb():h.slice(0,m)+profStb()+h.slice(m)};
   // Pengaman: tabel yang masih lebih lebar dari kartunya (layar sempit) dibuat bisa digeser, jangan sampai kolom terpotong
   const css=document.createElement('style');css.textContent='.card.tw.bi-c.bi-x{overflow-x:auto}.hq-m{display:none}@media(max-width:420px){.hq-m{display:inline}.bi-t .hq-hm{display:none}}';document.head.appendChild(css);
   function fit(){document.querySelectorAll('.card.tw.bi-c').forEach(c=>{const t=c.querySelector('table');if(!t)return;c.classList.remove('bi-x');if(t.scrollWidth>c.clientWidth+1)c.classList.add('bi-x')})}
