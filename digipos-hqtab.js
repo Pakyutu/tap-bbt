@@ -48,6 +48,13 @@
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
       st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
       so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
+    fok:{ik:'⭐',nm:'Outlet Fokus',nosub:1,src:'',sub:'',
+      cols:[['Kategori',x=>`<b>${[x[0]?'Top 100':'',x[1]?'Top 20':'',x[2]?'OSAKA':'',x[3]?'OSB':''].filter(Boolean).join('<br>')}</b>`]],
+      kpi:L=>{const c=i=>L.filter(x=>x[i]).length;return [['Top 100',nf(c(0)),'outlet'],['Top 20',nf(c(1)),'outlet'],['OSAKA',nf(c(2)),'outlet'],['OSB',nf(c(3)),'outlet']]},
+      sf:[['Top 100',a=>a.filter(x=>x[0]).length],['Top 20',a=>a.filter(x=>x[1]).length],['OSAKA',a=>a.filter(x=>x[2]).length],['OSB',a=>a.filter(x=>x[3]).length]],
+      sfk:a=>a.length,
+      st:[['all','Semua',x=>true],['t100','Top 100',x=>x[0]],['t20','Top 20',x=>x[1]],['ak','OSAKA',x=>x[2]],['osb','OSB',x=>x[3]]],
+      so:[['kat','Jumlah kategori',x=>x[0]+x[1]+x[2]+x[3],-1]]},
     osk:{ik:'🏫',nm:'OSAKA · OSB',nosub:1,src:'OUTLET_SEKOLAH_SITE_DAN_BANK_HASIL (sheet Rokan Hilir)',sub:'',
       lbl:x=>[x[0]||x[1]?'OSAKA':'',x[2]?'OSB':''].filter(Boolean).join(' · ')||'–',
       cols:[['Sekolah/kampus km',x=>{const j=Math.min(x[3]||99,x[4]||99);return j<99?j.toLocaleString('id-ID'):'–'}],['Bank km',x=>x[5]?x[5].toLocaleString('id-ID'):'–'],['Tipe',x=>`<b>${[x[0]||x[1]?'OSAKA':'',x[2]?'OSB':''].filter(Boolean).join('+')||'–'}</b>`]],
@@ -95,8 +102,13 @@
   function fit(){document.querySelectorAll('.card.tw.bi-c').forEach(c=>{const t=c.querySelector('table');if(!t)return;c.classList.remove('bi-x');if(t.scrollWidth>c.clientWidth+1)c.classList.add('bi-x')})}
   addEventListener('resize',()=>{if(PG[st.tab])fit()});
   const hm=c=>c[2]&&c[2].hm?' class="hq-hm"':'';
+  function buildFok(){const t1=new Set((window.TOP100||[]).map(String)),t2=typeof top20==='function'?top20():new Set(),os=(H.osk&&H.osk.v)||{},v={};
+    const ids=new Set([...t1,...t2,...Object.keys(os)]);
+    ids.forEach(id=>{const o=os[id]||[],x=[t1.has(id)?1:0,t2.has(id)?1:0,o[0]||o[1]?1:0,o[2]?1:0];if(x[0]+x[1]+x[2]+x[3])v[id]=x});
+    H.fok={d:(H.osk&&H.osk.d)||'',v}}
   function tab(k){
     setTimeout(fit,0);
+    if(k==='fok')buildFok();
     const p=PG[k],d=H[k],s=S[k];
     if(!d||!d.v)return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3><div class="sub">Belum ada data. Kirim file <b>${es(p.src||'Program HQ Regional Sumbagteng')}</b> ke bot.</div></div>`;
     const v=id=>d.v[id];
