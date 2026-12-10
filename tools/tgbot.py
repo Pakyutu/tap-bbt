@@ -218,6 +218,10 @@ def wl_bangun(nm,extra,st,iso,PY,sc):
     if ok==0:pg(f'➖ {nm}: tidak ada perubahan data.');return False
     pg(f'✅ 100% · Cek WL dibangun (data sampai {iso}) — tayang ±1 mnt');return True
 def proses(msg):
+    try:
+        import arsip_bulan;b=arsip_bulan.auto(wib().date())
+        if b:say(f'📅 Arsip bulan {b} dibuat sebelum update')
+    except Exception as e:print('arsip:',e)
     doc=msg.get('document');body=None
     if doc:
         nm=doc['file_name'];spec=re.sub(r'\.txt$','',nm,flags=re.I)

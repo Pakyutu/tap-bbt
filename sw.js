@@ -1,8 +1,8 @@
-const V = "tap-bbt-v438";
+const V = "tap-bbt-v439";
 const SAME = self.location.origin;
 const SHELL = [
  "./", "index.html", "digipos.html", "penjualan.html", "wl.html","kalkulator.html","backup.html","support.html","cekst.html","cekst-data.js","wl-tap.html","wl-tap.js","c128.js", "manifest.json",
- "icon-192.png", "icon-512.png", "logo-rohil.svg", "nav.js", "penjualan-x.js","penjualan-tgt.js","penjualan-tg.js","data-tap-tg.js", "digipos-cvm.js", "digipos-kunj.js","digipos-site.js","digipos-xd.js","digipos-sso.js","digipos-nav.js","digipos-cuan.js","digipos-bio.js","digipos-hq.js","top100.js","digipos-hqtab.js","digipos-pastel.js","digipos-tj.js", "digipos-simple.js","digipos-titip.js","digipos-bc.js","qr.js","digipos-so.js","status.json","ui.css","tabgroup.js","favicon.svg","favicon.ico","icon-maskable-192.png","logo-symbol.svg","logo-h.svg","logo-h-dark.svg", "digipos-x.js","data-tap.js","data-tap-pj.js","data-tap-mx.js", "icon-maskable.png",
+ "icon-192.png", "icon-512.png", "logo-rohil.svg", "nav.js", "arsip.js", "arsip/index.json", "penjualan-x.js","penjualan-tgt.js","penjualan-tg.js","data-tap-tg.js", "digipos-cvm.js", "digipos-kunj.js","digipos-site.js","digipos-xd.js","digipos-sso.js","digipos-nav.js","digipos-cuan.js","digipos-bio.js","digipos-hq.js","top100.js","digipos-hqtab.js","digipos-pastel.js","digipos-tj.js", "digipos-simple.js","digipos-titip.js","digipos-bc.js","qr.js","digipos-so.js","status.json","ui.css","tabgroup.js","favicon.svg","favicon.ico","icon-maskable-192.png","logo-symbol.svg","logo-h.svg","logo-h-dark.svg", "digipos-x.js","data-tap.js","data-tap-pj.js","data-tap-mx.js", "icon-maskable.png",
  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
  "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",

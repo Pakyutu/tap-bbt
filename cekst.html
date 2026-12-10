@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="id"><head><meta charset="utf-8"><script src="arsip.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cek WL vs ST</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;b
 <div class="card" id="c1"><h2>Cek SN</h2><textarea id="c1i" rows="2" inputmode="numeric" placeholder="Tempel 1 atau beberapa SN" style="width:100%;font:600 15px ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--soft);color:var(--tx);resize:vertical"></textarea><div class="row"><button class="btn" id="c1b" style="flex:1">Cek</button><button class="btn s" id="c1x">Hapus</button></div><div id="c1r"></div></div>
 <div id="res"></div>
 </div>
-<script src="cekst-data.js"></script><script src="wl-tap.js"></script>
+<script src="cekst-data.js"></script><script>window.ARS&&ARS.p("CK")</script><script src="wl-tap.js"></script><script>window.ARS&&ARS.p("WLT")</script>
 <script>
 const $=i=>document.getElementById(i),nf=v=>Math.round(v).toLocaleString('id-ID'),pc=(a,b)=>b?Math.round(a/b*100):0,esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const col=p=>p>=90?'var(--ok)':p>=75?'var(--wn)':'var(--ac)',tg=d=>{const x=new Date(d+'T00:00:00');return x.getDate()+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][x.getMonth()]};
