@@ -120,3 +120,13 @@ body .bi-ch button.on .mu{background:rgba(255,255,255,.25);color:#fff;opacity:1}
 body .bi-ch.bi-s button{background:transparent;border:1px solid var(--bd);border-radius:99px;padding:4px 11px;font-weight:500;box-shadow:none}
 body .bi-ch.bi-s button.on{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:none}
 body .bi-ch.bi-s .mu{background:none;padding:0}
+
+/* Kartu dilipat (fold.js) */
+details.fd{margin:0 0 12px}
+details.fd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-radius:14px;background:var(--card);border:1px solid var(--bd);font-weight:700;font-size:14px;color:var(--tx);-webkit-tap-highlight-color:transparent}
+details.fd>summary::-webkit-details-marker{display:none}
+details.fd>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);margin-right:3px;transition:transform .2s}
+details.fd[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+details.fd[open]>summary::after{transform:rotate(-135deg)}
+details.fd>.card{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+details.fd>.card>h3:first-child{display:none}

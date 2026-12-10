@@ -40,7 +40,6 @@ const CV={"d":30,"g":["CVM","Super Seru","Comsak","Hot Promo","Biometrik","Renew
     const A=agg(O,gi),gp=A[2]-A[1];
     return (typeof fbar==='function'?fbar():'')+`
       <div class="kpi">${kp}</div><div class="cg">${G.map((g,i)=>`<button data-cg="${i}" class="${i===gi?'on':''}">${g}</button>`).join('')}</div>
-      <div class="note">${G[gi]}: ${nf(A[2])} vs ${nf(A[1])} → <b>${sg(gp)} (${pf(pc(A[2],A[1]))})</b>. ${down.length} outlet turun, <b>${stop.length} outlet Okt ada tapi Nov masih 0</b>.</div>
       ${grp(O,'sf','SF')}${grp(O,'kec','Kecamatan')}
       <div class="card tw cvx" style="margin-top:12px"><h3>Outlet turun terdalam · ${G[gi]}</h3><table><tr><th style="text-align:left">Outlet</th><th style="text-align:left">SF</th><th>PJP</th><th>${CC.dd&&CC.dd[gi]?'Okt (periode sama)':(CC.d>=30?'Okt full':'1–'+CC.d+' Okt')}</th><th>${CC.dd&&CC.dd[gi]?'Nov '+CC.dd[gi]:'1–'+CC.d+' Nov'}</th><th>Gap</th></tr>${tl||'<tr><td colspan="6">Tidak ada outlet turun.</td></tr>'}</table></div>`+detCard()};
   document.addEventListener('click',e=>{const c=e.target.closest('[data-cg]');if(c){gi=+c.dataset.cg;try{localStorage.setItem('cvm_g',gi)}catch(_){}draw();const f2=document.getElementById('cvf');if(f2)f2.value=df}});

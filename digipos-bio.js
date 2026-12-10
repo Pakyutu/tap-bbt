@@ -47,7 +47,7 @@
       <div class="sub">${nf(LA.length)} outlet${LA.length>LL.length?` · tampil ${nf(LL.length)}`:''} · ${es(cu())} ${nf(LT.nv)} · Gap <span class="${LT.nv-LT.o<0?'dn':'up'}">${LT.nv-LT.o>0?'+':''}${nf(LT.nv-LT.o)}</span></div>
       <table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>Okt full</th><th>Okt</th><th>Nov</th><th>Gap</th><th>MoM</th></tr>${ol||'<tr><td colspan="7" class="mu" style="text-align:center;padding:14px">Tidak ada outlet yang cocok</td></tr>'}</table>
       ${LA.length>LL.length?`<div class="bi-ch" style="justify-content:center"><button data-bil="100">Tampilkan 100 lagi</button><button data-bil="all">Tampilkan semua (${nf(LA.length)})</button></div>`:''}</div>
-      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20 Nota</h3><div class="sub">Data ${D.FR.d} ${es(cu())}</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
+      ${FR.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>FR Biometric · Top 20</h3><div class="sub">Data ${D.FR.d} ${es(cu())}</div><table class="bi-t"><tr><th>#</th><th class="l">Outlet</th><th>FR</th><th>Status</th></tr>${fr}</table></div>`:''}`};
   const FN={Jan:'Januari',Feb:'Februari',Mar:'Maret',Apr:'April',Mei:'Mei',Jun:'Juni',Jul:'Juli',Agu:'Agustus',Sep:'September',Okt:'Oktober',Nov:'November',Des:'Desember'};
   R.bio=function(){const c=cu(),q=pv();return _bio().replace(/Oktober|\bOkt\b|\bNov\b/g,m=>m==='Oktober'?FN[q]:m==='Okt'?q:c)};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-bim],[data-bis],[data-bil]');if(!b)return;

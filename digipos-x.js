@@ -37,11 +37,10 @@ const RXT={"BAA":{"21":{"B":[["TAP BAGAN SIAPI-API",475.0,20.56,81.0,303.0,14.8,
     const T=C.find(r=>/^TAP/.test(r[0])),neg=K.filter(r=>r[12]<0),negS=neg.reduce((t,r)=>t+r[12],0);
     const worse=pd?K.filter(r=>Pm[r[0]]&&r[10]<Pm[r[0]][10]-0.05).map(r=>tc(r[0])):[];
     return `<div class="card tw" style="margin-top:14px"><h3>Redeem vs ST VF Reguler</h3>
-      <div class="sub">Cutoff <b>${d} Nov</b>${pd?` · ▲▼ = MoM dibanding laporan ${pd} Nov`:''}.</div>
+      <div class="sub">Data s/d <b>${d} Nov</b></div>
       <div class="seg" style="margin:6px 0 10px">${VL.map(([k,t])=>`<button class="${(window.__rvv||'R')===k?'on':''}" onclick="window.__rvv='${k}';draw()">${t}</button>`).join('')}</div>
       ${(window.__rvv||'R')!=='R'?varCard(d,window.__rvv,sel):`<table class="rv"><tr><th style="text-align:left">Kecamatan</th><th>Redeem MTD</th><th>MoM</th><th>Gap</th><th>ST MTD</th><th>MoM</th><th>Gap</th><th>Rasio ST/VFR</th></tr>${rows}</table>
-      <h3 style="margin-top:14px">Gap ST VF Reguler per kecamatan</h3><div class="rvb">${bars}</div>`}
-      <div class="note" style="margin-top:12px">Gap ST TAP <b>${sg(T[12])}</b>. Kecamatan minus: ${neg.map(r=>`<b>${tc(r[0])}</b> (${sg(r[12])})`).join(', ')}, total ${sg(negS)}.${worse.length?` Makin turun sejak ${pd} Nov: <b>${worse.join(', ')}</b>.`:''}</div></div>`;
+      <h3 style="margin-top:14px">Gap ST VF Reguler per kecamatan</h3><div class="rvb">${bars}</div>`}</div>`;
   }
   if(typeof R!=='undefined'&&R.tem){const oT=R.tem;R.tem=function(){const h=oT.apply(this,arguments);try{
     if(!Object.keys(RVx).length)return h;

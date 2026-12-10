@@ -29,7 +29,7 @@
     const cnt=k=>all.filter(r=>r.t.some(x=>x[0].startsWith(k))).length;
     const allSF=[...new Set(O.map(o=>o.sf))].sort();
     let h=`<div class="kj-top"><select id="kjh">${HR.slice(1).map(d=>`<option${d===hari?' selected':''}>${d}</option>`).join('')}</select><select id="kjs"><option value="">Semua SF</option>${allSF.map(s=>`<option value="${es(s)}"${s===ksf?' selected':''}>${es(s)}</option>`).join('')}</select></div>
-      <div class="note">Rute PJP hari <b>${hari}</b>: ${all.length} outlet, <b>${need.length}</b> perlu dikejar.</div>
+      <div class="sub">${hari} · ${all.length} outlet · <b>${need.length}</b> perlu dikejar</div>
       <div class="kj-sum"><span>VF Reg belum OA: <b>${cnt('VF Reg')}</b></span><span>VF By.U belum OA: <b>${cnt('VF By.U')}</b></span><span>SA Simpati belum OA: <b>${cnt('SA Simpati')}</b></span><span>SA By.U belum OA: <b>${cnt('SA By.U')}</b></span><span>Belum Klik Misi Reg: <b>${cnt('Klik Misi Reg')}</b></span><span>Belum Klik Misi By.U: <b>${cnt('Klik Misi By.U')}</b></span><span>CVM Nov 0: <b>${cnt('CVM Nov 0')}</b></span></div>`;
     if(!sfs.length)h+='<div class="card" style="margin-top:12px">Tidak ada outlet PJP di hari ini untuk filter yang dipilih.</div>';
     sfs.forEach((sf,ix)=>{const a=by[sf],n=a.filter(r=>r.t.length).length;
@@ -44,7 +44,7 @@
   if(R.ring&&D.FR){const oR=R.ring;R.ring=function(){const h=oR.apply(this,arguments);if(st.prod!=='VF')return h;
     const rs=D.FR.rows.map(r=>{const o=O.find(x=>x.id===r[0]);return{id:r[0],nm:o?o.nm:r[1],sf:o?o.sf:tc(r[2]),fr:r[4],a:r[5]}}).filter(r=>(!st.sf||r.sf===st.sf));
     const ak=rs.filter(r=>r.a).length,tot=rs.reduce((t,r)=>t+r.fr,0),no=rs.filter(r=>!r.a);
-    return h+`<div class="card tw" style="margin-top:14px"><h3>FR Biometric · outlet Top 20 Nota</h3><div class="sub">Update ${D.FR.d} Nov</div>
+    return h+`<div class="card tw" style="margin-top:14px"><h3>FR Biometric · Top 20</h3><div class="sub">Update ${D.FR.d} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+(D.VER||'').slice(5,7)-1]||''}</div>
       <table><tr><th style="text-align:left">Outlet</th><th style="text-align:left">SF</th><th>FR</th><th>Status</th></tr>${rs.sort((a,b)=>a.fr-b.fr).map(r=>`<tr><td style="text-align:left">${es(r.nm)}</td><td style="text-align:left">${es(tc(r.sf))}</td><td>${nf(r.fr)}</td><td>${r.a?'<span style="color:#0f8a52;font-weight:600">Aktif</span>':'<span style="color:#c8102e;font-weight:600">Belum</span>'}</td></tr>`).join('')}</table></div>`}}
   try{if(st.tab==='hari1'||st.tab==='ring')draw()}catch(e){}
 })();

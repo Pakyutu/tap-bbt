@@ -156,8 +156,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
       <div class="k"><div class="t">Stok gudang siap distribusi</div><div class="v ${bo<tk?'dn':''}">${nf(bo)}</div><div class="s">${bo>=tk?`cukup menutup kekurangan SF (sisa ${nf(bo-tk)})`:`kurang ${nf(tk-bo)} untuk menutup SF`} · stok TAP − stok SF</div></div>
       <div class="k"><div class="t">TAP total</div><div class="v">${Math.round(tDk)} HK</div><div class="s">stok ${nf(R.tap.stok)} · butuh ${nf(tNeed)}</div></div></div>
       <div class="tw"><table class="xk-vt xs-t"><tr><th style="text-align:left">Petugas</th><th class="xs-h">Laju/HK</th><th>Stok SF</th><th class="xs-h">Butuh ${MINHK} HK</th><th>HK</th><th>Tambah</th><th>Status</th></tr>${tr}</table></div>
-      <div class="kpl"><span><i style="background:#0f8a52"></i>Aman ≥${MINHK} HK</span><span><i style="background:#e08a00"></i>Waspada 7–${MINHK-1} HK</span><span><i style="background:#c8102e"></i>Kritis &lt;7 HK</span><span>Garis tipis = batas ${MINHK} HK</span></div>
-      ${crit.length?`<div class="note" style="margin-top:10px">⚠️ Prioritas isi stok: ${crit.slice(0,5).map(r=>`<b>${es(tc(r.nm))}</b> (+${nf(-r.gap)})`).join(', ')}.</div>`:''}</div>`;
+      <div class="kpl"><span><i style="background:#0f8a52"></i>Aman ≥${MINHK} HK</span><span><i style="background:#e08a00"></i>Waspada 7–${MINHK-1} HK</span><span><i style="background:#c8102e"></i>Kritis &lt;7 HK</span><span>Garis tipis = batas ${MINHK} HK</span></div></div>`;
   }
   const st2=document.createElement('style');st2.textContent=`
 .xs-seg button{padding:5px 12px}.xs-mx td.mx{text-align:center;border-radius:6px;padding:5px 3px;line-height:1.15;min-width:58px}.xs-mx td.mx b{display:block;font-size:13px}.xs-mx td.mx small{display:block;font-size:10.5px;opacity:.9;white-space:nowrap}.xs-mx td.mx.k4{background:rgba(15,138,82,.12)}.xs-mx td.mx.k2{background:rgba(224,138,0,.16)}.xs-mx td.mx.k1{background:rgba(200,16,46,.14)}.xs-mx td.mx.k1 small{color:#c8102e;font-weight:600}.xs-mx td.mx.k0{color:var(--mu)}.xs-mx{border-collapse:separate;border-spacing:2px}.xs-s{display:none}.xs-t td,.xs-t th{white-space:nowrap}
@@ -209,8 +208,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
       <div class="k"><div class="t">Status SURYA "Kurang"</div><div class="v ${srt?'dn':''}">${srt}</div><div class="s">dari ${V.rows.length} sel (stok &lt; target 1 hari)</div></div></div>
       <div class="tw"><table class="xk-vt xs-mx"><tr><th style="text-align:left">SF</th>${VL.map(v=>`<th>${vn(v)}</th>`).join('')}<th>Tambah</th></tr>${tr}
       <tr class="tot"><td style="text-align:left"><b>Total</b></td>${tot.map(t=>`<td><b>${t?'+'+nf(t):'–'}</b></td>`).join('')}<td class="dn"><b>+${nf(TT)}</b></td></tr></table></div>
-      <div class="kpl"><span><i style="background:#0f8a52"></i>≥${MINHK} HK</span><span><i style="background:#e08a00"></i>7–${MINHK-1} HK</span><span><i style="background:#c8102e"></i>&lt;7 HK</span><span><i style="background:var(--mu)"></i>tidak ada kebutuhan</span></div>
-      ${top.length?`<div class="note" style="margin-top:10px">🚚 Kirim dulu: ${top.join('; ')}.</div>`:''}</div>`;
+      <div class="kpl"><span><i style="background:#0f8a52"></i>≥${MINHK} HK</span><span><i style="background:#e08a00"></i>7–${MINHK-1} HK</span><span><i style="background:#c8102e"></i>&lt;7 HK</span><span><i style="background:var(--mu)"></i>tidak ada kebutuhan</span></div></div>`;
   }
   function sgfCard(){
     const G=X.SGF;if(!G)return '';
