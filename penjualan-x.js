@@ -79,7 +79,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
       const rest=tot-topN.reduce((s,n)=>s+X.PM[n][i],0);return o+`<i style="width:${(rest/tot*100).toFixed(2)}%;background:${PAL[7]}" title="Lainnya ${Math.round(rest/tot*100)}%"></i>`};
     const stack=`<table class="xk-vt" style="width:100%;table-layout:fixed"><tr><th style="text-align:left;width:44px;padding-left:0">Bulan</th><th style="text-align:left">Porsi per petugas</th><th style="width:58px;padding-right:0">Total</th></tr>${M.map((m,i)=>`<tr><td style="text-align:left">${m}${i===NI?'*':''}</td><td><div class="xk-bar">${seg(i)}</div></td><td>${kf(X.TM[i])}</td></tr>`).join('')}</table>
       <div class="xk-lg">${topN.map((n,k)=>`<span><i style="background:${PAL[k]}"></i>${es(tc(n))}</span>`).join('')}<span><i style="background:${PAL[7]}"></i>Lainnya</span></div>`;
-    return `<div class="card xk-card" style="margin-top:14px"><div class="xk-hd"><h3>Tren bulanan per petugas · PV 2026</h3><span class="xk-tag">SURYA · cutoff ${X.cut} Nov</span></div>
+    return `<div class="card xk-card" style="margin-top:14px"><div class="xk-hd"><h3>Tren bulanan per petugas · PV 2026</h3><span class="xk-tag">cutoff ${X.cut} ${typeof bln==='function'?bln('Nov'):'Nov'}</span></div>
       <div class="tw" style="margin-top:6px"><table class="xk-hm">${th}${body}</table></div></div>
       <div class="card" style="margin-top:12px"><h3>Siapa yang menggerakkan TAP tiap bulan</h3>${stack}</div>`;
   }
@@ -110,7 +110,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
       return `<tr><td style="text-align:left">${r.k.replace('U24','Unl. 24 jam').replace('U48','Unl. 48 jam')}</td><td>${nf(r.j)}</td><td class="${g==null?'mu':g<0?'dn':'up'}">${g==null?'–':(g>0?'+':'')+g+'%'}</td><td>${nf(r.i)}</td><td class="${net<0?'dn':'up'}">${net>0?'+':net<0?'−':''}${nf(Math.abs(net))}</td>
       <td style="width:30%"><div style="display:grid;gap:3px"><div class="xk-bar"><i style="width:${r.j/mxv*100}%;background:var(--ac)"></i></div><div class="xk-bar"><i style="width:${r.i/mxv*100}%;background:var(--bar)"></i></div></div></td></tr>`}).join('');
     const drain=rv.filter(r=>r.j>500&&r.i<r.j*.2).map(r=>r.k);
-    return `<div class="card xk-card" style="margin-top:14px"><div class="xk-hd"><h3>Inject vs penjualan PV · 2026</h3><span class="xk-tag">SURYA · cutoff ${X.cut} Nov</span></div>
+    return `<div class="card xk-card" style="margin-top:14px"><div class="xk-hd"><h3>Inject vs penjualan PV · 2026</h3><span class="xk-tag">cutoff ${X.cut} ${typeof bln==='function'?bln('Nov'):'Nov'}</span></div>
       <div class="kpi"><div class="k"><div class="t">Inject 1–${X.cut} Nov</div><div class="v">${nf(X.TI[NI])}</div><div class="s">${rn.toFixed(2).replace('.',',')}× penjualan (${nf(X.TM[NI])})</div></div>
       <div class="k"><div class="t">Inject Okt</div><div class="v">${nf(X.TI[ok])}</div><div class="s">${ri.toFixed(2).replace('.',',')}× penjualan Okt (${nf(X.TM[ok])})</div></div>
       <div class="k"><div class="t">Selisih kumulatif Jan–Okt</div><div class="v ${gap>0?'':'dn'}">${gap>0?'+':'−'}${nf(Math.abs(gap))}</div><div class="s">inject − penjualan</div></div></div>
@@ -234,7 +234,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
     if(old)old.outerHTML=h;else ps.insertAdjacentHTML('afterbegin',h);const ov=document.getElementById('xsohv');if(ov)ov.remove();const om=document.getElementById('xsohm');if(om)om.remove();const og=document.getElementById('xsgf');if(og)og.remove();document.getElementById('xsoh').insertAdjacentHTML('afterend',sohMx()+((sohP==='PV'?sohVal():'')+sgfCard()))}
   document.addEventListener('click',e=>{const b=e.target.closest('#xsoh [data-sp]');if(b){sohP=b.dataset.sp;putSoh()}const m=e.target.closest('#xsohm [data-mb]');if(m){mxB=m.dataset.mb;const o=document.getElementById('xsohm');if(o)o.outerHTML=sohMx()}});
   const oPet=window.rPet,oStok=window.rStok;
-  const bbBar=()=>{const c=(typeof BB!=='undefined')&&BB[S.prod];return c?`<div class="note" style="margin-bottom:10px">📌 <b>Catatan khusus:</b> ${c.ket}</div>`:''};
+  const bbBar=()=>{return '';const c=(typeof BB!=='undefined')&&BB[S.prod];return c?`<div class="note" style="margin-bottom:10px">📌 <b>Catatan khusus:</b> ${c.ket}</div>`:''};
   if(typeof oPet==='function')window.rPet=function(){oPet.apply(this,arguments);try{const pp=document.getElementById('p-pet');pp.insertAdjacentHTML('afterbegin',bbBar());if(S.prod==='PV')pp.insertAdjacentHTML('beforeend',petTrend())}catch(e){console.error(e)}};
   if(typeof oStok==='function')window.rStok=function(){oStok.apply(this,arguments);try{document.getElementById('p-stok').insertAdjacentHTML('beforeend',injCard());putSoh()}catch(e){console.error(e)}};
   try{rPet()}catch(e){}
