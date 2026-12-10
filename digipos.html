@@ -186,7 +186,7 @@ fill($("fkec"),"Semua kecamatan",KEC);fill($("fsf"),"Semua SF",SF);fill($("fpjp"
 try{const s=JSON.parse(localStorage.getItem("vfbbt")||"{}");Object.assign(st,s)}catch(e){}if(st.tab==="tem")st.tab="ring";
 function save(){try{localStorage.setItem("vfbbt",JSON.stringify({prod:st.prod,kec:st.kec,sf:st.sf,pjp:st.pjp,tab:st.tab}))}catch(e){}}
 function sel(){return O.filter(o=>(!st.kec||o.kec===st.kec)&&(!st.sf||o.sf===st.sf)&&(!st.pjp||o.pjp===st.pjp)&&(!st.top||!TOPT.includes(st.tab)||top20().has(String(o.id))===(st.top==="1")))}
-const TOPT=["out","cvm","bio","tj"];
+const TOPT=["out","osk","cvm","bio","tj"];
 function fbar(){const c=(a,k,v,l)=>`<button data-${k}="${v}" class="${a===v?"on":""}">${l}</button>`;return `<div class="fbar"><div class="fg"><span>Outlet</span><div class="fc">${c(st.top,"fbt","","Semua")+c(st.top,"fbt","1","Top 20")+c(st.top,"fbt","0","Reguler")}</div></div><div class="fg"><span>Urutan</span><div class="fc">${c(st.ord,"fbo","","Default")+c(st.ord,"fbo","max","Terbesar")+c(st.ord,"fbo","min","Terkecil")}</div></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fbt],[data-fbo]");if(!b)return;if(b.dataset.fbt!==undefined)st.top=b.dataset.fbt;else st.ord=b.dataset.fbo;st.pg=0;draw()});
 function top20(){return new Set((((D.FR||{}).rows)||[]).map(r=>String(r[0])))}
