@@ -48,6 +48,13 @@
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
       st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
       so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
+    stb:{ik:'🤖',nm:'ST Bot',nosub:1,src:'ST Digipos Bot',sub:'',
+      cols:[['ST PV',x=>`<b>${nf(x[0])}</b>`],['ST SA',x=>nf(x[1])],['Terakhir',x=>x[2]?x[2]+' Des':'–',{hm:1}]],
+      kpi:L=>{const pv=L.reduce((a,x)=>a+x[0],0),sa=L.reduce((a,x)=>a+x[1],0);return [['Outlet ST',nf(L.length),'ada ST'],['ST PV',nf(pv),'pcs'],['ST SA',nf(sa),'pcs'],['Aktif PV ≥40',nf(L.filter(x=>x[0]>=40).length),`${pc(L.filter(x=>x[0]>=40).length,L.length)}%`]]},
+      sf:[['Outlet',a=>a.length],['PV',a=>nf(a.reduce((s,x)=>s+x[0],0))],['SA',a=>nf(a.reduce((s,x)=>s+x[1],0))],['Aktif PV',a=>a.filter(x=>x[0]>=40).length],['Aktif SA',a=>a.filter(x=>x[1]>=5).length]],
+      sfk:a=>a.reduce((s,x)=>s+x[0],0),
+      st:[['all','Semua',x=>true],['pv','PV ≥ 40',x=>x[0]>=40],['pvl','PV < 40',x=>x[0]<40],['sa','SA ≥ 5',x=>x[1]>=5],['sa0','Ada SA',x=>x[1]>0]],
+      so:[['pv','ST PV',x=>x[0],-1],['sa','ST SA',x=>x[1],-1],['tg','Terakhir',x=>+x[2]||0,-1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
