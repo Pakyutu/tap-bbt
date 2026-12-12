@@ -2,7 +2,7 @@
 - Setiap update data dashboard, perbarui juga tanggal di `status.json` (ditampilkan di menu utama sebagai Status data).
 - Naikkan versi cache `V` di `sw.js` tiap deploy.
 - Cek WL vs ST: data dari `tools/cekst_build.py --wl WL.xlsx [--add WL_baru.xlsx ...] [--byu WL_SA_BYU.xlsx] --pv raw_st_pv*.xlsx --sa raw_st_sp*.xlsx` -> `cekst-data.js`, update juga status.json. `--add` = WL dropingan format baru (sheet VF/SA/WL Return): SN return dikeluarkan dari VF NOV, SN baru ditambah/ganti SF.
-- ST Digipos: `python3 tools/st_digipos.py <ST_DIGIPOS.xlsx>` (update kolom vr/vb/ss/sb D.O di digipos.html), lalu ganti label "update DD Nov" + D.VER.
+- ST (SUMBER UTAMA, keputusan pengguna 12 Des): SURYA menu "ST Digipos per RS" (monitoring-st-digipos, klik + di kolom ST PV & ST SA untuk rincian Reg/By.U; rincian per ID lewat endpoint JSON `&st_cutoff=..&rs_products[]=` maks 25 ID/permintaan) -> teks `id,pv_reg,pv_byu,sa_simpati,sa_byu;...` -> `python3 tools/st_surya.py <data.txt>` (BBT D.O + BAA/UJT data-tap.js; outlet tak ada = 0). Jangan pakai file ST_DIGIPOS/Monitoring ST Product lagi kecuali diminta. Dulu: `python3 tools/st_digipos.py <ST_DIGIPOS.xlsx>` (update kolom vr/vb/ss/sb D.O di digipos.html), lalu ganti label "update DD Nov" + D.VER.
 - MoM Sales Tap (paste SURYA): `python3 tools/surya_mom.py <paste.txt> PV|SA <hari>`.
 - Stock on Hand (paste SURYA): `python3 tools/surya_soh.py <paste.txt> PV|SA <hari_MTD> <hari_paste>`.
 - Revenue Telkomsel per site (Monitoring Performance Region SUMBAGTENG): `python3 tools/site_rev.py <file.xlsx> "DD Nov"` (tanggal = Data Update di sheet SITE LEVEL).
