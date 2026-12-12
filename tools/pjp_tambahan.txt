@@ -1,0 +1,14 @@
+# Outlet PJP baru dari SURYA ST Digipos per RS yang belum ada di master (ID|Nama|TAP|SF|Hari PJP|Kecamatan). Dipakai tools/st_surya.py (ditambahkan kalau belum ada di master).
+1201154677|Hadinata Ponsel|UJT|Roy Hardian Surya|Rabu|Bangko Pusako
+1201156465|Legend Ponsel|BBT|Khoirul Ihsan Harahap|Kamis|Bagansinembah
+1201150482|Aisyaa Cell|BAA|Wahyu Mahardika|Senin|Sinaboi
+1201151673|Arya Gadget|UJT|Irhamsyah|Rabu|Pujud
+1201155413|Rendra|BAA|Wahyu Mahardika|Jumat|Pekaitan
+1201156032|Rama Cell|BAA|Wahyu Mahardika|Selasa|Sinaboi
+1201156250|Agnes Celuller|BBT|Rio Pranata Dani|Senin|Bagansinembah
+1201155614|Amanda Cell|BBT|Teguh Ariwibowo|Jumat|Kubu Babussalam
+1201154468|Beni Ponsel|BBT|Mulkan Azhar|Rabu|Balai Jaya
+1201155608|Eva Konter|BBT|Teguh Ariwibowo|Rabu|Kubu Babussalam
+1201155288|Ica Ponsel|BBT|Afif Alwan Syahridho|Senin|Balai Jaya
+1201155613|Selly|BAA|Wahyu Mahardika|Rabu|Bangko
+1201156707|Arif|BAA|Suhendro|Selasa|Bangko
