@@ -21,6 +21,10 @@ def main(argv):
             v=build(k,E[p])
             (D['P'].setdefault(K,{}) if k=='BBT' else J[k].setdefault('P',{}).setdefault(K,{}))[DAY]=v
         print(K,{k:(build(k,E[p])['tap']['mtd'],len(build(k,E[p])['rows'])) for k in TAPN})
+    # buang sisa hari bulan lalu (kunci hari > hari terbaru) supaya 'hari terakhir' = hari data terbaru
+    for PP in [D['P']]+[J[k].get('P',{}) for k in ('BAA','UJT')]:
+        for K in PP:
+            for h in [h for h in PP[K] if int(h)>int(DAY)]:del PP[K][h]
     open('penjualan.html','w').write(s[:i]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[i+e:])
     open(fp,'w').write(t[:j]+json.dumps(J,ensure_ascii=False,separators=(',',':'))+t[j+e2:])
 if __name__=='__main__':main(sys.argv)

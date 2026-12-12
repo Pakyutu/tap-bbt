@@ -27,12 +27,12 @@ def main(argv):
     R=list(csv.reader(open(argv[1],encoding='utf-8-sig')));h=R[0];RW={x[1].strip():x for x in R[1:] if len(x)>2}
     it=items(h,RW['BAGAN BATU'])
     p='penjualan.html';s=open(p).read();i=s.index('const D=')+8;D,e=json.JSONDecoder().raw_decode(s[i:])
-    d=int(argv[2]);D['STK']=[x for x in D['STK'] if x['d']!=d]+[{'d':d,'items':it}];D['STK'].sort(key=lambda x:x['d'])
+    d=int(argv[2]);D['STK']=[x for x in D['STK'] if x['d']!=d]+[{'d':d,'items':it}];D['STK'].sort(key=lambda x:x['d']);D['STK']=[x for x in D['STK'] if x['d']<=d]
     s=s[:i]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[i+e:];open(p,'w').write(s)
     print(len(it),'item, total',sum(x[2] for x in it),'| snapshot',[x['d'] for x in D['STK']])
     fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data-tap-pj.js');J=json.loads(open(fp).read()[12:].rstrip().rstrip(';'))
     for k,t in (('BAA','BAGAN SIAPI-API'),('UJT','UJUNG TANJUNG')):
         if t in RW:
-            J[k]['STK']=[x for x in J[k].get('STK',[]) if x['d']!=d]+[{'d':d,'items':items(h,RW[t])}];J[k]['STK'].sort(key=lambda x:x['d']);print(k,'stok',sum(x[2] for x in J[k]['STK'][-1]['items']))
+            J[k]['STK']=[x for x in J[k].get('STK',[]) if x['d']!=d]+[{'d':d,'items':items(h,RW[t])}];J[k]['STK'].sort(key=lambda x:x['d']);J[k]['STK']=[x for x in J[k]['STK'] if x['d']<=d];print(k,'stok',sum(x[2] for x in J[k]['STK'][-1]['items']))
     open(fp,'w').write('window.TAPJ='+json.dumps(J,ensure_ascii=False,separators=(',',':'))+';\n')
 if __name__=='__main__':main(sys.argv)

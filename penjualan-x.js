@@ -128,10 +128,10 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
 
   // ===== Stock on Hand: minimal 15 hari kerja (Senin–Sabtu) =====
   const MINHK=15;
-  const hk=(d,m=10,y=2026)=>{let n=0;for(let i=1;i<=d;i++){if(new Date(y,m,i).getDay()!==0)n++}return n};
+  const hkM=()=>{try{const i=MSH.indexOf(bln('Nov'));return i<0?10:i}catch(e){return 10}};const hk=(d,m=hkM(),y=2026)=>{let n=0;for(let i=1;i<=d;i++){if(new Date(y,m,i).getDay()!==0)n++}return n};
   let sohP='PV';
   function sohCard(){
-    const P=(D.P||{})[sohP]||{};const ds=Object.keys(P).map(Number).sort((a,b)=>a-b);const d=ds[ds.length-1];
+    const P=(D.P||{})[sohP]||{};const ds=Object.keys(P).map(Number).filter(k=>!D.C||k<=D.C).sort((a,b)=>a-b);const d=ds[ds.length-1];
     if(!d)return `<div class="note">Laporan petugas ${sohP} belum ada.</div>`;
     const R=P[d],H=hk(d);
     const rows=R.rows.filter(r=>!/^(BO |DS BAGAN|HELPER)/.test(r.nm)&&(r.mtd||r.stok)).map(r=>{
@@ -150,7 +150,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
     const crit=act.filter(r=>r.stt==='crit');
     return `<div class="card xk-card" id="xsoh" style="margin-top:14px"><div class="xk-hd"><h3>Stock on Hand · minimal ${MINHK} hari kerja</h3>
       <div class="seg xs-seg">${['PV','SA'].map(p=>`<button data-sp="${p}" class="${p===sohP?'on':''}">${p}</button>`).join('')}</div></div>
-      <div class="sub">Cutoff <b>${d} Nov</b></div>
+      <div class="sub">Cutoff <b>${d} ${typeof bln==='function'?bln('Nov'):'Nov'}</b></div>
       <div class="kpi"><div class="k"><div class="t">SF di bawah ${MINHK} HK</div><div class="v ${kurang.length?'dn':''}">${kurang.length}<small style="font-size:.5em;color:var(--mu)"> / ${act.length}</small></div><div class="s">${crit.length} kritis (&lt;7 hari kerja)</div></div>
       <div class="k"><div class="t">Total harus ditambah</div><div class="v">${nf(tk)}</div><div class="s">${unit} supaya semua SF ≥ ${MINHK} HK</div></div>
       <div class="k"><div class="t">Stok gudang siap distribusi</div><div class="v ${bo<tk?'dn':''}">${nf(bo)}</div><div class="s">${bo>=tk?`cukup menutup kekurangan SF (sisa ${nf(bo-tk)})`:`kurang ${nf(tk-bo)} untuk menutup SF`} · stok TAP − stok SF</div></div>
@@ -183,7 +183,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
       <td><b>${r.dk===Infinity?'∞':r.dk<10?r.dk.toFixed(1).replace('.',','):Math.round(r.dk)}</b></td><td class="${r.gap<0?'dn':''}">${r.gap<0?'+'+nf(-r.gap):'–'}</td><td><span class="xs-st ${lab[r.stt][1]}">${lab[r.stt][0]}</span></td></tr>`).join('');
     const crit=rows.filter(r=>r.stt==='crit');
     return `<div class="card" id="xsohv" style="margin-top:12px"><h3>Stock on Hand per validity · VF</h3>
-      <div class="sub">Stock Gudang ${L.d} Nov</div>
+      <div class="sub">Stock Gudang ${L.d} ${typeof bln==='function'?bln('Nov'):'Nov'}</div>
       <div class="tw"><table class="xk-vt xs-t"><tr><th style="text-align:left">Validity</th><th class="xs-h">Jual 1–${X.SV.d}</th><th class="xs-h">Laju/HK</th><th>Stok</th><th>HK</th><th>Tambah</th><th>Status</th></tr>${tr}
       <tr><td style="text-align:left"><b>Segel</b><div class="mu" style="font-size:11px">Reg ${nf(seg.r)} · byU ${nf(seg.b)}</div></td><td class="xs-h">–</td><td class="xs-h">–</td><td>${nf(segT)}</td><td>–</td><td>–</td><td><span class="xs-st k0">Cadangan</span></td></tr></table></div>
       <div class="${kur.length?'note':'sub'}" style="margin-top:10px">${kur.length?`Kurang dari ${MINHK} HK: ${kur.map(r=>`<b>${nm(r.k)}</b> (+${nf(-r.gap)})`).join(', ')}. Total ${nf(tk)} pcs. Stok segel ${nf(segT)} ${segT>=tk?'<b>cukup</b> untuk di-inject menutup semuanya':`<b>kurang ${nf(tk-segT)}</b>, perlu tambah order`}.`:`✅ Di level TAP (gudang + SF) semua validity sudah ≥ ${MINHK} hari kerja. Yang kurang ada di tangan SF, lihat tabel per petugas di atas.`}${crit.length?` Prioritas inject: <b>${crit.map(r=>nm(r.k)).join(', ')}</b>.`:''}</div></div>`;
@@ -202,7 +202,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
     const top=SF.filter(r=>r.add).slice(0,3).map(r=>{const w=r.cs.map((c,i)=>c&&c.add?`${vs(VL[i])} ${nf(c.add)}`:'').filter(Boolean).join(', ');return `<b>${es(tc(r.sf))}</b> (${w})`});
     const srt=V.rows.filter(r=>r[7]==='KURANG').length;
     return `<div class="card" id="xsohm" style="margin-top:12px"><div class="xk-hd"><h3>Stock on Hand per SF × ${isSA?'paket · SA':'validity · PV Reguler'}</h3>${isSA?'<span class="xk-tag">target SA belum diatur di SURYA · pakai laju jual</span>':`<div class="seg xs-seg"><button data-mb="tg" class="${mxB==='tg'?'on':''}">Target SURYA</button><button data-mb="act" class="${mxB==='act'?'on':''}">Laju jual</button></div>`}</div>
-      <div class="sub">Stock on Hand ${V.d} Nov</div>
+      <div class="sub">Stock on Hand ${V.d} ${typeof bln==='function'?bln('Nov'):'Nov'}</div>
       <div class="kpi"><div class="k"><div class="t">Total kirim ke SF</div><div class="v">${nf(TT)}</div><div class="s">pcs supaya semua sel ≥ ${MINHK} HK</div></div>
       <div class="k"><div class="t">Paling banyak dibutuhkan</div><div class="v">${(i=>vn(VL[i]))(tot.indexOf(Math.max(...tot)))}</div><div class="s">${nf(Math.max(...tot))} pcs</div></div>
       <div class="k"><div class="t">Status SURYA "Kurang"</div><div class="v ${srt?'dn':''}">${srt}</div><div class="s">dari ${V.rows.length} sel (stok &lt; target 1 hari)</div></div></div>
@@ -220,8 +220,8 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
     const td=(r,g,cls)=>`<td class="${cls||''}" title="${es((r.det[g]||[]).join(' · '))}">${r.t[g]?nf(r.t[g]):'<span class="mu">–</span>'}</td>`;
     const T=k=>L.reduce((a,r)=>a+r.t[k],0);
     const tr=L.map(r=>{const k=kur[r.sf];return `<tr><td style="text-align:left"><span class="xs-f">${es(tc(r.sf))}</span><span class="xs-s">${es(tc(r.sf).split(' ').slice(0,2).join(' '))}</span></td>${td(r,'pv')}<td class="${k?'dn':'mu'}">${k?'+'+nf(k):'–'}</td>${td(r,'by')}${td(r,'sa')}${td(r,'sab')}<td><b>${nf(r.tot)}</b></td></tr>`}).join('');
-    return `<div class="card" id="xsgf" style="margin-top:12px"><div class="xk-hd"><h3>Stok lengkap per SF · PV, ByU, SA</h3><span class="xk-tag">SURYA Stock Gudang SF · ${G.d} Nov</span></div>
-      <div class="sub">${X.SOHV?'Stock on Hand '+X.SOHV.d+' Nov':''}</div>
+    return `<div class="card" id="xsgf" style="margin-top:12px"><div class="xk-hd"><h3>Stok lengkap per SF · PV, ByU, SA</h3><span class="xk-tag">SURYA Stock Gudang SF · ${G.d} ${typeof bln==='function'?bln('Nov'):'Nov'}</span></div>
+      <div class="sub">${X.SOHV?'Stock on Hand '+X.SOHV.d+' '+(typeof bln==='function'?bln('Nov'):'Nov'):''}</div>
       ${bo?`<div class="kpi"><div class="k"><div class="t">Gudang · PV segel</div><div class="v">${nf(bo.t.pvs)}</div><div class="s">BO Bagan Batu</div></div><div class="k"><div class="t">Gudang · ByU segel</div><div class="v">${nf(bo.t.bys)}</div><div class="s">BO Bagan Batu</div></div><div class="k"><div class="t">PV inject di SF</div><div class="v">${nf(T('pv'))}</div><div class="s">ByU ${nf(T('by'))} · SA ${nf(T('sa')+T('sab'))}</div></div></div>`:''}
       <div class="tw"><table class="xk-vt xs-mx"><tr><th style="text-align:left">SF</th><th>PV Reg</th><th>Kurang PV</th><th>ByU</th><th>SA</th><th>SA ByU</th><th>Total</th></tr>${tr}
       <tr class="tot"><td style="text-align:left"><b>Total SF</b></td><td><b>${nf(T('pv'))}</b></td><td class="dn"><b>+${nf(Object.values(kur).reduce((a,b)=>a+b,0))}</b></td><td><b>${nf(T('by'))}</b></td><td><b>${nf(T('sa'))}</b></td><td><b>${nf(T('sab'))}</b></td><td><b>${nf(L.reduce((a,r)=>a+r.tot,0))}</b></td></tr></table></div>
