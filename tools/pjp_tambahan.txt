@@ -1,14 +1,14 @@
 # Outlet PJP baru dari SURYA ST Digipos per RS yang belum ada di master (ID|Nama|TAP|SF|Hari PJP|Kecamatan). Dipakai tools/st_surya.py (ditambahkan kalau belum ada di master).
-1201154677|Hadinata Ponsel|UJT|Roy Hardian Surya|Rabu|Bangko Pusako
-1201156465|Legend Ponsel|BBT|Khoirul Ihsan Harahap|Kamis|Bagansinembah
-1201150482|Aisyaa Cell|BAA|Wahyu Mahardika|Senin|Sinaboi
-1201151673|Arya Gadget|UJT|Irhamsyah|Rabu|Pujud
-1201155413|Rendra|BAA|Wahyu Mahardika|Jumat|Pekaitan
-1201156032|Rama Cell|BAA|Wahyu Mahardika|Selasa|Sinaboi
-1201156250|Agnes Celuller|BBT|Rio Pranata Dani|Senin|Bagansinembah
-1201155614|Amanda Cell|BBT|Teguh Ariwibowo|Jumat|Kubu Babussalam
-1201154468|Beni Ponsel|BBT|Mulkan Azhar|Rabu|Balai Jaya
-1201155608|Eva Konter|BBT|Teguh Ariwibowo|Rabu|Kubu Babussalam
-1201155288|Ica Ponsel|BBT|Afif Alwan Syahridho|Senin|Balai Jaya
-1201155613|Selly|BAA|Wahyu Mahardika|Rabu|Bangko
-1201156707|Arif|BAA|Suhendro|Selasa|Bangko
+1201154677|Hadinata Ponsel|UJT|Roy Hardian Surya|Rabu|Bangko Pusako|6281335167649|VINACOMEL2|1.85465997|100.86474515
+1201156465|Legend Ponsel|BBT|Khoirul Ihsan Harahap|Kamis|Bagansinembah|6285148111380|HASRIANI09|1.67143005|100.44762756
+1201150482|Aisyaa Cell|BAA|Wahyu Mahardika|Senin|Sinaboi|6282373405288|NORHANI23|2.2820056|101.01924388
+1201151673|Arya Gadget|UJT|Irhamsyah|Rabu|Pujud|6285374491212|GUNAWAN099|1.43442167|100.646225
+1201155413|Rendra|BAA|Wahyu Mahardika|Jumat|Pekaitan|6282172809991|RENDRA9991|2.15982136|100.80706271
+1201156032|Rama Cell|BAA|Wahyu Mahardika|Selasa|Sinaboi|6282164632262|SYAH122000|2.2637087|100.8973561
+1201156250|Agnes Celuller|BBT|Rio Pranata Dani|Senin|Bagansinembah|6285246578805|AGNES1210|1.67076975|100.44688535
+1201155614|Amanda Cell|BBT|Teguh Ariwibowo|Jumat|Kubu Babussalam|6282371958087|AMANDA012|2.03762425|100.62948097
+1201154468|Beni Ponsel|BBT|Mulkan Azhar|Rabu|Balai Jaya|6282211314948|DARWIN97|1.68068945|100.73773904
+1201155608|Eva Konter|BBT|Teguh Ariwibowo|Rabu|Kubu Babussalam|6282268851913|EVA00|2.06331|100.65454667
+1201155288|Ica Ponsel|BBT|Afif Alwan Syahridho|Senin|Balai Jaya|6281276959353|NIRA93|1.6989154|100.681409
+1201155613|Selly|BAA|Wahyu Mahardika|Rabu|Bangko|6282283831799|SELLY2452|2.1617482|100.80805027
+1201156707|Arif|BAA|Suhendro|Selasa|Bangko|6282296145390|ARIEF96|2.05635833|100.87316

@@ -14,9 +14,15 @@ def main(argv):
     f='digipos.html';s=open(f).read();a=s.find('const D=')+8;D,e=json.JSONDecoder().raw_decode(s[a:])
     tp=open('data-tap.js').read();TD=json.loads(tp[len('window.TAPD='):tp.rindex(';')])
     ada={o[0] for o in D['O']}|{o[0] for x in TD.values() for o in x['O']}
-    for i,nm,t,sf,hr,kc in P:
-        if i in ada:continue
-        (D['O'] if t=='BBT' else TD[t]['O']).append([i,nm,'',hr,sf,kc,0,0,0,0]);print('tambah',t,nm)
+    for i,nm,t,sf,hr,kc,*ex in P:
+        ph=ex[0] if ex else '';lg=ex[1] if len(ex)>1 else ''
+        if i in ada:
+            for o in D['O']+[o for x in TD.values() for o in x['O']]:
+                if o[0]==i and not o[2]:o[2]=ph
+            if lg:(D if t=='BBT' else TD[t]).setdefault('U',{}).setdefault(i,lg)
+            continue
+        (D['O'] if t=='BBT' else TD[t]['O']).append([i,nm,ph,hr,sf,kc,0,0,0,0]);print('tambah',t,nm)
+        if lg:(D if t=='BBT' else TD[t]).setdefault('U',{})[i]=lg
     old=[sum(o[k] for o in D['O']) for k in (6,7,8,9)]
     for o in D['O']:o[6:10]=M.get(o[0],[0,0,0,0]);o[10:]=[U[o[0]]] if U.get(o[0]) else []
     open(f,'w').write(s[:a]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[a+e:])
