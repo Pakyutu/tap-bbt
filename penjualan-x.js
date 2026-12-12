@@ -131,7 +131,7 @@ const X={"cut": 30, "mon": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ag
   const hkM=()=>{try{const i=MSH.indexOf(bln('Nov'));return i<0?10:i}catch(e){return 10}};const hk=(d,m=hkM(),y=2026)=>{let n=0;for(let i=1;i<=d;i++){if(new Date(y,m,i).getDay()!==0)n++}return n};
   let sohP='PV';
   function sohCard(){
-    const P=(D.P||{})[sohP]||{};const ds=Object.keys(P).map(Number).filter(k=>!D.C||k<=D.C).sort((a,b)=>a-b);const d=ds[ds.length-1];
+    const PBc=((D.PB||{})[D.CM]||{})[sohP];const P=PBc||(D.P||{})[sohP]||{};const ds=Object.keys(P).map(Number).sort((a,b)=>a-b);const d=ds[ds.length-1];
     if(!d)return `<div class="note">Laporan petugas ${sohP} belum ada.</div>`;
     const R=P[d],H=hk(d);
     const rows=R.rows.filter(r=>!/^(BO |DS BAGAN|HELPER)/.test(r.nm)&&(r.mtd||r.stok)).map(r=>{

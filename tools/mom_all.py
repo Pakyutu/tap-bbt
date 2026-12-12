@@ -12,19 +12,19 @@ def build(k,x):
     tr=[r for r in x['tap'] if r[0].replace('+','').strip()==TAPN[k]][0];tr=[tr[0].replace('+','').strip()]+tr[1:]
     rows=[row(r) for r in x[SRC[k]][1:] if any(N(v) for v in r[1:4]+r[6:8])]
     return {"tap":row(tr),"rows":rows}
+def BS(o):  # simpanan bulan berjalan: PB[CM] (D.P = bulan lalu/November, jangan ditimpa)
+    return o.setdefault('PB',{}).setdefault(CMK[0],{})
+CMK=['']
 def main(argv):
     E=json.load(open(argv[1]));DAY=argv[2]
     s=open('penjualan.html').read();i=s.find('const D=')+8;D,e=json.JSONDecoder().raw_decode(s[i:])
     fp='data-tap-pj.js';t=open(fp).read();j=t.find('=')+1;J,e2=json.JSONDecoder().raw_decode(t[j:])
+    CMK[0]=D['CM']
     for p,K in KEY.items():
         for k in('BBT','BAA','UJT'):
             v=build(k,E[p])
-            (D['P'].setdefault(K,{}) if k=='BBT' else J[k].setdefault('P',{}).setdefault(K,{}))[DAY]=v
+            (BS(D) if k=='BBT' else BS(J[k])).setdefault(K,{})[DAY]=v
         print(K,{k:(build(k,E[p])['tap']['mtd'],len(build(k,E[p])['rows'])) for k in TAPN})
-    # buang sisa hari bulan lalu (kunci hari > hari terbaru) supaya 'hari terakhir' = hari data terbaru
-    for PP in [D['P']]+[J[k].get('P',{}) for k in ('BAA','UJT')]:
-        for K in PP:
-            for h in [h for h in PP[K] if int(h)>int(DAY)]:del PP[K][h]
     open('penjualan.html','w').write(s[:i]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[i+e:])
     open(fp,'w').write(t[:j]+json.dumps(J,ensure_ascii=False,separators=(',',':'))+t[j+e2:])
 if __name__=='__main__':main(sys.argv)
