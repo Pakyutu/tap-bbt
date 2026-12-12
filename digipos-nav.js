@@ -1,8 +1,8 @@
 // DIGIPOS: konfigurasi grup tab (dipakai tabgroup.js) + header ringkas (Filter & menu ⋯).
 window.TABG={key:'dgp',
-  groups:[['ring','📊 Ringkas',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','t100','t20','ak','osb']],['trx','💳 Trx',['cvm','bio','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst','pso']],['alat','🏷️ Scan',['bc','so']]],
-  icons:{t100:'💯',t20:'🏆',ak:'🏫',osb:'🏦',km:'🧭',cvm:'🎁',bio:'🪪',tj:'📦',out:'🏪',sf:'👥',ring:'📊'},
-  names:{t100:'Top 100',t20:'Top 20',ak:'OSAKA',osb:'OSB',ring:'Ringkasan',hari1:'Hari Ini',tem:'Temuan',sf:'Per SF',hari:'SF × Hari',kec:'Kecamatan',site:'Site',out:'Outlet',km:'Klik Misi',xd:'Extra Dealing',sso:'Sultan SO',cuan:'Cuan PV',bjc:'Banjir Cuan',sts:'Sultan Sahabat',crn:'Cuan Renewal',pvk:'Pareto Kompetitor',osk:'OSAKA · OSB',obr:'OBOR Hot Promo',rol:'Rollover Outlet',r75:'Redeem PV 7,5D',pst:'Pastel',pso:'Program SO',cvm:'CVM',bio:'Biometrik',tj:'Titip Jual',bc:'Barcode',so:'Sell Out'}};
+  groups:[['ring','📊 Ringkas',['ring','hari1']],['sf','👥 Wilayah',['sf','hari','kec','site']],['out','🏪 Outlet',['out','t100','t20','ak','osb']],['trx','💳 Trx',['cvm','bio','rby','tj']],['prog','🎯 Program',['km','xd','sso','cuan','bjc','sts','crn','pvk','obr','rol','r75','pst','pso']],['alat','🏷️ Scan',['bc','so']]],
+  icons:{t100:'💯',t20:'🏆',ak:'🏫',osb:'🏦',km:'🧭',cvm:'🎁',bio:'🪪',rby:'🔁',tj:'📦',out:'🏪',sf:'👥',ring:'📊'},
+  names:{rby:'Renewal By.U',t100:'Top 100',t20:'Top 20',ak:'OSAKA',osb:'OSB',ring:'Ringkasan',hari1:'Hari Ini',tem:'Temuan',sf:'Per SF',hari:'SF × Hari',kec:'Kecamatan',site:'Site',out:'Outlet',km:'Klik Misi',xd:'Extra Dealing',sso:'Sultan SO',cuan:'Cuan PV',bjc:'Banjir Cuan',sts:'Sultan Sahabat',crn:'Cuan Renewal',pvk:'Pareto Kompetitor',osk:'OSAKA · OSB',obr:'OBOR Hot Promo',rol:'Rollover Outlet',r75:'Redeem PV 7,5D',pst:'Pastel',pso:'Program SO',cvm:'CVM',bio:'Biometrik',tj:'Titip Jual',bc:'Barcode',so:'Sell Out'}};
 (function(){
   const $=i=>document.getElementById(i),prod=$('prod'),row=prod&&prod.parentElement;if(!row)return;
   const css=document.createElement('style');css.textContent=`
@@ -35,7 +35,7 @@ window.TABG={key:'dgp',
   ['fkec','fsf','fpjp'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>setTimeout(cnt))});
   addEventListener('keydown',e=>{if(e.key==='Escape')M.classList.remove('open')});
   const od=window.draw;if(typeof od==='function')window.draw=function(){const r=od.apply(this,arguments);try{cnt()}catch(e){}return r};
-  const NP=['km','cvm','bio','xd','sso','cuan','bc','so'];
+  const NP=['km','cvm','bio','rby','xd','sso','cuan','bc','so'];
   const sh=()=>{try{prod.style.display=NP.includes(st.tab)?'none':''}catch(e){}};
   const od2=window.draw;if(typeof od2==='function')window.draw=function(){const r=od2.apply(this,arguments);sh();return r};
   sh();cnt();
