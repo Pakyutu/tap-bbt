@@ -18,7 +18,7 @@
     const key=st.prod==='SA'?2:st.prod==='VF'?5:-1,kv=x=>key>=0?x[key]:st.prod==='ALL'?x[2]+x[5]:x[1]+x[4];
     const LL=A.filter(o=>kv(v(o.id))>0).sort((a,b)=>st.ord==='min'?kv(v(a.id))-kv(v(b.id)):kv(v(b.id))-kv(v(a.id))).slice(0,100);
     const ol=LL.map((o,i)=>{const x=v(o.id);return `<tr><td class="mu">${i+1}</td><td class="l"><b>${es(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${es(tc(o.sf).split(' ')[0])} · ${es(o.kec||'')}</span></td>${x.map((q,j)=>`<td${j===key?' style="font-weight:700"':''}>${q?nf(q):'<span class="mu">–</span>'}</td>`).join('')}</tr>`}).join('');
-    return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Data ${TJ.d} Nov</div>
+    return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Data ${TJ.d} ${(typeof CV!=="undefined"&&CV.bln)||"Nov"}</div>
       <div class="kpi kc" style="margin-top:10px"><div class="k"><div class="t">Outlet titip jual</div><div class="v">${nf(T.n)}</div><div class="s">dari ${nf(L.length)} outlet terpilih</div></div>
       <div class="k"><div class="t">SA All</div><div class="v">${nf(T.s[2])}</div><div class="s">Simpati ${nf(T.s[0])} · By.U ${nf(T.s[1])}</div></div>
       <div class="k"><div class="t">VF All</div><div class="v">${nf(T.s[5])}</div><div class="s">Reg ${nf(T.s[3])} · By.U ${nf(T.s[4])}</div></div></div></div>

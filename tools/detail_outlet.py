@@ -67,12 +67,17 @@ def nov_tutup(R,d,p,t,i,e,CV):
     for gi in range(len(G)):
         if gi in upd:dd.pop(str(gi),None)
         else:dd.setdefault(str(gi),f'1–{old_d} Nov')
-    CV['d']=d;CV['dd']=dd
+    CV['d']=d;CV['dd']=dd;CV['bln']=bln_data(d)
     open(p,'w').write(t[:i]+json.dumps(CV,separators=(',',':'),ensure_ascii=False)+t[i+e:])
     TJ=titip(R)
     open('digipos-tj.js','w').write('// Titip Jual per outlet (SURYA Detail Outlet, posisi terkini): [SA Simpati, SA By.U, SA All, VF Reg, VF By.U, VF All]. Dibuat tools/detail_outlet.py\nconst TJ='+json.dumps({'d':d,'v':TJ},separators=(',',':'))+';\n')
     tot=[sum(v[k][2] for v in V.values() if len(v)>k) for k in range(len(G))]
     print(f'Detail Outlet {d} Nov (Nov tutup, Okt full dari aplikasi): '+' · '.join(f'{g} {x}' for g,x in zip(G,tot)),f'({len(V)} outlet)',f'· Titip Jual {len(TJ)} outlet')
+def bln_data(d):
+    # bulan data berjalan: cutoff = kemarin; kalau hari ini <= cutoff berarti cutoff ada di bulan lalu
+    import datetime as _dt
+    n=_dt.datetime.utcnow()+_dt.timedelta(hours=7);m=n.month if n.day>d else (n.month-2)%12+1
+    return ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m-1]
 def main(argv):
     paksa='--paksa' in argv;tutup='--nov-tutup' in argv;argv=[a for a in argv if a not in('--paksa','--nov-tutup')]
     if tutup:argv.append('--nov-tutup')
@@ -86,7 +91,7 @@ def main(argv):
     if tahan:print('⚠️ kolom kosong di file, data lama dipertahankan:',', '.join(tahan))
     if d>CV['d'] and not paksa and sama_dengan_lama(CV,V,tahan):
         print(f'Data SURYA belum bertambah sejak cutoff {CV["d"]} Nov (total MTD semua program sama). Tidak dimasukkan.');sys.exit(3)
-    CV['g']=G;CV['v']=V;CV['d']=d;CV['dd']={}
+    CV['g']=G;CV['v']=V;CV['d']=d;CV['dd']={};CV['bln']=bln_data(d)
     open(p,'w').write(t[:i]+json.dumps(CV,separators=(',',':'),ensure_ascii=False)+t[i+e:])
     # Titip Jual (posisi terkini) -> digipos-tj.js
     TJ=titip(R)
