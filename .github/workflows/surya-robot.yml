@@ -1,4 +1,4 @@
-name: SURYA Robot
+name: Robot SURYA
 on:
   workflow_dispatch:
     inputs:
