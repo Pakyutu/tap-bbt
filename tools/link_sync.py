@@ -16,10 +16,19 @@ def unduh_url(u):
         cl=r.headers.get('Content-Length');ver=(r.headers.get('ETag') or '')+'|'+(r.headers.get('Last-Modified') or '')
         if cl and int(cl)>=5000 and ver!='|':  # cukup header (hemat unduhan file besar)
             return f'{cl}|{ver}',int(cl)
-        h=hashlib.sha256();n=0
-        for b in iter(lambda:r.read(1<<20),b''):h.update(b);n+=len(b)
+        data=r.read()
+    n=len(data)
     if n<5000:raise RuntimeError(f'isi terlalu kecil ({n} byte), link tertutup/bukan file?')
-    return h.hexdigest(),n
+    return isi_xlsx(data),n
+def isi_xlsx(data):
+    """Hash isi sel saja (sheet XML + sharedStrings), abaikan metadata/timestamp zip (export Google Sheet selalu beda byte)."""
+    import zipfile,io
+    try:
+        z=zipfile.ZipFile(io.BytesIO(data));h=hashlib.sha256()
+        for nm in sorted(z.namelist()):
+            if nm.startswith('xl/worksheets/') or nm in('xl/sharedStrings.xml','xl/workbook.xml'):h.update(nm.encode());h.update(z.read(nm))
+        return 'isi:'+h.hexdigest()
+    except Exception:return hashlib.sha256(data).hexdigest()
 def kirim_bot(u):
     ch=os.environ.get('TG_CHAT')
     env={**os.environ,'TG_UPDATE':json.dumps({'message':{'chat':{'id':int(ch)},'text':u}})}
