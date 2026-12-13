@@ -176,6 +176,12 @@ def ambil_tren(s,hari):
         if any(abs(a-b)>5 for a,b in zip(out['TM'][k],sv)):raise Gagal(f'Tren {k}: jumlah validity != penjualan bulanan')
     return tulis('mx.json',json.dumps(out,ensure_ascii=False))
 
+# ---------- Detail Outlet (export xlsx SURYA) ----------
+def ambil_detail(s,tgl):
+    r=s.get(f'{BASE}/surya/detail-outlet/export?sales_cutoff={tgl.isoformat()}',timeout=180)
+    if r.status_code!=200 or r.content[:2]!=b'PK' or len(r.content)<50000:raise Gagal(f'export Detail Outlet tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
+    os.makedirs(OUT,exist_ok=True);p=f'{OUT}/detail.xlsx';open(p,'wb').write(r.content);return p
+
 # ---------- status.json ----------
 LAP=[]
 BLN3={'jan':1,'feb':2,'mar':3,'apr':4,'mei':5,'jun':6,'jul':7,'agu':8,'ags':8,'sep':9,'okt':10,'nov':11,'des':12}
@@ -191,7 +197,7 @@ def status(nama,d,c,label=None):
 
 def main(argv):
     kering='--kering' in argv
-    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren']
+    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail']
     s=sesi()
     try:html=login(s)
     except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
@@ -234,7 +240,14 @@ def main(argv):
     def tren():
         p=ambil_tren(s,tgl_kemarin.day)
         if not kering:jalan('tools/mx_tap.py',p);status('Tren bulanan & inject (semua TAP)',iso(tgl_kemarin),iso(hr),'Tren bulanan (cutoff)')
-    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren)):langkah(n,f)
+    def detail():
+        p=ambil_detail(s,tgl_kemarin)
+        if kering:return
+        r=subprocess.run([sys.executable,'tools/detail_outlet.py',p,str(tgl_kemarin.day)],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
+        if r.returncode==3:LAP.append(f'Detail Outlet: {dmy(tgl_kemarin)} (tetap, SURYA belum menambah data)');return
+        if r.returncode:raise Gagal('detail_outlet.py kode '+str(r.returncode)+': '+(r.stdout+r.stderr)[-250:])
+        for n_ in('CVM','Biometrik','Renewal By.U','Titip Jual'):status(n_,iso(tgl_kemarin),iso(hr),n_+' (Detail Outlet)')
+    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail)):langkah(n,f)
     jam=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%H:%M')
     m=f"🤖 Robot SURYA {dmy(hr)} {jam} WIB{' (dry run)' if kering else ''}\nCutoff penjualan SURYA: {dmy(tgl_kemarin)}\n✅ "+(', '.join(ok) or '-')+('\n'+'\n'.join('• '+x for x in LAP) if LAP else '')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')
