@@ -33,6 +33,18 @@ def kirim_bot(u):
     ch=os.environ.get('TG_CHAT')
     env={**os.environ,'TG_UPDATE':json.dumps({'message':{'chat':{'id':int(ch)},'text':u}})}
     r=subprocess.run([sys.executable,'tools/tgbot.py'],env=env,capture_output=True,text=True);print(r.stdout[-500:],r.stderr[-500:]);return r.returncode==0
+def lapor(judul,diproses,gagal,lewat=()):
+    """Kabar ringkas ke Telegram hanya bila ada yang berubah/gagal/dilewati (tanpa spam saat tidak ada yang baru)."""
+    if not(diproses or gagal or lewat):return
+    import urllib.request as U
+    t=os.environ.get('TG_TOKEN');c=os.environ.get('TG_CHAT')
+    if not(t and c):return
+    L=[f'🔄 {judul}']
+    if diproses:L.append('✅ Diproses: '+'; '.join(map(str,diproses)))
+    if lewat:L.append('⏭️ Dilewati (lebih lama dari data di aplikasi): '+'; '.join(map(str,lewat)))
+    if gagal:L.append('❌ Gagal: '+'; '.join(map(str,gagal)))
+    try:U.urlopen(U.Request(f'https://api.telegram.org/bot{t}/sendMessage',json.dumps({'chat_id':c,'text':'\n'.join(L)}).encode(),{'content-type':'application/json'}),timeout=20)
+    except Exception as e:print('lapor gagal',e)
 def main(argv):
     kering='--kering' in argv;semua='--semua' in argv
     L=[x.strip() for x in open(SRC) if x.strip() and not x.startswith('#')]
@@ -48,5 +60,7 @@ def main(argv):
         if kirim_bot(u):S[k]=h;ok_.append(k[-40:])
         else:gagal.append(k[-40:]+': bot gagal')
     if not kering and not semua:json.dump(S,open(STATE,'w'),indent=1)
-    print('diproses',ok_,'gagal',gagal);return 1 if gagal else 0
+    print('diproses',ok_,'gagal',gagal)
+    if not kering and not semua:lapor('Sinkron Link (raw ST / Rekap SN) '+__import__('datetime').datetime.now(__import__('datetime').timezone(__import__('datetime').timedelta(hours=7))).strftime('%d %b %H:%M')+' WIB',ok_,gagal)
+    return 1 if gagal else 0
 if __name__=='__main__':sys.exit(main(sys.argv))

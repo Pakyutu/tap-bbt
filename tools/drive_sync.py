@@ -68,6 +68,18 @@ def kirim_bot(fid,tgl):
     env={**os.environ,'TG_UPDATE':json.dumps({'message':m})}
     r=subprocess.run([sys.executable,'tools/tgbot.py'],env=env,capture_output=True,text=True)
     print(r.stdout[-600:],r.stderr[-600:]);return r.returncode==0
+def lapor(judul,diproses,gagal,lewat=()):
+    """Kabar ringkas ke Telegram hanya bila ada yang berubah/gagal/dilewati (tanpa spam saat tidak ada yang baru)."""
+    if not(diproses or gagal or lewat):return
+    import urllib.request as U
+    t=os.environ.get('TG_TOKEN');c=os.environ.get('TG_CHAT')
+    if not(t and c):return
+    L=[f'🔄 {judul}']
+    if diproses:L.append('✅ Diproses: '+'; '.join(map(str,diproses)))
+    if lewat:L.append('⏭️ Dilewati (lebih lama dari data di aplikasi): '+'; '.join(map(str,lewat)))
+    if gagal:L.append('❌ Gagal: '+'; '.join(map(str,gagal)))
+    try:U.urlopen(U.Request(f'https://api.telegram.org/bot{t}/sendMessage',json.dumps({'chat_id':c,'text':'\n'.join(L)}).encode(),{'content-type':'application/json'}),timeout=20)
+    except Exception as e:print('lapor gagal',e)
 def main(argv):
     kering='--kering' in argv;now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
     bulan=f'{BLN[now.month-1]} {now.year}'
@@ -99,5 +111,6 @@ def main(argv):
         (diproses if ok else gagal).append(f['nama'])
     if not kering and not semua:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
     print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'dilewati (lebih lama dari data)',lewat,'tak dikenal',tak_dikenal)
+    if not kering and not semua and not baseline:lapor('Sinkron Drive '+now.strftime('%d %b %H:%M')+' WIB',diproses,gagal,lewat)
     return 1 if gagal else 0
 if __name__=='__main__':sys.exit(main(sys.argv))
