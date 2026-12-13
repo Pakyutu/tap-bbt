@@ -73,3 +73,8 @@
 (function(){try{var here=location.pathname.split("/").pop();if(!here||here==="index.html")return;
 function s(){try{localStorage.setItem("lastpg",JSON.stringify({u:here+location.search,t:Date.now()}))}catch(e){}}
 s();document.addEventListener("visibilitychange",function(){if(document.hidden)s()});addEventListener("pagehide",s)}catch(e){}})();
+(function(){try{if(!navigator.serviceWorker)return;var had=!!navigator.serviceWorker.controller,shown=false;
+navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||shown)return;shown=true;
+var b=document.createElement("button");b.textContent="Versi baru tersedia · ketuk untuk muat ulang";
+b.setAttribute("style","position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:99999;padding:10px 16px;border:0;border-radius:999px;background:#c8102e;color:#fff;font:600 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer");
+b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){}})();
