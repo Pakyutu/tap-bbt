@@ -59,6 +59,7 @@ a.mc.wide{grid-column:1/-1;flex-direction:row;align-items:center}
 .ban .brand img{width:48px;height:48px;border-radius:14px;box-shadow:0 6px 16px -4px rgb(0 0 0 / .35)}
 .ban .brand b{font-size:19px;color:#fff}.ban .brand small{color:rgba(255,255,255,.82)}
 .ban .bx{display:inline-flex;align-items:center;gap:8px}
+.ban #rfs{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);border-radius:999px;width:34px;height:34px;font-size:15px;line-height:1;cursor:pointer;padding:0;margin-right:6px}.ban #rfs.spin{opacity:.6;pointer-events:none}#rfsmsg{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));z-index:99999;padding:9px 16px;border-radius:999px;background:#0f8a52;color:#fff;font:600 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .ban #bell{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);border-radius:999px;width:34px;height:34px;font-size:15px;line-height:1;cursor:pointer;padding:0}
 .ban .lbl,.ban .clock{color:rgba(255,255,255,.85)}.ban .clock b,.ban .hello{color:#fff}
 .ban .nudge{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.2)}
@@ -103,7 +104,7 @@ html body .menu a.mc:nth-child(1),html body .menu a.mc:nth-child(2){background:c
   <section class="ban rise">
     <div class="bt">
       <div class="brand"><img src="logo-rohil.svg" alt="Logo Cluster Rohil"><div><b>Cluster Rohil</b><small>Rokan Hilir · 3 TAP</small></div></div>
-      <span class="bx"><button id="bell" type="button" aria-label="Notifikasi" title="Notifikasi data baru" >🔕</button><span class="pill ok" id="net"><span class="dot"></span><span id="netx">Online</span></span></span>
+      <span class="bx"><button id="rfs" type="button" aria-label="Segarkan" title="Segarkan app ke versi terbaru">🔄</button><button id="bell" type="button" aria-label="Notifikasi" title="Notifikasi data baru" >🔕</button><span class="pill ok" id="net"><span class="dot"></span><span id="netx">Online</span></span></span>
     </div>
     <div class="lbl" id="date"></div>
     <h1 class="hello"><span id="greet">Halo</span> 👋</h1>
@@ -220,4 +221,15 @@ b.onclick=async function(){try{
  var r=await fetch(URL0+"/sub",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(sub)});
  if(!r.ok)throw new Error("simpan gagal");L("pushOn","1");lab();alert("Notifikasi aktif. Kamu akan diberi tahu kalau ada data baru.")}
  catch(e){alert("Gagal mengaktifkan: "+e.message)}}})();
-</script><script src="nav.js"></script></body></html>
+</script><script src="nav.js"></script><script>
+(function(){var b=document.getElementById("rfs");if(!b)return;
+function msg(t){var m=document.createElement("div");m.id="rfsmsg";m.textContent=t;document.body.appendChild(m);setTimeout(function(){m.remove()},3500)}
+try{var f=sessionStorage.getItem("rfs");if(f){sessionStorage.removeItem("rfs");msg("Sudah versi terbaru ("+f+")")}}catch(e){}
+b.onclick=async function(){b.classList.add("spin");b.textContent="⏳";
+try{var v="";try{var t=await fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()});var m=/const V = "([^"]+)"/.exec(t);v=m?m[1].replace("tap-bbt-",""):""}catch(e){}
+if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}
+if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}
+try{sessionStorage.setItem("rfs",v||"ok")}catch(e){}
+location.reload()}catch(e){b.classList.remove("spin");b.textContent="🔄";msg("Gagal menyegarkan, coba lagi")}}})();
+</script>
+</body></html>
