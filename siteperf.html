@@ -13,14 +13,19 @@ select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background
 .ch button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .ch.g button{padding:5px 11px;font-size:12px;font-weight:500}.ch.g button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
-.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}.tl div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 10px}.tl b{display:block;font-size:18px}.tl span{font-size:11.5px;color:var(--mu)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:2px 0 10px}.tl div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 10px}.tl b{display:block;font-size:18px}.tl span{font-size:11.5px;color:var(--mu)}
 .fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.fl select{flex:1;min-width:120px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:12px}.card h2{font-size:14px;margin:0;padding:11px 12px 6px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-top:1px solid var(--bd)}th{font-size:11.5px;color:var(--mu);font-weight:700;border-top:0;background:var(--soft);white-space:normal}
-th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:150px}td small{display:block;color:var(--mu);font-size:11.5px}
+th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:112px;max-width:150px}td small{display:block;color:var(--mu);font-size:11.5px}
 .ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
 .more{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:600;cursor:pointer;font-family:inherit}
+@media(min-width:900px){.w{max-width:1320px}body{font-size:15px}table{font-size:14.5px}td:first-child{min-width:260px;max-width:none}}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.tw{max-height:calc(100vh - 170px);overflow:auto}}
+th{position:sticky;top:0;z-index:2}th:first-child{z-index:4}
+th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--card);box-shadow:1px 0 0 var(--bd)}th:first-child{background:var(--soft)}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
 <div class="hd"><h1>Performa Site</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta"></div>
@@ -59,13 +64,16 @@ function draw(){
  if(m.length===5&&m[3]!==undefined&&typeof m[3]==="string"){ // metrik Mtd/Mtd-1/Y-1
   const f=FM[m[3]],c=m[4],V=s=>[s[9][c[0]],c[1]<0?null:s[9][c[1]],c[2]<0?null:s[9][c[2]]];
   const sum=i=>F.reduce((a,s)=>a+(V(s)[i]||0),0),t=[sum(0),sum(1),sum(2)],tc=F.filter(s=>{const v=V(s);return v[1]!=null&&v[0]<v[1]}).length;
-  $("tl").innerHTML=[["Total MTD",f(t[0])],["vs MTD-1",cp(ch(t[0],t[1]))],["vs tahun lalu",cp(ch(t[0],t[2]))],["Site turun",nf(tc)]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("");
-  const PRE={big:["mtd",-1],small:["mtd",1],down:["mom",1],up:["mom",-1],yoy:["yoy",1]};
+  $("tl").innerHTML=[["Total MTD",f(t[0])],["Bulan lalu",c[1]>=0?f(t[1]):"–"],["Selisih",c[1]>=0?'<span class="'+(t[0]<t[1]?"ng":"")+'">'+f(t[0]-t[1])+" ("+(t[1]?((t[0]-t[1])/Math.abs(t[1])*100).toFixed(1).replace(".",","):"0")+"%)</span>":"–"],["vs tahun lalu",c[2]>=0?cp(ch(t[0],t[2])):"–"],["Site turun",nf(tc)]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("");
+  const PRE={big:["mtd",-1],small:["mtd",1],down:["gap",1],up:["gap",-1],yoy:["yoy",1]};
   const [sc,dr]=ST.sc?[ST.sc,ST.dir]:PRE[ST.o];
-  const val=s=>{const v=V(s);return sc==="mtd"?v[0]:sc==="mom"?(v[1]==null?null:ch(v[0],v[1])):sc==="yoy"?(v[2]==null?null:ch(v[0],v[2])):v[sc==="p1"?1:2]};
+  const hasP=c[1]>=0,hasY=c[2]>=0;
+  const val=s=>{const v=V(s);switch(sc){case"mtd":return v[0];case"p1":return v[1];case"gap":return v[1]==null||v[0]==null?null:v[0]-v[1];case"mom":return v[1]==null?null:ch(v[0],v[1]);case"y1":return v[2];case"yoy":return v[2]==null?null:ch(v[0],v[2]);case"net":return null}return null};
   F=F.slice().sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*dr});
   const hd=(k,t)=>'<th data-sc="'+k+'" style="cursor:pointer">'+t+(sc===k?(dr<0?" ↓":" ↑"):"")+"</th>";
-  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+hd("mom","MoM")+hd("yoy","YoY")+"</tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td><td>"+cp(ch(v[0],v[1]))+"</td><td>"+cp(ch(v[0],v[2]))+"</td></tr>"}).join("")+"</table>";
+  const gp=(a,b)=>a==null||b==null?null:a-b;
+  const nt=v=>!v?'<span class="mu">–</span>':v==="Safe"?'<span style="color:var(--ps)">Safe</span>':'<span class="ng">'+String(v).replace(/</g,"")+"</span>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+(hasP?hd("p1","Bulan lalu")+hd("gap","Selisih")+hd("mom","Selisih %"):"")+(hasY?hd("y1","Tahun lalu")+hd("yoy","YoY %"):"")+"<th>Jaringan</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s),g=gp(v[0],v[1]);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td>"+(hasP?"<td>"+f(v[1])+"</td><td>"+(g==null?'<span class="mu">–</span>':'<span class="'+(g<0?"ng":"")+'">'+f(g)+"</span>")+"</td><td>"+cp(ch(v[0],v[1]))+"</td>":"")+(hasY?"<td>"+f(v[2])+"</td><td>"+cp(ch(v[0],v[2]))+"</td>":"")+"<td>"+nt(s[7])+"</td></tr>"}).join("")+"</table>";
  }else{ // kolom apa adanya
   const cs=m[3];$("tl").innerHTML="";if(m[0]==="fc"){const sm=k=>F.reduce((a,s)=>a+(s[9][cs[k][1]]||0),0),mt=sm(0),bl=sm(1);$("tl").innerHTML=[["Site",nf(F.length)],["Revenue MTD",rp(mt)],["Bulan lalu",rp(bl)],["Minus",'<span class="ng">'+rp(mt-bl)+" ("+(bl?((mt-bl)/bl*100).toFixed(1).replace(".",","):"0")+"%)</span>"]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("")}
   const ci=ST.sc&&ST.sc[0]==="c"?+ST.sc.slice(1):-1;
