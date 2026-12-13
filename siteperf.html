@@ -28,12 +28,12 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 <div class="ch g" id="mt"></div>
 <div class="tl" id="tl"></div>
 <div class="fl"><select id="fc"></select><select id="fq"><option value="">Semua site</option><option value="SF">Site Focus</option></select><input id="q" placeholder="Cari site / ID" style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px"></div>
-<div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
+<div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="small">Terkecil</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
 <div class="card"><div class="tw" id="ls"></div></div>
 </div>
 <script src="siteperf-data.js"></script><script>
 const $=id=>document.getElementById(id),SP=window.SP||{S:[],M:[],R:[]};
-const ST={tap:"BBT",g:"Revenue",m:"rev",o:"big",kec:"",q:"",sf:"",lim:40};
+const ST={tap:"BBT",g:"Revenue",m:"rev",o:"big",sc:"",dir:-1,kec:"",q:"",sf:"",lim:40};
 try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
 const nf=v=>v==null||v===""?'<span class="mu">–</span>':Math.round(v).toLocaleString("id-ID");
@@ -59,23 +59,28 @@ function draw(){
   const f=FM[m[3]],c=m[4],V=s=>[s[9][c[0]],c[1]<0?null:s[9][c[1]],c[2]<0?null:s[9][c[2]]];
   const sum=i=>F.reduce((a,s)=>a+(V(s)[i]||0),0),t=[sum(0),sum(1),sum(2)],tc=F.filter(s=>{const v=V(s);return v[1]!=null&&v[0]<v[1]}).length;
   $("tl").innerHTML=[["Total MTD",f(t[0])],["vs MTD-1",cp(ch(t[0],t[1]))],["vs tahun lalu",cp(ch(t[0],t[2]))],["Site turun",nf(tc)]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("");
-  const key={big:s=>-(V(s)[0]||0),down:s=>{const v=V(s);return v[1]==null?9:ch(v[0],v[1])},up:s=>{const v=V(s);return v[1]==null?9:-ch(v[0],v[1])},yoy:s=>{const v=V(s);return v[2]==null?9:ch(v[0],v[2])}}[ST.o];
-  F=F.slice().sort((a,b)=>(key(a)||0)-(key(b)||0));
-  $("ls").innerHTML="<table><tr><th>Site</th><th>MTD</th><th>MoM</th><th>YoY</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+"</small></td><td>"+f(v[0])+"</td><td>"+cp(ch(v[0],v[1]))+"</td><td>"+cp(ch(v[0],v[2]))+"</td></tr>"}).join("")+"</table>";
+  const PRE={big:["mtd",-1],small:["mtd",1],down:["mom",1],up:["mom",-1],yoy:["yoy",1]};
+  const [sc,dr]=ST.sc?[ST.sc,ST.dir]:PRE[ST.o];
+  const val=s=>{const v=V(s);return sc==="mtd"?v[0]:sc==="mom"?(v[1]==null?null:ch(v[0],v[1])):sc==="yoy"?(v[2]==null?null:ch(v[0],v[2])):v[sc==="p1"?1:2]};
+  F=F.slice().sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*dr});
+  const hd=(k,t)=>'<th data-sc="'+k+'" style="cursor:pointer">'+t+(sc===k?(dr<0?" ↓":" ↑"):"")+"</th>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+hd("mom","MoM")+hd("yoy","YoY")+"</tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+"</small></td><td>"+f(v[0])+"</td><td>"+cp(ch(v[0],v[1]))+"</td><td>"+cp(ch(v[0],v[2]))+"</td></tr>"}).join("")+"</table>";
  }else{ // kolom apa adanya
   const cs=m[3];$("tl").innerHTML="";
-  F=F.slice().sort((a,b)=>String(a[1]).localeCompare(b[1]));
-  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map(c=>"<th>"+c[0]+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>"<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+"</small></td>"+cs.map(c=>"<td>"+FM[c[2]](s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
+  const ci=ST.sc&&ST.sc[0]==="c"?+ST.sc.slice(1):-1;
+  F=F.slice().sort((a,b)=>{if(ci<0)return String(a[1]).localeCompare(b[1]);const x=a[9][cs[ci][1]],y=b[9][cs[ci][1]];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return typeof x==="number"&&typeof y==="number"?(x-y)*ST.dir:String(x).localeCompare(String(y))*ST.dir});
+  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map((c,i)=>'<th data-sc="c'+i+'" style="cursor:pointer">'+c[0]+(ci===i?(ST.dir<0?" ↓":" ↑"):"")+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>"<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+"</small></td>"+cs.map(c=>"<td>"+FM[c[2]](s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
  }
  if(F.length>ST.lim)$("ls").insertAdjacentHTML("beforeend",'<button class="more" id="mr">Tampilkan lebih ('+(F.length-ST.lim)+' lagi)</button>');
  const mr=$("mr");if(mr)mr.onclick=()=>{ST.lim+=60;draw()};
- document.querySelectorAll("#od button").forEach(b=>b.classList.toggle("on",b.dataset.o===ST.o));
+ document.querySelectorAll("#od button").forEach(b=>b.classList.toggle("on",!ST.sc&&b.dataset.o===ST.o));
  $("od").style.display=(m.length===5&&typeof m[3]==="string")?"flex":"none";
 }
 $("ft").onchange=e=>{ST.tap=e.target.value;ST.kec="";ST.lim=40;try{localStorage.setItem("tap",ST.tap)}catch(x){}draw()};
-$("gr").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=b.dataset.g;ST.m="";ST.lim=40;draw()}};
-$("mt").onclick=e=>{const b=e.target.closest("button");if(b){ST.m=b.dataset.m;ST.lim=40;draw()}};
-$("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.lim=40;draw()}};
+$("gr").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=b.dataset.g;ST.m="";ST.sc="";ST.lim=40;draw()}};
+$("mt").onclick=e=>{const b=e.target.closest("button");if(b){ST.m=b.dataset.m;ST.sc="";ST.lim=40;draw()}};
+$("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.sc="";ST.lim=40;draw()}};
+$("ls").onclick=e=>{const t=e.target.closest("th[data-sc]");if(!t)return;const k=t.dataset.sc;if(ST.sc===k)ST.dir=-ST.dir;else{ST.sc=k;ST.dir=-1}draw()};
 $("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fq").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};
 $("q").oninput=e=>{ST.q=e.target.value;ST.lim=40;draw()};
 draw();
