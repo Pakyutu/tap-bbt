@@ -157,7 +157,7 @@ html body .menu a.mc:nth-child(1),html body .menu a.mc:nth-child(2){background:c
   <section class="box" id="dst"><div id="dstl"><div class="it"><span class="mu">Memuat…</span></div></div></section>
 
   <button class="install" id="inst">＋ Pasang aplikasi di layar utama</button>
-  <div class="foot">Cluster Rokan Hilir · v4</div>
+  <div class="foot" id="ver">Cluster Rokan Hilir</div>
 </main>
 <script>
 (function(){
@@ -240,5 +240,11 @@ if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k
 if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}
 try{sessionStorage.setItem("rfs",v||"ok")}catch(e){}
 location.reload()}catch(e){b.classList.remove("spin");b.textContent="🔄";msg("Gagal menyegarkan, coba lagi")}}})();
+</script>
+<script>
+(async function(){var e=document.getElementById("ver");if(!e)return;var v="";
+for(var i=0;i<8&&!v;i++){try{var k=window.caches?await caches.keys():[];v=(k[0]||"").replace("tap-bbt-","")}catch(x){}if(!v)await new Promise(function(r){setTimeout(r,500)})}
+if(!v){try{var t=await fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()});var m=/const V = "tap-bbt-([^"]+)"/.exec(t);v=m?m[1]:""}catch(x){}}
+if(v)e.textContent="Cluster Rokan Hilir · "+v})();
 </script>
 </body></html>
