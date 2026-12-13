@@ -1,0 +1,35 @@
+name: Sinkron Drive
+on:
+  workflow_dispatch:
+    inputs:
+      kering: {description: 'Dry run (list only, no download or processing)', type: boolean, default: true}
+  schedule:
+    - cron: '35 23,0-14 * * *'   # tiap jam, 06:35-21:35 WIB
+permissions: {contents: write}
+concurrency: {group: drive-sync}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: tools/requirements-bot.txt}
+      - run: pip install -q -r tools/requirements-bot.txt
+      - name: Sinkron folder Drive
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          KERING: ${{ github.event_name == 'workflow_dispatch' && inputs.kering && '--kering' || '' }}
+        run: python3 tools/drive_sync.py $KERING | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Simpan
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.kering }}
+        run: |
+          git config user.name "tap-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Update data via Drive"
+          for i in 1 2 3; do git pull -q --rebase && git push && break; sleep 5; done

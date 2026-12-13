@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Sinkron folder Google Drive "Summary Program" -> bot (tools/tgbot.py, mode TG_UPDATE) -> data dashboard.
+Pakai: python3 tools/drive_sync.py [--baseline] [--kering]
+- Baca folder bulan berjalan (nama "<Bulan> <tahun>", mis. "Desember 2026") di folder induk publik (embeddedfolderview).
+- Tiap file bernama dikenal: unduh bila stempel ubah (id+jam ubah) berubah, hitung sha256; proses lewat bot hanya kalau isinya benar-benar baru.
+- Pertama kali (tanpa tools/drive_state.json) atau --baseline: hanya catat kondisi sekarang (TIDAK memproses file lama).
+- --kering: tampilkan rencana saja, tidak mengunduh/memproses."""
+import sys,os,re,json,hashlib,subprocess,datetime,urllib.request,urllib.parse,html as H
+PARENT='15ZgOTyQkp7Oaxed24U-a1v4CyT03tZJe'
+STATE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'drive_state.json')
+BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
+BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
+KENAL=('program_hq','cuan_pv','pastel','sultan','7_5day','7.5day','pareto','program_so','obor','st_nota','dealing_extra','extra_dealing')  # sama dengan RT di tgbot.py
+def ambil(u):
+    rq=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+    return urllib.request.urlopen(rq,timeout=60).read().decode('utf-8','ignore')
+def daftar(fid):
+    t=ambil('https://drive.google.com/embeddedfolderview?id='+fid)
+    out=[]
+    for m in re.finditer(r'<div class="flip-entry" id="entry-([^"]+)".*?href="([^"]+)".*?flip-entry-title">([^<]+)<.*?flip-entry-last-modified"><div>([^<]*)<',t,re.S):
+        out.append({'id':m.group(1),'folder':'/drive/folders/' in m.group(2),'nama':H.unescape(m.group(3)).strip(),'ubah':m.group(4).strip()})
+    return out
+def kenal(n):
+    low=re.sub(r'[\s\-]+','_',n.lower())
+    return n.lower().endswith('.xlsx') and any(k in low for k in KENAL)
+def tanggal_nama(n):
+    """Tanggal data dari nama file -> '9 Des' (untuk caption bot); None = pakai hari ini."""
+    m=re.search(r'(20\d\d)(\d\d)(\d\d)',n)
+    if m and 1<=int(m.group(2))<=12 and 1<=int(m.group(3))<=31:return f'{int(m.group(3))} {BLN3[int(m.group(2))-1]}'
+    m=re.search(r'(\d{2})(\d{2})(20\d\d)',n)
+    if m and 1<=int(m.group(2))<=12 and 1<=int(m.group(1))<=31:return f'{int(m.group(1))} {BLN3[int(m.group(2))-1]}'
+    m=re.search(r'(\d{1,2})\s+('+'|'.join(BLN)+r')\s+20\d\d',n,re.I)
+    if m:return f'{int(m.group(1))} {BLN3[[b.lower() for b in BLN].index(m.group(2).lower())]}'
+    return None
+def sha(p):
+    h=hashlib.sha256()
+    with open(p,'rb') as f:
+        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
+    return h.hexdigest()
+def unduh(fid,dst):
+    import gdown
+    r=gdown.download(f'https://drive.google.com/uc?id={fid}',dst,quiet=True)
+    if not r:raise RuntimeError('Drive menolak unduhan')
+    return r
+def kirim_bot(fid,tgl):
+    ch=os.environ.get('TG_CHAT')
+    m={'chat':{'id':int(ch)},'text':f'https://drive.google.com/file/d/{fid}/view'}
+    if tgl:m['caption']=tgl
+    env={**os.environ,'TG_UPDATE':json.dumps({'message':m})}
+    r=subprocess.run([sys.executable,'tools/tgbot.py'],env=env,capture_output=True,text=True)
+    print(r.stdout[-600:],r.stderr[-600:]);return r.returncode==0
+def main(argv):
+    kering='--kering' in argv;now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+    bulan=f'{BLN[now.month-1]} {now.year}'
+    fo=next((x for x in daftar(PARENT) if x['folder'] and x['nama'].lower()==bulan.lower()),None)
+    if not fo:print('folder bulan tidak ditemukan:',bulan);return 0
+    F=daftar(fo['id']);print(f'{bulan}: {len(F)} entri')
+    S=json.load(open(STATE)) if os.path.exists(STATE) else None
+    baseline='--baseline' in argv or S is None
+    if S is None:S={}
+    os.makedirs('/tmp/drive',exist_ok=True);diproses=[];gagal=[];tak_dikenal=[]
+    for f in F:
+        if f['folder']:continue
+        if not kenal(f['nama']):tak_dikenal.append(f['nama']);continue
+        rec=S.get(f['id'],{})
+        if rec.get('ubah')==f['ubah'] and rec.get('sha'):continue
+        print('cek',f['nama'],f['ubah'],'(baseline)' if baseline else '')
+        if kering:continue
+        try:
+            p=unduh(f['id'],f'/tmp/drive/{f["id"]}.xlsx');h=sha(p)
+        except Exception as e:gagal.append(f"{f['nama']}: gagal unduh ({str(e)[:80]})");continue
+        baru=rec.get('sha')!=h
+        S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
+        if baseline or not baru:continue
+        ok=kirim_bot(f['id'],tanggal_nama(f['nama']))
+        (diproses if ok else gagal).append(f['nama'])
+    if not kering:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
+    print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'tak dikenal',tak_dikenal)
+    return 1 if gagal else 0
+if __name__=='__main__':sys.exit(main(sys.argv))
