@@ -68,6 +68,34 @@ def parse(teks):
         if not l:l=f'Kolom {j+1}'
         cols.append([g,l])
     return {'judul':judul,'tgl':tg,'cols':cols,'rows':{k:[rows[k][j] for j in pakai] for k in rows}}
+RV_GID=553819741
+def rv_sheet(kering):
+    """Redeem vs ST semua TAP dari tab VF2 (format sama dengan paste laporan Branch) -> rv_tap.py. Mengembalikan (pesan_baru|None, pesan_gagal|None)."""
+    sys.path.insert(0,D);import rv_tap
+    try:
+        teks=unduh(S1,RV_GID);R=list(csv.reader(io.StringIO(teks)))
+        tg=None
+        for r in R[:6]:
+            for c in r[:2]:tg=tg or (tanggal(c) if 'VF' in c.upper() else None)
+        if not tg:return None,'Redeem vs ST: tanggal VF2 tidak terbaca'
+        i=next((k for k,r in enumerate(R) if r and bersih(r[0]).upper()=='CLUSTER ROKAN HILIR'),None)
+        if i is None:return None,'Redeem vs ST: baris Cluster Rokan Hilir tidak ada'
+        d=datetime.date.fromisoformat(tg);bln=tg[:7]
+        px=ROOT+'/digipos-x.js';t0=open(px,encoding='utf-8').read()
+        mm=re.search(r'^const RVM="([\d-]+)";$',t0,re.M);lama=mm.group(1) if mm else '2026-11'
+        if lama==bln:
+            ds=[int(x) for x in json.loads(re.search(r'^const RV=(\{.*\});$',t0,re.M).group(1))] if re.search(r'^const RV=(\{.*\});$',t0,re.M) else []
+            if ds and d.day<max(ds):return None,f'Redeem vs ST: VF2 {lab(tg)} lebih lama dari data di aplikasi (dilewati)'
+        elif lama>bln:return None,f'Redeem vs ST: VF2 {lab(tg)} lebih lama dari bulan di aplikasi (dilewati)'
+        if kering:return None,None
+        pf='/tmp/rv_vf2.tsv';open(pf,'w',encoding='utf-8').write('\n'.join('\t'.join(bersih(x) for x in r) for r in R[i:]))
+        try:rv_tap.main(['rv_tap',pf,str(d.day),bln])
+        except SystemExit as e:return None,f'Redeem vs ST: {e}'
+        if open(px,encoding='utf-8').read()==t0:return None,None
+        sp=ROOT+'/status.json';j=json.load(open(sp));it=next((x for x in j['items'] if x['n']=='Redeem vs ST (branch)'),None)
+        if it:it['d']=tg;it.pop('c',None);json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
+        return f'Redeem vs ST {lab(tg)}',None
+    except Exception as e:return None,f'Redeem vs ST: {str(e)[:70]}'
 def baca_lama():
     try:
         t=open(OUT,encoding='utf-8').read();return json.loads(t[t.index('{'):t.rindex('}')+1])
@@ -97,9 +125,12 @@ def main(argv):
             if lama.get('tgl') and T['tgl']<lama['tgl']:lewat.append(f"{nm} ({lab(T['tgl'])} < {lab(lama['tgl'])})");continue
             if {k:lama[k] for k in('cols','rows','tgl')}=={k:T[k] for k in('cols','rows','tgl')}:sama.append(nm);continue
         W['tabs'][tid]=T;baru.append(f"{nm} {lab(T['tgl'])}")
+    rb,rg=rv_sheet(kering)
+    if rb:baru.append(rb)
+    if rg:(lewat if 'dilewati' in rg else gagal).append(rg.replace(' (dilewati)',''))
     print('baru',baru,'tetap',sama,'gagal',gagal,'dilewati',lewat)
     if kering:return 0
-    if baru:
+    if any(not x.startswith('Redeem') for x in baru):
         W['tabs']={t[0]:W['tabs'][t[0]] for t in TABS if t[0] in W['tabs']}
         top=W['tabs'].get('topline') or next(iter(W['tabs'].values()))
         W['tgl']=top['tgl'];W['upd']=(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))).strftime('%Y-%m-%d %H:%M')

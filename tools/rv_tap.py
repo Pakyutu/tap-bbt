@@ -30,7 +30,7 @@ def pack(src,names):
 def getj(s,name):
     m=re.search(r'^const '+name+r'=(\{.*\});$',s,re.M);return m,(json.loads(m.group(1)) if m else None)
 def main(argv):
-    f,day=argv[1],argv[2]
+    f,day=argv[1],argv[2];bln=argv[3] if len(argv)>3 else None
     src=baca_paste(f)
     need=[x for v in TAPS.values() for x in v]+[CL]
     miss=[x for x in need if x not in src]
@@ -39,9 +39,11 @@ def main(argv):
     mV,V=getj(s,'RV')
     if mV is None:  # RV ditulis dengan spasi setelah ':' -> parse manual
         i=s.index('const RV=')+9;V,e=json.JSONDecoder().raw_decode(s[i:])
-    V[day]=[rv(src,k) for k in TAPS['BBT']]
-    _,X=getj(s,'RX');X=X or {};X[day]=pack(src,TAPS['BBT'])
-    _,VT=getj(s,'RVT');VT=VT or {};_,XT=getj(s,'RXT');XT=XT or {}
+    mm=re.search(r'^const RVM="([\d-]+)";$',s,re.M);lama=mm.group(1) if mm else '2026-11'
+    _,X=getj(s,'RX');X=X or {};_,VT=getj(s,'RVT');VT=VT or {};_,XT=getj(s,'RXT');XT=XT or {}
+    if bln and bln!=lama:V,X,VT,XT={},{},{},{}  # ganti bulan: MTD baru, hari-hari bulan lalu dibuang (arsip menyimpan)
+    bln=bln or lama
+    V[day]=[rv(src,k) for k in TAPS['BBT']];X[day]=pack(src,TAPS['BBT'])
     for t in('BAA','UJT'):
         VT.setdefault(t,{})[day]=[rv(src,k) for k in TAPS[t]];XT.setdefault(t,{})[day]=pack(src,TAPS[t])
     # gabungan Cluster Rohil: baris total cluster (diberi awalan TAP supaya dianggap total) + semua kecamatan
@@ -55,9 +57,9 @@ def main(argv):
     for ln in lines:
         if ln.startswith('const RV='):ln='const RV='+js(V)+';'
         elif ln.startswith('const RX='):ln='const RX='+js(X)+';'
-        elif ln.startswith('const RVT=') or ln.startswith('const RXT='):continue
+        elif ln.startswith('const RVT=') or ln.startswith('const RXT=') or ln.startswith('const RVM='):continue
         out.append(ln)
-        if ln.startswith('const RX='):out+=['const RVT='+js(VT)+';','const RXT='+js(XT)+';']
+        if ln.startswith('const RX='):out+=['const RVT='+js(VT)+';','const RXT='+js(XT)+';','const RVM="'+bln+'";']
     txt='\n'.join(out)
     if 'const RX=' not in txt:sys.exit('RX tidak ada')
     P.write_text(txt);print('OK',day,{t:len(v) for t,v in VT.items()},'RV BBT hari',sorted(V,key=int))
