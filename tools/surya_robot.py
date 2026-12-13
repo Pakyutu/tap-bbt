@@ -182,6 +182,17 @@ def ambil_detail(s,tgl):
     if r.status_code!=200 or r.content[:2]!=b'PK' or len(r.content)<50000:raise Gagal(f'export Detail Outlet tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
     os.makedirs(OUT,exist_ok=True);p=f'{OUT}/detail.xlsx';open(p,'wb').write(r.content);return p
 
+# ---------- Outlet PV / SA / NGRS (export CSV) ----------
+def unduh_csv(s,u,nama):
+    r=s.get(BASE+u,timeout=240)
+    if r.status_code!=200 or 'csv' not in r.headers.get('content-type','') or len(r.content)<100000:raise Gagal(f'export {nama} tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
+    os.makedirs(OUT,exist_ok=True);p=f'{OUT}/{nama}';open(p,'wb').write(r.content);return p
+def ngrs_terisi(p):
+    import csv
+    R=list(csv.reader(open(p,encoding='utf-8-sig')));h=R[0];i=h.index('2026-%02d'%wib().month) if '2026-%02d'%wib().month in h else None
+    if i is None:return False
+    return sum(int(float(x[i] or 0)) for x in R[1:] if len(x)>i and x[4] in TAPS.values() or (len(x)>i and x[4] in('BAGAN BATU','BAGAN SIAPI-API','UJUNG TANJUNG')))>0
+
 # ---------- status.json ----------
 LAP=[]
 BLN3={'jan':1,'feb':2,'mar':3,'apr':4,'mei':5,'jun':6,'jul':7,'agu':8,'ags':8,'sep':9,'okt':10,'nov':11,'des':12}
@@ -197,7 +208,7 @@ def status(nama,d,c,label=None):
 
 def main(argv):
     kering='--kering' in argv
-    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail']
+    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet']
     s=sesi()
     try:html=login(s)
     except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
@@ -247,7 +258,21 @@ def main(argv):
         if r.returncode==3:LAP.append(f'Detail Outlet: {dmy(tgl_kemarin)} (tetap, SURYA belum menambah data)');return
         if r.returncode:raise Gagal('detail_outlet.py kode '+str(r.returncode)+': '+(r.stdout+r.stderr)[-250:])
         for n_ in('CVM','Biometrik','Renewal By.U','Titip Jual'):status(n_,iso(tgl_kemarin),iso(hr),n_+' (Detail Outlet)')
-    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail)):langkah(n,f)
+    def outlet():
+        c=tgl_kemarin.isoformat()
+        pv=unduh_csv(s,f'/surya/transaksi-outlet/pv/export?cutoff={c}',f'Detail_Outlet_PV_{c}.csv')
+        sa=unduh_csv(s,f'/surya/transaksi-outlet/sa/export?cutoff={c}',f'Detail_Outlet_SA_{c}.csv')
+        ng=unduh_csv(s,'/surya/ngrs/export?metric=trx','NGRS_2026_TRX.csv')
+        pakai_ng=ngrs_terisi(ng)
+        if kering:return
+        a=['--pv',pv,'--sa',sa]+(['--ngrs',ng] if pakai_ng else [])
+        r=subprocess.run([sys.executable,'tools/surya_outlet.py',*a],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
+        if r.returncode:raise Gagal('surya_outlet.py: '+(r.stdout+r.stderr)[-250:])
+        jalan('tools/pj_tap.py',*a)
+        status('Outlet PV / SA',iso(tgl_kemarin),iso(hr),'Outlet PV/SA (cutoff)')
+        if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
+        else:LAP.append('NGRS: kolom bulan ini masih 0 semua, tidak dimasukkan')
+    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail),('outlet',outlet)):langkah(n,f)
     jam=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%H:%M')
     m=f"🤖 Robot SURYA {dmy(hr)} {jam} WIB{' (dry run)' if kering else ''}\nCutoff penjualan SURYA: {dmy(tgl_kemarin)}\n✅ "+(', '.join(ok) or '-')+('\n'+'\n'.join('• '+x for x in LAP) if LAP else '')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')
