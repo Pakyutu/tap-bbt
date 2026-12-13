@@ -1,0 +1,41 @@
+name: Robot SURYA
+on:
+  workflow_dispatch:
+    inputs:
+      kering: {description: 'Uji kering (tarik & cek saja, tidak ubah data)', type: boolean, default: true}
+  schedule:
+    - cron: '30 0 * * *'   # 07:30 WIB tiap hari
+permissions: {contents: write}
+concurrency: {group: surya-robot}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: tools/requirements-robot.txt}
+      - run: pip install -q -r tools/requirements-robot.txt
+      - name: Tarik data SURYA
+        env:
+          SURYA_USER: ${{ secrets.SURYA_USER }}
+          SURYA_PASS: ${{ secrets.SURYA_PASS }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          KERING: ${{ github.event_name == 'workflow_dispatch' && inputs.kering && '--kering' || '' }}
+        run: python3 tools/surya_robot.py $KERING
+      - name: Naikkan cache & cek
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.kering }}
+        run: |
+          if git diff --quiet; then echo "tidak ada perubahan"; exit 0; fi
+          python3 - <<'P'
+          import re
+          s=open('sw.js').read();m=re.search(r"tap-bbt-v(\d+)",s)
+          open('sw.js','w').write(s.replace(m.group(0),'tap-bbt-v%d'%(int(m.group(1))+1),1))
+          P
+          python3 tools/cek_deploy.py
+          python3 -m pip install -q pytest && python3 -m pytest tests -q
+          git config user.name "robot-surya"; git config user.email "robot@users.noreply.github.com"
+          git add -A; git commit -qm "Robot SURYA: update data otomatis"
+          git pull -q --rebase origin main; git push -q origin HEAD:main
