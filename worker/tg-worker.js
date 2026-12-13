@@ -43,7 +43,31 @@ async function pushRoutes(req, env, path) {
   }
   return null;
 }
+
+// Penjaga jadwal: cron GitHub sering telat/tidak jalan. Tiap jam cek run terakhir; kalau >75 menit (jam 06-21 WIB), picu manual + kabari Telegram.
+const WF = [
+  { f: "surya-robot.yml", n: "Robot SURYA", inputs: { kering: false } },
+  { f: "drive-sync.yml", n: "Sinkron Drive", inputs: { kering: false, cek: false, link_saja: false } },
+];
+async function jaga(env) {
+  const gh = (p, o = {}) => fetch("https://api.github.com/repos/Pakyutu/tap-bbt/" + p, { ...o, headers: { Authorization: `Bearer ${env.GH_TOKEN}`, "User-Agent": "tap-bbt-worker", Accept: "application/vnd.github+json" } });
+  const tg = t => fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: env.TG_CHAT, text: t }) });
+  const wib = new Date(Date.now() + 7 * 3600e3).getUTCHours();
+  if (wib < 6 || wib > 21) return;
+  for (const w of WF) {
+    const r = await gh(`actions/workflows/${w.f}/runs?per_page=1`);
+    const j = r.ok ? await r.json() : null;
+    const last = j?.workflow_runs?.[0];
+    const umur = last ? (Date.now() - new Date(last.created_at)) / 60000 : 9999;
+    if (r.ok && umur <= 75) continue;
+    const d = await gh(`actions/workflows/${w.f}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: w.inputs }) });
+    await tg(d.status === 204
+      ? `⏰ Jadwal GitHub ${w.n} telat (run terakhir ${last ? Math.round(umur) + " menit lalu" : "tidak ada"}). Dipicu otomatis dari Cloudflare.`
+      : `❌ ${w.n} tidak jalan & gagal dipicu dari Cloudflare (HTTP ${d.status}). Cek GitHub Actions.`);
+  }
+}
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(jaga(env)); },
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
