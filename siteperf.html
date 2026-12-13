@@ -32,13 +32,13 @@ th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--
 <div class="ch" id="gr"></div>
 <div class="ch g" id="mt"></div>
 <div class="tl" id="tl"></div>
-<div class="fl"><select id="fc"></select><select id="fq"><option value="">Semua site</option><option value="SF">Site Focus (P1-P3)</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option><option value="NON">Bukan site focus</option></select><input id="q" placeholder="Cari site / ID" style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px"></div>
+<div class="fl"><select id="fc"></select><select id="fq"><option value="">Semua site</option><option value="SF">Site Focus (P1-P3)</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option><option value="NON">Bukan site focus</option></select><select id="fn"><option value="">Semua jaringan</option><option value="Safe">Safe</option><option value="NI">Network Intervention</option></select><input id="q" placeholder="Cari site / ID" style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px"></div>
 <div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="small">Terkecil</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
 <div class="card"><div class="tw" id="ls"></div></div>
 </div>
 <script src="siteperf-data.js"></script><script>
 const $=id=>document.getElementById(id),SP=window.SP||{S:[],M:[],R:[]};
-const ST={tap:"BBT",g:"Revenue",m:"rev",o:"big",sc:"",dir:-1,kec:"",q:"",sf:"",lim:40};
+const ST={net:"",tap:"BBT",g:"Revenue",m:"rev",o:"big",sc:"",dir:-1,kec:"",q:"",sf:"",lim:40};
 try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
 const nf=v=>v==null||v===""?'<span class="mu">–</span>':Math.round(v).toLocaleString("id-ID");
@@ -51,7 +51,7 @@ const GR=[...new Set(SP.M.map(m=>m[1]).concat(SP.R.map(r=>r[1])))].sort((a,b)=>(
 function base(){return SP.S.filter(s=>ST.tap==="ALL"||s[3]===ST.tap)}
 function cur(){return SP.M.find(m=>m[0]===ST.m)||SP.R.find(r=>r[0]===ST.m)}
 function draw(){
- $("ft").value=ST.tap;$("fq").value=ST.sf;
+ $("ft").value=ST.tap;$("fq").value=ST.sf;$("fn").value=ST.net;
  if(!SP.S.length){$("ls").innerHTML='<div class="em">Data belum ada.</div>';return}
  $("meta").textContent="Data s/d "+SP.tgl+" · "+base().length+" site";
  $("gr").innerHTML=GR.map(g=>'<button data-g="'+g+'" class="'+(g===ST.g?"on":"")+'">'+g+"</button>").join("");
@@ -59,7 +59,7 @@ function draw(){
  if(!ml.find(m=>m[0]===ST.m))ST.m=ml[0][0];
  $("mt").innerHTML=ml.map(m=>'<button data-m="'+m[0]+'" class="'+(m[0]===ST.m?"on":"")+'">'+m[2]+"</button>").join("");
  const B=base();const ks=[...new Set(B.map(s=>s[2]))].sort();$("fc").innerHTML='<option value="">Semua kecamatan</option>'+ks.map(k=>"<option"+(k===ST.kec?" selected":"")+">"+k+"</option>").join("");
- let F=B.filter(s=>(!ST.kec||s[2]===ST.kec)&&(!ST.sf||(ST.sf==="SF"?/^P\d/.test(s[8]):ST.sf==="NON"?!/^P\d/.test(s[8]):s[8]===ST.sf))&&(!ST.q||(s[0]+" "+s[1]).toUpperCase().includes(ST.q.toUpperCase())));
+ let F=B.filter(s=>(!ST.kec||s[2]===ST.kec)&&(!ST.sf||(ST.sf==="SF"?/^P\d/.test(s[8]):ST.sf==="NON"?!/^P\d/.test(s[8]):s[8]===ST.sf))&&(!ST.net||(ST.net==="Safe"?s[7]==="Safe":s[7]!=="Safe"&&!!s[7]))&&(!ST.q||(s[0]+" "+s[1]).toUpperCase().includes(ST.q.toUpperCase())));
  const m=cur();
  if(m.length===5&&m[3]!==undefined&&typeof m[3]==="string"){ // metrik Mtd/Mtd-1/Y-1
   const f=FM[m[3]],c=m[4],V=s=>[s[9][c[0]],c[1]<0?null:s[9][c[1]],c[2]<0?null:s[9][c[2]]];
@@ -90,7 +90,7 @@ $("gr").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=b.dataset.g;ST
 $("mt").onclick=e=>{const b=e.target.closest("button");if(b){ST.m=b.dataset.m;ST.sc="";ST.lim=40;draw()}};
 $("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.sc="";ST.lim=40;draw()}};
 $("ls").onclick=e=>{const t=e.target.closest("th[data-sc]");if(!t)return;const k=t.dataset.sc;if(ST.sc===k)ST.dir=-ST.dir;else{ST.sc=k;ST.dir=-1}draw()};
-$("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fq").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};
+$("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fn").onchange=e=>{ST.net=e.target.value;ST.lim=40;draw()};$("fq").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};
 $("q").oninput=e=>{ST.q=e.target.value;ST.lim=40;draw()};
 draw();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
