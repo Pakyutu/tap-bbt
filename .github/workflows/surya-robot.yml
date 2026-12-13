@@ -1,8 +1,8 @@
-name: Robot SURYA
+name: SURYA Robot
 on:
   workflow_dispatch:
     inputs:
-      kering: {description: 'Uji kering (tarik & cek saja, tidak ubah data)', type: boolean, default: true}
+      kering: {description: 'Dry run (pull and verify only, no data written)', type: boolean, default: true}
   schedule:
     - cron: '30 0 * * *'   # 07:30 WIB tiap hari
 permissions: {contents: write}

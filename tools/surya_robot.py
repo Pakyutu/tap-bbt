@@ -218,7 +218,9 @@ def main(argv):
         p=ambil_tren(s,tgl_kemarin.day)
         if not kering:jalan('tools/mx_tap.py',p);status('Tren bulanan & inject (semua TAP)',iso(tgl_kemarin),iso(hr))
     for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren)):langkah(n,f)
-    m=f"🤖 Robot SURYA {hr}{' (uji kering)' if kering else ''}\n✅ "+(', '.join(ok) or '-')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
+    m=f"🤖 Robot SURYA {hr}{' (dry run)' if kering else ''}\n✅ "+(', '.join(ok) or '-')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
+    sm=os.environ.get('GITHUB_STEP_SUMMARY')
+    if sm:open(sm,'a').write(m.replace('\n','\n\n')+'\n')
     notif(m);open(f'{OUT}/ringkas.txt','w').write(m) if os.path.isdir(OUT) else None
     return 1 if (gagal and not ok) else 0
 if __name__=='__main__':sys.exit(main(sys.argv))
