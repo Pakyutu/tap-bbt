@@ -11,8 +11,12 @@ def unduh_url(u):
     elif 'dropbox.com' in u:u=re.sub(r'dl=0','dl=1',u)
     elif 'drive.google.com' in u:
         m=re.search(r'/d/([\w-]{20,})',u) or re.search(r'[?&]id=([\w-]{20,})',u);u=f'https://drive.google.com/uc?export=download&id={m.group(1)}'
-    h=hashlib.sha256();n=0
-    with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=300) as r:
+    rq=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+    with urllib.request.urlopen(rq,timeout=300) as r:
+        cl=r.headers.get('Content-Length');ver=(r.headers.get('ETag') or '')+'|'+(r.headers.get('Last-Modified') or '')
+        if cl and int(cl)>=5000 and ver!='|':  # cukup header (hemat unduhan file besar)
+            return f'{cl}|{ver}',int(cl)
+        h=hashlib.sha256();n=0
         for b in iter(lambda:r.read(1<<20),b''):h.update(b);n+=len(b)
     if n<5000:raise RuntimeError(f'isi terlalu kecil ({n} byte), link tertutup/bukan file?')
     return h.hexdigest(),n
