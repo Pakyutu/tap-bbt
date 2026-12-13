@@ -56,25 +56,26 @@ def main(argv):
     if not fo:print('folder bulan tidak ditemukan:',bulan);return 0
     F=daftar(fo['id']);print(f'{bulan}: {len(F)} entri')
     S=json.load(open(STATE)) if os.path.exists(STATE) else None
-    baseline='--baseline' in argv or S is None
+    semua='--semua' in argv  # proses SEMUA file dikenal, abaikan state (untuk mode cek)
+    baseline=('--baseline' in argv or S is None) and not semua
     if S is None:S={}
     os.makedirs('/tmp/drive',exist_ok=True);diproses=[];gagal=[];tak_dikenal=[]
     for f in F:
         if f['folder']:continue
         if not kenal(f['nama']):tak_dikenal.append(f['nama']);continue
         rec=S.get(f['id'],{})
-        if rec.get('ubah')==f['ubah'] and rec.get('sha'):continue
+        if not semua and rec.get('ubah')==f['ubah'] and rec.get('sha'):continue
         print('cek',f['nama'],f['ubah'],'(baseline)' if baseline else '')
         if kering:continue
         try:
             p=unduh(f['id'],f'/tmp/drive/{f["id"]}.xlsx');h=sha(p)
         except Exception as e:gagal.append(f"{f['nama']}: gagal unduh ({str(e)[:80]})");continue
-        baru=rec.get('sha')!=h
+        baru=semua or rec.get('sha')!=h
         S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
         if baseline or not baru:continue
         ok=kirim_bot(f['id'],tanggal_nama(f['nama']))
         (diproses if ok else gagal).append(f['nama'])
-    if not kering:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
+    if not kering and not semua:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
     print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'tak dikenal',tak_dikenal)
     return 1 if gagal else 0
 if __name__=='__main__':sys.exit(main(sys.argv))

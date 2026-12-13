@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       kering: {description: 'Dry run (list only, no download or processing)', type: boolean, default: true}
+      cek: {description: 'Check mode (process ALL latest files, report changes, do NOT save)', type: boolean, default: false}
   schedule:
     - cron: '35 23,0-14 * * *'   # tiap jam, 06:35-21:35 WIB
 permissions: {contents: write}
@@ -23,10 +24,16 @@ jobs:
           TG_CHAT: ${{ secrets.TG_CHAT }}
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
-          KERING: ${{ github.event_name == 'workflow_dispatch' && inputs.kering && '--kering' || '' }}
-        run: python3 tools/drive_sync.py $KERING | tee -a "$GITHUB_STEP_SUMMARY"
+          KERING: ${{ github.event_name == 'workflow_dispatch' && inputs.kering && !inputs.cek && '--kering' || '' }}
+          CEK: ${{ github.event_name == 'workflow_dispatch' && inputs.cek && '--semua' || '' }}
+        run: |
+          python3 tools/drive_sync.py $KERING $CEK | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$CEK" ]; then
+            { echo; echo '## CEK SAJA - tidak disimpan'; git diff --stat | tail -20; echo; git diff -U0 status.json | grep '^[+-] *"[dn]"' ; } | tee -a "$GITHUB_STEP_SUMMARY"
+            git diff -U0 digipos-sso.js | grep -o '"per":"[^"]*"' | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Simpan
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.kering }}
+        if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.kering && !inputs.cek) }}
         run: |
           git config user.name "tap-bot"; git config user.email "bot@users.noreply.github.com"
           git add -A
