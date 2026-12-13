@@ -40,6 +40,17 @@ def tanggal_ubah(u):
     m=re.match(r'^(\d{1,2})/(\d{1,2})/(\d{2})$',u or '')
     if m:return f'{int(m.group(2))} {BLN3[int(m.group(1))-1]}'
     return None
+ITEM=[('cuan_pv','Cuan PV Redeem'),('pareto','Pareto Kompetitor'),('7_5day','Redeem PV 7,5D'),('7.5day','Redeem PV 7,5D'),('sultan','Sultan Spesial SO'),('pastel','Pastel'),('program_so','Program SO')]
+def terlalu_lama(nama,tgl,now):
+    """True bila tanggal file (mis. '9 Des') lebih lama dari tanggal data item itu di status.json (jangan menimpa data lebih baru)."""
+    if not tgl:return False
+    low=re.sub(r'[\s\-]+','_',nama.lower());it=next((n for k,n in ITEM if k in low),None)
+    if not it:return False
+    try:
+        d,b=tgl.split();dt=datetime.date(now.year,BLN3.index(b)+1,int(d))
+        cur=next(i['d'] for i in json.load(open(os.path.join(os.path.dirname(STATE),'..','status.json')))['items'] if i['n']==it)
+        return dt<datetime.date.fromisoformat(cur)
+    except Exception:return False
 def sha(p):
     h=hashlib.sha256()
     with open(p,'rb') as f:
@@ -67,7 +78,7 @@ def main(argv):
     semua='--semua' in argv  # proses SEMUA file dikenal, abaikan state (untuk mode cek)
     baseline=('--baseline' in argv or S is None) and not semua
     if S is None:S={}
-    os.makedirs('/tmp/drive',exist_ok=True);diproses=[];gagal=[];tak_dikenal=[]
+    os.makedirs('/tmp/drive',exist_ok=True);diproses=[];gagal=[];tak_dikenal=[];lewat=[]
     for f in F:
         if f['folder']:continue
         if not kenal(f['nama']):tak_dikenal.append(f['nama']);continue
@@ -81,9 +92,12 @@ def main(argv):
         baru=semua or rec.get('sha')!=h
         S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
         if baseline or not baru:continue
-        ok=kirim_bot(f['id'],tanggal_nama(f['nama']) or tanggal_ubah(f['ubah']))
+        tg=tanggal_nama(f['nama']) or tanggal_ubah(f['ubah'])
+        if terlalu_lama(f['nama'],tg,now):
+            print(f"LEWATI {f['nama']}: tanggal file {tg} lebih lama dari data di aplikasi (tidak menimpa)");lewat.append(f"{f['nama']} ({tg})");continue
+        ok=kirim_bot(f['id'],tg)
         (diproses if ok else gagal).append(f['nama'])
     if not kering and not semua:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
-    print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'tak dikenal',tak_dikenal)
+    print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'dilewati (lebih lama dari data)',lewat,'tak dikenal',tak_dikenal)
     return 1 if gagal else 0
 if __name__=='__main__':sys.exit(main(sys.argv))
