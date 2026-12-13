@@ -115,7 +115,7 @@ def ambil_mom(s,tgl):
     E={};hari=None
     for p in KEYM:
         r=get(s,f'/surya/dashboard?mom_date={tgl}&mom_product={p}&sales_view=chart');d=soup(r.text);T=d.find_all('table')
-        k=next((i for i,t in enumerate(T) if 'LOKASI' in tx(t.find('tr'))),None)
+        k=next((i for i,t in enumerate(T) if 'LOKASI' in tx(t.find('tr')).upper()),None)
         if k is None:raise Gagal(f'tabel MoM {p} tidak ditemukan')
         h=rows(T[k])[0][1];m=re.search(r'\((\d+) (\w+)\)',h)
         if not m:raise Gagal('header MoM tak terbaca: '+h)
@@ -124,7 +124,7 @@ def ambil_mom(s,tgl):
         hari=hr
         E[p]={'tap':rows(T[k])[1:],'b':rows(T[k+1]),'a':rows(T[k+2]),'u':rows(T[k+3])}
         for q,kk in (('b','BBT'),('a','BAA'),('u','UJT')):  # cek: jumlah petugas = baris TAP
-            tr=[x for x in E[p]['tap'] if x[0].replace('+','').strip()==TAPS[kk]]
+            tr=[x for x in E[p]['tap'] if x[0].replace('+','').strip().upper()==TAPS[kk]]
             if not tr:raise Gagal(f'baris TAP {kk} tidak ada di MoM {p}')
             sm=sum(num(x[1]) for x in E[p][q][1:] if x and x[0].upper()!='TOTAL')
             if sm!=num(tr[0][1]):raise Gagal(f'MoM {p} {kk}: jumlah petugas {sm} != baris TAP {num(tr[0][1])}')
