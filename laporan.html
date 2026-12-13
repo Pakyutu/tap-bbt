@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Report Harian</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#e3e8f0;--soft:#eef2f8;--ac:#c8102e;--ng:#c62828;--ps:#0f8a52}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ng:#ff7a7a;--ps:#4cd38f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
+.w{max-width:760px;margin:0 auto}h1{font-size:22px;margin:6px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px;font-family:inherit}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.ch::-webkit-scrollbar{display:none}
+.ch button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ch.g button{padding:5px 11px;font-size:12px;font-weight:500}.ch.g button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 11px;text-align:right;white-space:nowrap;border-top:1px solid var(--bd)}th{font-size:11.5px;color:var(--mu);font-weight:700;border-top:0;background:var(--soft);vertical-align:bottom;white-space:normal;min-width:74px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:600;z-index:1;min-width:112px}th:first-child{background:var(--soft)}
+tr.me td{background:rgba(200,16,46,.08)}tr.me td:first-child{background:rgba(200,16,46,.14)}
+.ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
+</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
+<div class="hd"><h1>Report Harian</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
+<div class="sub" id="meta"></div>
+<div class="ch" id="tabs"></div><div class="ch g" id="grp"></div>
+<div class="card"><div class="tw" id="tb"></div></div>
+</div>
+<script src="laporan-data.js"></script><script>
+const $=id=>document.getElementById(id),RH=window.RH||{tabs:{}},BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const ST={tab:null,g:0,tap:"BBT"};
+try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
+if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
+const TL=Object.values(RH.tabs||{});ST.tab=(TL[0]||{}).id;
+function dl(s){if(!s)return"";const d=s.split("-");return +d[2]+" "+BL[+d[1]-1]}
+function groups(t){const o=[];t.cols.forEach((c,i)=>{const g=c[0]||t.nama;let x=o.find(y=>y.n===g);if(!x)o.push(x={n:g,i:[]});x.i.push(i)});return o}
+const NM={BBT:"Bagan Batu",BAA:"Bagan Siapi-api",UJT:"Ujung Tanjung",ALL:"Cluster Rohil",BR:"Branch Dumai"};
+function draw(){
+ $("ft").value=ST.tap;
+ if(!TL.length){$("tb").innerHTML='<div class="em">Data belum ada.</div>';$("meta").textContent="";return}
+ const t=RH.tabs[ST.tab];
+ $("meta").textContent="Data s/d "+dl(t.tgl)+(RH.upd?" · cek "+RH.upd.slice(8,10)+"/"+RH.upd.slice(5,7)+" "+RH.upd.slice(11):"");
+ $("tabs").innerHTML=TL.map(x=>'<button data-t="'+x.id+'" class="'+(x.id===ST.tab?"on":"")+'">'+x.nama+"</button>").join("");
+ const G=groups(t);if(ST.g>=G.length)ST.g=0;
+ $("grp").style.display=G.length>1?"flex":"none";
+ $("grp").innerHTML=G.map((g,k)=>'<button data-g="'+k+'" class="'+(k===ST.g?"on":"")+'">'+g.n+"</button>").join("");
+ const g=G[ST.g],ord=["BBT","BAA","UJT","ALL","BR"].filter(k=>t.rows[k]);
+ let h="<table><tr><th>"+(t.judul||t.nama).replace(/</g,"")+"</th>"+g.i.map(i=>"<th>"+t.cols[i][1]+"</th>").join("")+"</tr>";
+ ord.forEach(k=>{h+='<tr class="'+(k===ST.tap?"me":"")+'"><td>'+NM[k]+"</td>"+g.i.map(i=>{const v=t.rows[k][i]||"";return'<td class="'+(/^-\s*\d|^\(/.test(v)?"ng":"")+'">'+(v||'<span class="mu">–</span>')+"</td>"}).join("")+"</tr>"});
+ $("tb").innerHTML=h+"</table>";
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){ST.tab=b.dataset.t;ST.g=0;draw()}};
+$("grp").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=+b.dataset.g;draw()}};
+$("ft").onchange=e=>{ST.tap=e.target.value;try{localStorage.setItem("tap",ST.tap)}catch(x){}draw()};
+draw();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script><script src="nav.js"></script></body></html>

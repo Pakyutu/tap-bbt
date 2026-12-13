@@ -25,6 +25,13 @@ jobs:
           TG_CHAT: ${{ secrets.TG_CHAT }}
           KERING: ${{ github.event_name == 'workflow_dispatch' && inputs.kering && '--kering' || '' }}
         run: python3 tools/surya_robot.py $KERING
+      - name: Report Harian (Google Sheet Branch Dumai)
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.kering }}
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+        run: python3 tools/report_harian.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Naikkan cache & cek
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.kering }}
         run: |
