@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stok Outlet</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#e3e8f0;--soft:#eef2f8;--ac:#c8102e;--ng:#c62828;--ps:#0f8a52}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ng:#ff7a7a;--ps:#4cd38f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
+.w{max-width:760px;margin:0 auto}h1{font-size:22px;margin:6px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px;font-family:inherit;max-width:100%}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.ch::-webkit-scrollbar{display:none}
+.ch button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ch.g button{padding:5px 11px;font-size:12px;font-weight:500}.ch.g button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}.tl div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 10px}.tl b{display:block;font-size:18px}.tl span{font-size:11.5px;color:var(--mu)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.fl select{flex:1;min-width:120px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:12px}.card h2{font-size:14px;margin:0;padding:11px 12px 6px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-top:1px solid var(--bd)}th{font-size:11.5px;color:var(--mu);font-weight:700;border-top:0;background:var(--soft);white-space:normal}
+th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:150px}td small{display:block;color:var(--mu);font-size:11.5px}
+.ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
+.more{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:600;cursor:pointer;font-family:inherit}
+</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
+<div class="hd"><h1>Stok Outlet</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
+<div class="sub" id="meta"></div>
+<div class="ch" id="pr"><button data-p="0" class="on">PV</button><button data-p="1">SA</button></div>
+<div class="tl" id="tl"></div>
+<div class="fl"><select id="fs"></select><select id="fk"></select><select id="fc"></select></div>
+<div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
+<div class="ch g" id="od"><button data-o="stok" class="on">Stok terbesar</button><button data-o="macet">Stok besar, SO rendah</button><button data-o="lama">Paling lama SF→outlet</button></div>
+<div class="card"><div class="tw" id="ls"></div></div>
+</div>
+<script src="stokoutlet-data.js"></script><script>
+const $=id=>document.getElementById(id),SO=window.SO||{rows:[]},BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const ST={tap:"BBT",p:0,o:"stok",sf:"",kec:"",kat:"",lim:40};
+try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
+if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
+const nf=v=>v==null?'<span class="mu">–</span>':Math.round(v).toLocaleString("id-ID");
+const V=(r,k)=>r[6+ST.p*5+k];  // 0 sisa,1 st,2 so,3 sf->outlet,4 outlet->pelanggan
+function base(){return SO.rows.filter(r=>ST.tap==="ALL"||r[3]===ST.tap)}
+function opts(el,all,list,cur){el.innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option'+(x===cur?" selected":"")+'>'+x+'</option>').join("")}
+function draw(){
+ $("ft").value=ST.tap;
+ if(!SO.rows.length){$("tl").innerHTML="";$("ls").innerHTML='<div class="em">Data belum ada.</div>';return}
+ const d=SO.tgl.split("-");$("meta").textContent="Data s/d "+(+d[2])+" "+BL[+d[1]-1]+" · stok = ST dikurangi SO";
+ const B=base(),u=a=>[...new Set(a)].sort();
+ opts($("fs"),"Semua SF",u(B.map(r=>r[4])),ST.sf);opts($("fc"),"Semua kecamatan",u(B.map(r=>r[2])),ST.kec);opts($("fk"),"Semua kategori",u(B.map(r=>r[5])),ST.kat);
+ const F=B.filter(r=>(!ST.sf||r[4]===ST.sf)&&(!ST.kec||r[2]===ST.kec)&&(!ST.kat||r[5]===ST.kat));
+ const sum=k=>F.reduce((a,r)=>a+(V(r,k)||0),0),ada=F.filter(r=>(V(r,0)||0)>0).length;
+ $("tl").innerHTML=[["Outlet",F.length],["Punya stok",ada],["Stok",sum(0)],["SO / ST",sum(1)?Math.round(sum(2)*100/sum(1))+"%":"–"]].map(x=>"<div><span>"+x[0]+"</span><b>"+(typeof x[1]==="number"?nf(x[1]):x[1])+"</b></div>").join("");
+ const G={};F.forEach(r=>{const g=G[r[4]]||(G[r[4]]={n:0,s:0,t:0,o:0});g.n++;g.s+=V(r,0)||0;g.t+=V(r,1)||0;g.o+=V(r,2)||0});
+ $("sf").innerHTML="<table><tr><th>SF</th><th>Outlet</th><th>Stok</th><th>ST</th><th>SO</th><th>SO/ST</th></tr>"+Object.entries(G).sort((a,b)=>b[1].s-a[1].s).map(([k,g])=>"<tr><td>"+k+"</td><td>"+nf(g.n)+"</td><td>"+nf(g.s)+"</td><td>"+nf(g.t)+"</td><td>"+nf(g.o)+"</td><td>"+(g.t?Math.round(g.o*100/g.t)+"%":"–")+"</td></tr>").join("")+"</table>";
+ const key={stok:r=>-(V(r,0)||0),macet:r=>(V(r,1)||0)>=20?(V(r,2)||0)/(V(r,1)||1)-(V(r,0)||0)/1e6:9,lama:r=>-(V(r,3)||0)}[ST.o];
+ const L=F.filter(r=>(V(r,0)||0)>0||ST.o==="lama").sort((a,b)=>key(a)-key(b));
+ $("ls").innerHTML="<table><tr><th>Outlet</th><th>Stok</th><th>ST</th><th>SO</th><th>SF→Outlet<br>(hari)</th><th>Outlet→Plg<br>(hari)</th></tr>"+L.slice(0,ST.lim).map(r=>"<tr><td>"+r[1].replace(/</g,"")+"<small>"+r[2]+" · "+r[4]+" · "+r[5]+"</small></td><td>"+nf(V(r,0))+"</td><td>"+nf(V(r,1))+"</td><td>"+nf(V(r,2))+"</td><td>"+nf(V(r,3))+"</td><td>"+nf(V(r,4))+"</td></tr>").join("")+"</table>"+(L.length>ST.lim?'<button class="more" id="mr">Tampilkan lebih ('+(L.length-ST.lim)+' lagi)</button>':"");
+ const m=$("mr");if(m)m.onclick=()=>{ST.lim+=60;draw()};
+ document.querySelectorAll("#pr button").forEach(b=>b.classList.toggle("on",+b.dataset.p===ST.p));
+ document.querySelectorAll("#od button").forEach(b=>b.classList.toggle("on",b.dataset.o===ST.o));
+}
+$("ft").onchange=e=>{ST.tap=e.target.value;ST.sf=ST.kec=ST.kat="";ST.lim=40;try{localStorage.setItem("tap",ST.tap)}catch(x){}draw()};
+$("pr").onclick=e=>{const b=e.target.closest("button");if(b){ST.p=+b.dataset.p;ST.lim=40;draw()}};
+$("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.lim=40;draw()}};
+$("fs").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};$("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fk").onchange=e=>{ST.kat=e.target.value;ST.lim=40;draw()};
+draw();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script><script src="nav.js"></script></body></html>

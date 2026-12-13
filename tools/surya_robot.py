@@ -208,7 +208,7 @@ def status(nama,d,c,label=None):
 
 def main(argv):
     kering='--kering' in argv
-    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet']
+    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet','stokoutlet']
     s=sesi()
     try:html=login(s)
     except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
@@ -275,7 +275,13 @@ def main(argv):
         status('Outlet PV / SA',iso(tgl_kemarin),iso(hr),'Outlet PV/SA (cutoff)')
         if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
         else:LAP.append('NGRS BBT: kolom bulan ini masih 0, tidak ditimpa (BAA/UJT disegarkan)')
-    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail),('outlet',outlet)):langkah(n,f)
+    def stokoutlet():
+        r=s.get(f'{BASE}/surya/product-tracking/stock-outlet/download?product=PV',timeout=180)
+        if r.status_code!=200 or 'csv' not in r.headers.get('content-type','') or len(r.content)<20000:raise Gagal(f'export Stock Outlet tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
+        os.makedirs(OUT,exist_ok=True);pth=f'{OUT}/stock-outlet.csv';open(pth,'wb').write(r.content)
+        if kering:return
+        jalan('tools/stok_outlet.py',pth,iso(hr));LAP.append(f'Stok Outlet: {dmy(hr)} (snapshot)')
+    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail),('outlet',outlet),('stokoutlet',stokoutlet)):langkah(n,f)
     jam=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%H:%M')
     m=f"🤖 Robot SURYA {dmy(hr)} {jam} WIB{' (dry run)' if kering else ''}\nCutoff penjualan SURYA: {dmy(tgl_kemarin)}\n✅ "+(', '.join(ok) or '-')+('\n'+'\n'.join('• '+x for x in LAP) if LAP else '')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')

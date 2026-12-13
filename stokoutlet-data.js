@@ -1,0 +1,1 @@
+window.SO={tgl:"",rows:[]};
