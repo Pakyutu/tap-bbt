@@ -116,7 +116,7 @@ def ambil_mom(s,tgl):
     for p in KEYM:
         r=get(s,f'/surya/dashboard?mom_date={tgl}&mom_product={p}&sales_view=chart');d=soup(r.text);T=d.find_all('table')
         k=next((i for i,t in enumerate(T) if 'LOKASI' in tx(t.find('tr')).upper()),None)
-        if k is None:raise Gagal(f'tabel MoM {p} tidak ditemukan')
+        if k is None:raise Gagal(f'tabel MoM {p} tidak ditemukan; url={r.url[-70:]} tabel={len(T)} header=' + ' / '.join(tx(t.find("tr"))[:25] for t in T[:25]))
         h=rows(T[k])[0][1];m=re.search(r'\((\d+) (\w+)\)',h)
         if not m:raise Gagal('header MoM tak terbaca: '+h)
         hr=int(m.group(1))
