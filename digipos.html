@@ -186,7 +186,7 @@ const isReg=o=>o.reg>=L.ta,isByu=o=>o.byu>=L.tb;
 function fill(el,lab,arr){el.innerHTML=`<option value="">${lab}</option>`+arr.map(v=>`<option>${v}</option>`).join("")}
 fill($("fkec"),"Semua kecamatan",KEC);fill($("fsf"),"Semua SF",SF);fill($("fpjp"),"Semua hari PJP",HARI.filter(h=>O.some(o=>o.pjp===h)));
 try{const s=JSON.parse(localStorage.getItem("vfbbt")||"{}");Object.assign(st,s)}catch(e){}if(st.tab==="tem")st.tab="ring";
-function save(){try{localStorage.setItem("vfbbt",JSON.stringify({prod:st.prod,kec:st.kec,sf:st.sf,pjp:st.pjp,tab:st.tab}))}catch(e){}}
+function save(){try{localStorage.setItem("vfbbt",JSON.stringify({prod:st.prod,kec:st.kec,sf:st.sf,pjp:st.pjp,tab:tabTouched?st.tab:TAB0}))}catch(e){}}
 function sel(){return O.filter(o=>(!st.kec||o.kec===st.kec)&&(!st.sf||o.sf===st.sf)&&(!st.pjp||o.pjp===st.pjp)&&(!st.top||!TOPT.includes(st.tab)||(st.top==="2"?top100().has(String(o.id)):top20().has(String(o.id))===(st.top==="1"))))}
 const TOPT=["out","cvm","bio","rby","tj"];
 function fbar(){const c=(a,k,v,l)=>`<button data-${k}="${v}" class="${a===v?"on":""}">${l}</button>`;return `<div class="fbar"><div class="fg"><span>Outlet</span><div class="fc">${c(st.top,"fbt","","Semua")+c(st.top,"fbt","1","Top 20")+c(st.top,"fbt","2","Top 100")+c(st.top,"fbt","0","Reguler")}</div></div><div class="fg"><span>Urutan</span><div class="fc">${c(st.ord,"fbo","","Default")+c(st.ord,"fbo","max","Terbesar")+c(st.ord,"fbo","min","Terkecil")}</div></div></div>`}
@@ -331,7 +331,9 @@ function kmTab(){
 }
 
 const R={ring,sf:sfTab,hari,kec:kecTab,km:kmTab,out:outTab,tem};
-if(!R[st.tab])st.tab="ring";
+const TAB0=st.tab;let tabTouched=false;if(!R[st.tab])st.tab="ring";
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tabs button"))tabTouched=true},true);
+addEventListener("load",()=>{if(!tabTouched&&TAB0!=="ring"&&R[TAB0]&&st.tab==="ring"){st.tab=TAB0;draw()}});
 function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelectorAll("#prod button").forEach(b=>b.classList.toggle("on",b.dataset.v===st.prod));$("fkec").value=st.kec;$("fsf").value=st.sf;$("fpjp").value=st.pjp;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.tab));
   $("P").innerHTML=R[st.tab]();
