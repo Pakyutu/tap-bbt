@@ -273,6 +273,7 @@ def main(argv):
         if r.returncode:raise Gagal('surya_outlet.py: '+(r.stdout+r.stderr)[-250:])
         jalan('tools/pj_tap.py','--pv',pv,'--sa',sa,'--ngrs',ng)  # NGRS BAA/UJT selalu disegarkan (bulan penuh Feb-Nov + MoM + bulan ini)
         status('Outlet PV / SA',iso(tgl_kemarin),iso(hr),'Outlet PV/SA (cutoff)')
+        jalan('tools/site_jual.py');status('Jual VF per site (outlet)',iso(tgl_kemarin),iso(hr),'Jual VF per site')
         if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
         else:LAP.append('NGRS BBT: kolom bulan ini masih 0, tidak ditimpa (BAA/UJT disegarkan)')
     def stokoutlet():
