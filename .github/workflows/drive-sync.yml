@@ -29,8 +29,8 @@ jobs:
         run: |
           python3 tools/drive_sync.py $KERING $CEK | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -n "$CEK" ]; then
-            { echo; echo '## CEK SAJA - tidak disimpan'; git diff --stat | tail -20; echo; git diff -U0 status.json | grep '^[+-] *"[dn]"' ; } | tee -a "$GITHUB_STEP_SUMMARY"
-            git diff -U0 digipos-sso.js | grep -o '"per":"[^"]*"' | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
+            { echo; echo '## CEK SAJA - tidak disimpan'; git diff --stat | tail -20; echo; git diff -U1 status.json | grep -E '^[ +-] *"(n|d)"' | paste -sd' ' | sed 's/ \([+-] \)/\n\1/g' ; } | tee -a "$GITHUB_STEP_SUMMARY"
+            grep -o '"per":"[^"]*"' digipos-sso.js | sort -u | sed 's/^/Sultan SO periode di data: /' | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Simpan
         if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.kering && !inputs.cek) }}
