@@ -49,6 +49,11 @@ def notif(t):
         try:urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendMessage',urllib.parse.urlencode({'chat_id':ch,'text':t[:3500]}).encode()),timeout=20)
         except Exception as e:print('notif gagal',e)
 
+BLN={'januari':1,'februari':2,'maret':3,'april':4,'mei':5,'juni':6,'juli':7,'agustus':8,'september':9,'oktober':10,'november':11,'desember':12}
+def cutoff(html):
+    m=re.search(r'Cutoff\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})',html)
+    if not m or m.group(2).lower() not in BLN:raise Gagal('tanggal cutoff dashboard tidak ditemukan')
+    return datetime.date(int(m.group(3)),BLN[m.group(2).lower()],int(m.group(1)))
 def wib():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date()
 def jalan(*a):
@@ -182,7 +187,11 @@ def main(argv):
     s=sesi()
     try:html=login(s)
     except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
-    hr=wib();tgl_kemarin=hr-datetime.timedelta(days=1);iso=lambda x:x.isoformat()
+    hr=wib()
+    try:tgl_kemarin=cutoff(html)  # tanggal data terbaru di SURYA (bukan selalu kemarin)
+    except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
+    if (hr-tgl_kemarin).days>3:notif(f'🤖 Robot SURYA: data SURYA tertinggal (cutoff {tgl_kemarin}), dilewati');return 0
+    iso=lambda x:x.isoformat()
     ok,gagal=[],[]
     def langkah(n,f):
         if n not in lg:return
