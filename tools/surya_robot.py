@@ -64,6 +64,7 @@ def jalan(*a):
 def tulis(n,t):
     os.makedirs(OUT,exist_ok=True);p=f'{OUT}/{n}';open(p,'w').write(t);return p
 
+ctx_st={}
 # ---------- ST (ST Digipos per RS) ----------
 def ambil_st(s):
     ST=[];UN=[];hal=1;tot=0
@@ -89,6 +90,8 @@ def ambil_st(s):
             if v['pv_byu_unlimited']:UN.append(f"{i},{v['pv_byu_unlimited']}")
             tot+=1
         hal+=1
+    m=re.search(r'Update terakhir:\s*(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})',d.get_text(' '))
+    if m and m.group(2).lower() in BLN3:ctx_st['d']=datetime.date(int(m.group(3)),BLN3[m.group(2).lower()],int(m.group(1)))
     if tot<800:raise Gagal(f'outlet ST terlalu sedikit ({tot}) - dicurigai anomali')
     a=tulis('st.txt',';'.join(ST));b=tulis('unl.txt',';'.join(UN))
     print('ST outlet',tot,'ber-ST',len(ST),'unlimited',len(UN));return a,b,tot
@@ -174,10 +177,15 @@ def ambil_tren(s,hari):
     return tulis('mx.json',json.dumps(out,ensure_ascii=False))
 
 # ---------- status.json ----------
-def status(nama,d,c):
+LAP=[]
+BLN3={'jan':1,'feb':2,'mar':3,'apr':4,'mei':5,'jun':6,'jul':7,'agu':8,'ags':8,'sep':9,'okt':10,'nov':11,'des':12}
+def dmy(x):return f'{x.day} '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][x.month-1]
+def status(nama,d,c,label=None):
     p='status.json';S=json.load(open(p));L=S['items'] if isinstance(S,dict) and 'items' in S else S
     for g in L:
-        if isinstance(g,dict) and g.get('n')==nama:g['d']=d;g['c']=c;break
+        if isinstance(g,dict) and g.get('n')==nama:
+            lama=g.get('d');g['d']=d;g['c']=c
+            LAP.append(f"{label or nama}: {dmy(datetime.date.fromisoformat(d))} "+('(tetap, belum ada data baru)' if lama==d else '(baru)'));break
     else:print('item status tidak ada:',nama)
     json.dump(S,open(p,'w'),ensure_ascii=False,indent=0)
 
@@ -202,7 +210,7 @@ def main(argv):
     def st():
         a,b,t=ambil_st(s)
         if not kering:
-            jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(tgl_kemarin),iso(hr))
+            jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)')
     def soh():
         o,sisa=ambil_soh(s)
         for fam in('PV','SA'):
@@ -214,22 +222,23 @@ def main(argv):
         p=tulis('soh.json',json.dumps(js,ensure_ascii=False))
         if not kering:
             for fam in('PV','SA'):jalan('tools/surya_soh.py',f'{OUT}/soh_{fam}.txt',fam,tgl_kemarin.day,hr.day)
-            jalan('tools/soh_tap.py',p,hr.day,tgl_kemarin.day,sisa);status('Stock on Hand',iso(hr),iso(hr))
+            jalan('tools/soh_tap.py',p,hr.day,tgl_kemarin.day,sisa);status('Stock on Hand',iso(hr),iso(hr),'Stock on Hand (snapshot)')
     def gudang():
         a,b=ambil_gudang(s)
         if not kering:
-            jalan('tools/surya_sgall.py',a,hr.day);jalan('tools/surya_sgsf.py',b,hr.day);status('Stock Gudang',iso(hr),iso(hr));status('Stok per SF (PV/ByU/SA)',iso(hr),iso(hr))
+            jalan('tools/surya_sgall.py',a,hr.day);jalan('tools/surya_sgsf.py',b,hr.day);status('Stock Gudang',iso(hr),iso(hr),'Stock Gudang (snapshot)');status('Stok per SF (PV/ByU/SA)',iso(hr),iso(hr),'Stok per SF (snapshot)')
     def mom():
         p,hari=ambil_mom(s,iso(tgl_kemarin));ctx['hari']=hari
         if hari!=tgl_kemarin.day:raise Gagal(f'hari MoM {hari} != kemarin {tgl_kemarin.day}')
-        if not kering:jalan('tools/mom_all.py',p,hari);status('Petugas (MoM)',iso(tgl_kemarin),iso(hr))
+        if not kering:jalan('tools/mom_all.py',p,hari);status('Petugas (MoM)',iso(tgl_kemarin),iso(hr),'Petugas MoM (cutoff)')
     def tren():
         p=ambil_tren(s,tgl_kemarin.day)
-        if not kering:jalan('tools/mx_tap.py',p);status('Tren bulanan & inject (semua TAP)',iso(tgl_kemarin),iso(hr))
+        if not kering:jalan('tools/mx_tap.py',p);status('Tren bulanan & inject (semua TAP)',iso(tgl_kemarin),iso(hr),'Tren bulanan (cutoff)')
     for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren)):langkah(n,f)
-    m=f"🤖 Robot SURYA {hr}{' (dry run)' if kering else ''}\n✅ "+(', '.join(ok) or '-')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
+    jam=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%H:%M')
+    m=f"🤖 Robot SURYA {dmy(hr)} {jam} WIB{' (dry run)' if kering else ''}\nCutoff penjualan SURYA: {dmy(tgl_kemarin)}\n✅ "+(', '.join(ok) or '-')+('\n'+'\n'.join('• '+x for x in LAP) if LAP else '')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')
     if sm:open(sm,'a').write(m.replace('\n','\n\n')+'\n')
-    (notif(m) if (gagal or os.environ.get('GITHUB_EVENT_NAME')!='schedule') else print(m));open(f'{OUT}/ringkas.txt','w').write(m) if os.path.isdir(OUT) else None
+    notif(m);open(f'{OUT}/ringkas.txt','w').write(m) if os.path.isdir(OUT) else None
     return 1 if (gagal and not ok) else 0
 if __name__=='__main__':sys.exit(main(sys.argv))
