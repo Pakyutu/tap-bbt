@@ -38,7 +38,7 @@ function draw(){
  $("ft").value=ST.tap;
  if(!TL.length){$("tb").innerHTML='<div class="em">Data belum ada.</div>';$("meta").textContent="";return}
  const t=RH.tabs[ST.tab];
- $("meta").textContent="Data s/d "+dl(t.tgl)+(RH.upd?" · cek "+RH.upd.slice(8,10)+"/"+RH.upd.slice(5,7)+" "+RH.upd.slice(11):"");
+ $("meta").textContent="Data s/d "+dl(t.tgl)+(t.infer?" (perkiraan)":"")+(RH.upd?" · cek "+RH.upd.slice(8,10)+"/"+RH.upd.slice(5,7)+" "+RH.upd.slice(11):"");
  $("tabs").innerHTML=TL.map(x=>'<button data-t="'+x.id+'" class="'+(x.id===ST.tab?"on":"")+'">'+x.nama+"</button>").join("");
  const G=groups(t);if(ST.g>=G.length)ST.g=0;
  $("grp").style.display=G.length>1?"flex":"none";

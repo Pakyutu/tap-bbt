@@ -26,7 +26,8 @@ def tanggal(t):
 def baris_data(a):return bool(re.match(r'(BRANCH|SUB ?BRANCH|CLUSTER|CITY|TAP)\b',a,re.I)) or any(re.search(p,a,re.I) for _,p in KEY[:3])
 def parse(teks):
     R=list(csv.reader(io.StringIO(teks)))
-    d=next((i for i,r in enumerate(R) if r and baris_data(bersih(r[0]))),None)
+    num=lambda r:sum(1 for c in r[1:] if re.fullmatch(r'-?[\d.,]+%?',bersih(c)))
+    d=next((i for i,r in enumerate(R) if r and baris_data(bersih(r[0])) and num(r)>=3),None)
     if d is None or d<1:raise ValueError('baris data tidak ditemukan')
     n=max(len(r) for r in R)
     def ff(r):
@@ -49,6 +50,7 @@ def parse(teks):
             for c in R[i]:
                 tg=tg or tanggal(c)
     judul=re.sub(r'[<>]','',judul)
+    if judul.upper() in('CLUSTER','TERITORY'):judul=''
     rows={}
     for r in R[d:]:
         a=bersih(r[0]) if r else ''
@@ -115,9 +117,16 @@ def lab(iso):
     d=datetime.date.fromisoformat(iso);return f'{d.day} {["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][d.month-1]}'
 def main(argv):
     kering='--kering' in argv;W=baca_lama();W.setdefault('tabs',{});baru=[];sama=[];gagal=[];lewat=[]
+    P={}
     for tid,nm,sid,gid in TABS:
-        try:T=parse(unduh(sid,gid))
-        except Exception as e:gagal.append(f'{nm}: {str(e)[:70]}');continue
+        try:P[tid]=parse(unduh(sid,gid))
+        except Exception as e:gagal.append(f'{nm}: {str(e)[:70]}')
+    for tid,nm,sid,gid in TABS:
+        T=P.get(tid)
+        if not T:continue
+        if not T['tgl']:  # judul tab tanpa tanggal: pakai tanggal terbaru tab lain di sheet yang sama (ditandai ~)
+            ds=[P[x[0]]['tgl'] for x in TABS if x[2]==sid and x[0] in P and P[x[0]]['tgl']]
+            if ds:T['tgl']=max(ds);T['infer']=True
         T['nama']=nm;T['id']=tid;T['sheet']=sid;T['gid']=gid
         if not T['tgl']:gagal.append(f'{nm}: tanggal data tidak terbaca');continue
         lama=W['tabs'].get(tid)
