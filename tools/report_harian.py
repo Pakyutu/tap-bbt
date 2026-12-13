@@ -10,7 +10,7 @@ D=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(D);OUT=ROOT+'/
 S1='1UyTGtApPt9wlM6YFIaTuw7ao_N2TPMJz2lg91DFJedQ';S2='1qYgJeIx10jKRpyx_erRfeMExoB-ZLY9OjwX_vckH_TA'
 TABS=[ # id, nama, sheet, gid
  ('topline','Topline',S1,1913570470),('so','SO',S1,653572520),('vf','VF',S1,1742003765),('cvm','CVM',S1,1127045963),
- ('vfd','ST VF',S1,1572361675),('vfytd','VF YTD',S1,1623787218),('vfyoy','VF YoY',S1,342680499),
+ ('vfd','ST VF',S1,1572361675),('topline2','Topline Kec',S1,468112412),('so2','SO Kec',S1,647578793),('vf2','VF Kec',S1,553819741),('cvm2','CVM Kec',S1,1871178136),('vfytd','VF YTD',S1,1623787218),('vfyoy','VF YoY',S1,342680499),
  ('top20','Top 20',S2,1583569849),('top100','Top 100',S2,795400594),('osaka','OSAKA',S2,829646654),('osb','OSB',S2,832731318)]
 KEY=[('BBT',r'BAGAN ?BATU'),('BAA',r'BAGAN SIAPI'),('UJT',r'UJUNG TANJUNG'),('ALL',r'^(CLUSTER )?ROKAN HILIR|^CLUSTER ROKAN HILIR'),('BR',r'^BRANCH DUMAI')]
 BLN={'jan':1,'feb':2,'mar':3,'apr':4,'mei':5,'may':5,'jun':6,'jul':7,'agu':8,'aug':8,'sep':9,'okt':10,'oct':10,'nov':11,'des':12,'dec':12}
@@ -50,7 +50,7 @@ def parse(teks):
             for c in R[i]:
                 tg=tg or tanggal(c)
     judul=re.sub(r'[<>]','',judul)
-    if judul.upper() in('CLUSTER','TERITORY'):judul=''
+    if judul.upper() in('CLUSTER','TERITORY') or re.match(r'(BRANCH|CLUSTER|SUB ?BRANCH|CITY|TAP) ',judul,re.I) and not tanggal(judul):judul=''
     rows={}
     for r in R[d:]:
         a=bersih(r[0]) if r else ''
@@ -58,6 +58,21 @@ def parse(teks):
             if k not in rows and re.search(p,a,re.I):rows[k]=[bersih(r[j]) if j<len(r) else '' for j in range(n)]
     for k in('BBT','ALL'):
         if k not in rows:raise ValueError(f'baris {k} tidak ada')
+    lst=[];tp=None;mulai=False;sudah=set()
+    for r in R[d:]:
+        a=bersih(r[0]) if r else ''
+        if not mulai:
+            if re.search(r'^(CLUSTER )?ROKAN HILIR',a,re.I):mulai=True
+            else:continue
+        elif re.match(r'(CLUSTER|SUB ?BRANCH|BRANCH)\b',a,re.I) and not re.search(r'ROKAN HILIR',a,re.I):break
+        if not a or a.upper() in sudah:continue
+        sudah.add(a.upper());v=[bersih(r[j]) if j<len(r) else '' for j in range(n)]
+        if re.search(r'ROKAN HILIR',a,re.I):
+            if not any(x['t']=='ALL' for x in lst):lst.append({'n':'Cluster Rohil','t':'ALL','k':0,'i':v})
+            tp='ALL';continue
+        kk=next((k for k,pp in KEY[:3] if a.upper().startswith('TAP ') and re.search(pp,a,re.I)),None)
+        if kk:tp=kk;lst.append({'n':a[4:].title(),'t':kk,'k':0,'i':v})
+        elif tp and tp!='ALL':lst.append({'n':a.title(),'t':tp,'k':1,'i':v})
     pakai=[j for j in range(1,n) if any(rows[k][j] for k in rows)]
     if not pakai:raise ValueError('tidak ada kolom berisi')
     tanpa=[j for j in pakai if not sub[j] and not grp[j]]
@@ -69,7 +84,9 @@ def parse(teks):
         if not l:l,g=g,''
         if not l:l=f'Kolom {j+1}'
         cols.append([g,l])
-    return {'judul':judul,'tgl':tg,'cols':cols,'rows':{k:[rows[k][j] for j in pakai] for k in rows}}
+    out={'judul':judul,'tgl':tg,'cols':cols,'rows':{k:[rows[k][j] for j in pakai] for k in rows}}
+    if len(lst)>8:out['list']=[{'n':x['n'],'t':x['t'],'k':x['k'],'v':[x['i'][j] for j in pakai]} for x in lst]
+    return out
 RV_GID=553819741
 def rv_sheet(kering):
     """Redeem vs ST semua TAP dari tab VF2 (format sama dengan paste laporan Branch) -> rv_tap.py. Mengembalikan (pesan_baru|None, pesan_gagal|None)."""
@@ -132,7 +149,7 @@ def main(argv):
         lama=W['tabs'].get(tid)
         if lama:
             if lama.get('tgl') and T['tgl']<lama['tgl']:lewat.append(f"{nm} ({lab(T['tgl'])} < {lab(lama['tgl'])})");continue
-            if {k:lama[k] for k in('cols','rows','tgl')}=={k:T[k] for k in('cols','rows','tgl')}:sama.append(nm);continue
+            if {k:lama.get(k) for k in('cols','rows','tgl','list')}=={k:T.get(k) for k in('cols','rows','tgl','list')}:sama.append(nm);continue
         W['tabs'][tid]=T;baru.append(f"{nm} {lab(T['tgl'])}")
     rb,rg=rv_sheet(kering)
     if rb:baru.append(rb)
