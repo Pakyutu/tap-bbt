@@ -224,7 +224,16 @@ b.onclick=async function(){try{
 </script><script src="nav.js"></script><script>
 (function(){var b=document.getElementById("rfs");if(!b)return;
 function msg(t){var m=document.createElement("div");m.id="rfsmsg";m.textContent=t;document.body.appendChild(m);setTimeout(function(){m.remove()},3500)}
-try{var f=sessionStorage.getItem("rfs");if(f){sessionStorage.removeItem("rfs");msg("Sudah versi terbaru ("+f+")")}}catch(e){}
+try{var f=sessionStorage.getItem("rfs");if(f){sessionStorage.removeItem("rfs");
+ (async function(){var ks=[],cv="";for(var i=0;i<8&&!cv;i++){ks=window.caches?await caches.keys():[];cv=(ks[0]||"").replace("tap-bbt-","");if(!cv)await new Promise(function(r){setTimeout(r,500)})}
+ if(cv&&cv===f||f==="ok"){msg("Sudah versi terbaru ("+f+")");return}
+ if(!cv){msg("Sudah dimuat ulang ("+f+")");return}
+ var t2=sessionStorage.getItem("rfs2");
+ if(t2){msg("Masih "+cv+", terbaru "+f+". Tutup lalu buka lagi app-nya");sessionStorage.removeItem("rfs2");return}
+ msg("Masih "+cv+", memaksa ke "+f+"…");sessionStorage.setItem("rfs2","1");
+ try{for(var k of ks)await caches.delete(k);var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister()}catch(e){}
+ sessionStorage.setItem("rfs",f);setTimeout(function(){location.replace("index.html?r="+Date.now())},900)})()}}catch(e){}
+
 b.onclick=async function(){b.classList.add("spin");b.textContent="⏳";
 try{var v="";try{var t=await fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()});var m=/const V = "([^"]+)"/.exec(t);v=m?m[1].replace("tap-bbt-",""):""}catch(e){}
 if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}
