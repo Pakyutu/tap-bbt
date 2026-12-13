@@ -258,6 +258,9 @@ def main(argv):
         if r.returncode==3:LAP.append(f'Detail Outlet: {dmy(tgl_kemarin)} (tetap, SURYA belum menambah data)');return
         if r.returncode:raise Gagal('detail_outlet.py kode '+str(r.returncode)+': '+(r.stdout+r.stderr)[-250:])
         for n_ in('CVM','Biometrik','Renewal By.U','Titip Jual'):status(n_,iso(tgl_kemarin),iso(hr),n_+' (Detail Outlet)')
+        r2=subprocess.run([sys.executable,'tools/top20_apply.py',str(tgl_kemarin.day)],capture_output=True,text=True);print(r2.stdout[-400:],r2.stderr[-300:])
+        if r2.returncode:LAP.append('⚠️ FR Biometric Top 20 gagal dihitung: '+(r2.stdout+r2.stderr)[-150:])
+        else:status('FR Biometric',iso(tgl_kemarin),iso(hr),'FR Biometric Top 20 (dari Detail Outlet)')
     def outlet():
         c=tgl_kemarin.isoformat()
         pv=unduh_csv(s,f'/surya/transaksi-outlet/pv/export?cutoff={c}',f'Detail_Outlet_PV_{c}.csv')
