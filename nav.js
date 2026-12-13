@@ -13,7 +13,7 @@
   };
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg>'};
  var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["laporan.html","Report Harian","Topline, VF, SO, CVM Branch Dumai","pj"],["stokoutlet.html","Stok Outlet","Sisa stok per outlet, macet","pj"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"],["support.html","Support","Dukung pengembangan aplikasi","sup"]];
- var main=[["index.html","Beranda","home"],["digipos.html","DIGIPOS","dg"],["penjualan.html","Penjualan","pj"]];
+ var main=[["index.html?home=1","Beranda","home"],["digipos.html","DIGIPOS","dg"],["penjualan.html","Penjualan","pj"]];
  var css=''
  +'#bbtnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto;border-radius:20px;border:1px solid var(--bd,#ECEDF1);background:color-mix(in srgb,var(--card,#fff) 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 16px 34px -18px rgb(0 0 0 / .5);padding:6px}'
  +'#bbtnav .bn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}'
@@ -36,7 +36,7 @@
  +'@media print{#bbtnav,#bbtsh,#bbtoff{display:none}}';
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var w=document.createElement("nav");w.id="bbtnav";w.setAttribute("aria-label","Navigasi utama");w.setAttribute("data-html2canvas-ignore","true");
- w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
+ w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0].split("?")[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
  +'<button class="it" id="bbttl" type="button">'+svg("tools")+'<span>Alat</span></button></div>';
  document.body.appendChild(w);
  var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
@@ -70,3 +70,6 @@
 
  }catch(_){}
 })();
+(function(){try{var here=location.pathname.split("/").pop();if(!here||here==="index.html")return;
+function s(){try{localStorage.setItem("lastpg",JSON.stringify({u:here+location.search,t:Date.now()}))}catch(e){}}
+s();document.addEventListener("visibilitychange",function(){if(document.hidden)s()});addEventListener("pagehide",s)}catch(e){}})();
