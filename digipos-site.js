@@ -23,7 +23,7 @@ const SITE={"d":"20 Nov","SI":{"1201104190":["UJT171","BALAI JAYA"],"1201131951"
       <div class="m">${es(tc(S[1]||''))}, ${es(tc(S[2]||''))}${S[14]?` · <b style="color:#b7791f">site TAP ${es(tc(S[14]))}</b>`:''} · ${x.o.length} outlet PJP · <a href="https://maps.google.com/?q=${S[4]},${S[5]}" target="_blank" rel="noopener">peta</a></div>
       <details><summary class="m" style="cursor:pointer;margin-top:8px">Lihat ${x.o.length} outlet di site ini</summary>${otab(x)}</details></div>`}).join('')}
   R.site=function(){const ks=[...new Set(Object.values(SITE.S).map(s=>s[2]))].sort();
-    return `<div class="card"><h3>📡 Site ID per outlet</h3><div class="sub">Cutoff ${SITE.d}</div>
+    return `<div class="card"><h3>📡 Site ID per outlet</h3>
       <input class="st-q" id="stq" placeholder="Cari site ID, nama site, desa, atau outlet…" value="${es(q)}">
       <div class="st-ch">${['all',...ks].map(k=>`<button data-skc="${es(k)}" class="${kc===k?'on':''}">${k==='all'?'Semua kecamatan':es(tc(k))}</button>`).join('')}</div>
       <div id="stl">${list()}</div></div>`};
