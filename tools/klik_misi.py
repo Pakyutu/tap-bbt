@@ -77,6 +77,7 @@ def main(argv):
     if BBT:
         j=s.index('"K":{',i)+4;_,e=json.JSONDecoder().raw_decode(s[j:])
         s=s[:j]+json.dumps(K,ensure_ascii=False,separators=(',',':'))+s[j+e:]
+        s=re.sub(r'const KMD="[^"]*"',f'const KMD="{lab}"',s)
         s=re.sub(r'Data per \d{1,2} \w{3} 20\d\d\.',f'Data per {lab} 2026.',s)
         open(H,'w').write(s)
     def kk(t,x):return sum(1 for v in out[t].values() if v[2]>0)

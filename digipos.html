@@ -298,13 +298,14 @@ function byuTab(){
 }
 let BY={};
 function rp(v){return v>=1e6?"Rp "+(v/1e6).toLocaleString("id-ID",{maximumFractionDigits:2})+" jt":v>=1e3?"Rp "+f(Math.round(v/1e3))+" rb":"Rp "+f(v)}
+const KMD="12 Des";
 function kmTab(){
   const t=st.km||"r",nm=t==="r"?"Klik Misi Reguler":"Klik Misi By.U",K=D.K;
   const a=sel().map(o=>({...o,k:(K[o.id]&&K[o.id][t])||null})).filter(o=>o.k);
   const kl=o=>!o.k||o.k[2]>0,sum=(x,i)=>x.reduce((s,o)=>s+(o.k?o.k[i]:0),0);
   const b=a.filter(o=>!kl(o)),nk=a.length-b.length,T=sum(b,0);
   const k=(tt,v,s)=>`<div class="k"><div class="t">${tt}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  let h=`<div class="row"><span class="seg" id="kmsel"><button data-v="r" class="${t==="r"?"on":""}">Reguler</button><button data-v="b" class="${t==="b"?"on":""}">By.U</button></span></div>
+  let h=`<div class="mu" style="font-size:12.5px;margin-bottom:6px">Data s/d ${KMD}</div><div class="row"><span class="seg" id="kmsel"><button data-v="r" class="${t==="r"?"on":""}">Reguler</button><button data-v="b" class="${t==="b"?"on":""}">By.U</button></span></div>
   <div class="kpi" style="margin-top:12px">${k("Outlet program",f(a.length),"outlet di file klik misi")}${k("Sudah klik misi",f(nk),`${pc(nk,a.length)} · ${a.filter(o=>o.k[1]>0).length} outlet sudah ada ach`)}${k("Belum klik misi",f(b.length),`<span class="dn">${pc(b.length,a.length)}</span> dari outlet program`)}${k("Target outlet belum klik",rp(T),`rata-rata ${rp(b.length?T/b.length:0)} per outlet`)}</div>`;
   let tt={n:0,k:0,T:0};
   const rows=SF.filter(s=>a.some(o=>o.sf===s)).map(s=>{const x=a.filter(o=>o.sf===s),xb=x.filter(o=>!kl(o)),q={n:x.length,k:x.length-xb.length,T:sum(xb,0)};for(const z in tt)tt[z]+=q[z];
