@@ -32,6 +32,14 @@ def tanggal_nama(n):
     m=re.search(r'(\d{1,2})\s+('+'|'.join(BLN)+r')\s+20\d\d',n,re.I)
     if m:return f'{int(m.group(1))} {BLN3[[b.lower() for b in BLN].index(m.group(2).lower())]}'
     return None
+def tanggal_ubah(u):
+    """'Dec 7' / '12/6/26' (format daftar Drive) -> '7 Des'; jam hari ini ('10:32 pm') -> None (= hari ini)."""
+    m=re.match(r'^([A-Z][a-z]{2}) (\d{1,2})$',u or '')
+    EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    if m and m.group(1) in EN:return f'{int(m.group(2))} {BLN3[EN.index(m.group(1))]}'
+    m=re.match(r'^(\d{1,2})/(\d{1,2})/(\d{2})$',u or '')
+    if m:return f'{int(m.group(2))} {BLN3[int(m.group(1))-1]}'
+    return None
 def sha(p):
     h=hashlib.sha256()
     with open(p,'rb') as f:
@@ -73,7 +81,7 @@ def main(argv):
         baru=semua or rec.get('sha')!=h
         S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
         if baseline or not baru:continue
-        ok=kirim_bot(f['id'],tanggal_nama(f['nama']))
+        ok=kirim_bot(f['id'],tanggal_nama(f['nama']) or tanggal_ubah(f['ubah']))
         (diproses if ok else gagal).append(f['nama'])
     if not kering and not semua:json.dump(S,open(STATE,'w'),ensure_ascii=False,indent=1)
     print('baseline' if baseline else 'proses',diproses,'gagal',gagal,'tak dikenal',tak_dikenal)
