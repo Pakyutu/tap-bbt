@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Performa Site</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0364e"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#e3e8f0;--soft:#eef2f8;--ac:#c8102e;--ng:#c62828;--ps:#0f8a52}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ng:#ff7a7a;--ps:#4cd38f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
+.w{max-width:760px;margin:0 auto}h1{font-size:22px;margin:6px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px;font-family:inherit;max-width:100%}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.ch::-webkit-scrollbar{display:none}
+.ch button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ch.g button{padding:5px 11px;font-size:12px;font-weight:500}.ch.g button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}.tl div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 10px}.tl b{display:block;font-size:18px}.tl span{font-size:11.5px;color:var(--mu)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.fl select{flex:1;min-width:120px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:12px}.card h2{font-size:14px;margin:0;padding:11px 12px 6px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-top:1px solid var(--bd)}th{font-size:11.5px;color:var(--mu);font-weight:700;border-top:0;background:var(--soft);white-space:normal}
+th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:150px}td small{display:block;color:var(--mu);font-size:11.5px}
+.ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
+.more{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:600;cursor:pointer;font-family:inherit}
+</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
+<div class="hd"><h1>Performa Site</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
+<div class="sub" id="meta"></div>
+<div class="ch" id="gr"></div>
+<div class="ch g" id="mt"></div>
+<div class="tl" id="tl"></div>
+<div class="fl"><select id="fc"></select><select id="fq"><option value="">Semua site</option><option value="SF">Site Focus</option></select><input id="q" placeholder="Cari site / ID" style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px"></div>
+<div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
+<div class="card"><div class="tw" id="ls"></div></div>
+</div>
+<script src="siteperf-data.js"></script><script>
+const $=id=>document.getElementById(id),SP=window.SP||{S:[],M:[],R:[]};
+const ST={tap:"BBT",g:"Revenue",m:"rev",o:"big",kec:"",q:"",sf:"",lim:40};
+try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
+if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
+const nf=v=>v==null||v===""?'<span class="mu">–</span>':Math.round(v).toLocaleString("id-ID");
+const rp=v=>{if(v==null)return'<span class="mu">–</span>';const a=Math.abs(v),s=v<0?"-":"";return a>=1e9?s+(a/1e9).toLocaleString("id-ID",{maximumFractionDigits:2})+" M":a>=1e6?s+(a/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt":a>=1e3?s+Math.round(a/1e3).toLocaleString("id-ID")+" rb":s+Math.round(a)};
+const pc=v=>v==null?'<span class="mu">–</span>':(v*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
+const FM={rp:rp,n:nf,p:pc,t:v=>v?String(v).replace(/</g,""):'<span class="mu">–</span>'};
+const ch=(a,b)=>b?(a-b)/Math.abs(b):null,cp=v=>v==null?'<span class="mu">–</span>':'<span class="'+(v<0?"ng":"")+'">'+(v>0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%</span>";
+const GR=[...new Set(SP.M.map(m=>m[1]).concat(SP.R.map(r=>r[1])))];
+function base(){return SP.S.filter(s=>ST.tap==="ALL"||s[3]===ST.tap)}
+function cur(){return SP.M.find(m=>m[0]===ST.m)||SP.R.find(r=>r[0]===ST.m)}
+function draw(){
+ $("ft").value=ST.tap;
+ if(!SP.S.length){$("ls").innerHTML='<div class="em">Data belum ada.</div>';return}
+ $("meta").textContent="Data s/d "+SP.tgl+" · "+base().length+" site";
+ $("gr").innerHTML=GR.map(g=>'<button data-g="'+g+'" class="'+(g===ST.g?"on":"")+'">'+g+"</button>").join("");
+ const ml=SP.M.filter(m=>m[1]===ST.g).concat(SP.R.filter(r=>r[1]===ST.g));
+ if(!ml.find(m=>m[0]===ST.m))ST.m=ml[0][0];
+ $("mt").innerHTML=ml.map(m=>'<button data-m="'+m[0]+'" class="'+(m[0]===ST.m?"on":"")+'">'+m[2]+"</button>").join("");
+ const B=base();const ks=[...new Set(B.map(s=>s[2]))].sort();$("fc").innerHTML='<option value="">Semua kecamatan</option>'+ks.map(k=>"<option"+(k===ST.kec?" selected":"")+">"+k+"</option>").join("");
+ let F=B.filter(s=>(!ST.kec||s[2]===ST.kec)&&(!ST.sf||(s[8]||"").toUpperCase().indexOf("NON")!==0&&s[8])&&(!ST.q||(s[0]+" "+s[1]).toUpperCase().includes(ST.q.toUpperCase())));
+ const m=cur();
+ if(m.length===5&&m[3]!==undefined&&typeof m[3]==="string"){ // metrik Mtd/Mtd-1/Y-1
+  const f=FM[m[3]],c=m[4],V=s=>[s[9][c[0]],c[1]<0?null:s[9][c[1]],c[2]<0?null:s[9][c[2]]];
+  const sum=i=>F.reduce((a,s)=>a+(V(s)[i]||0),0),t=[sum(0),sum(1),sum(2)],tc=F.filter(s=>{const v=V(s);return v[1]!=null&&v[0]<v[1]}).length;
+  $("tl").innerHTML=[["Total MTD",f(t[0])],["vs MTD-1",cp(ch(t[0],t[1]))],["vs tahun lalu",cp(ch(t[0],t[2]))],["Site turun",nf(tc)]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("");
+  const key={big:s=>-(V(s)[0]||0),down:s=>{const v=V(s);return v[1]==null?9:ch(v[0],v[1])},up:s=>{const v=V(s);return v[1]==null?9:-ch(v[0],v[1])},yoy:s=>{const v=V(s);return v[2]==null?9:ch(v[0],v[2])}}[ST.o];
+  F=F.slice().sort((a,b)=>(key(a)||0)-(key(b)||0));
+  $("ls").innerHTML="<table><tr><th>Site</th><th>MTD</th><th>MoM</th><th>YoY</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+"</small></td><td>"+f(v[0])+"</td><td>"+cp(ch(v[0],v[1]))+"</td><td>"+cp(ch(v[0],v[2]))+"</td></tr>"}).join("")+"</table>";
+ }else{ // kolom apa adanya
+  const cs=m[3];$("tl").innerHTML="";
+  F=F.slice().sort((a,b)=>String(a[1]).localeCompare(b[1]));
+  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map(c=>"<th>"+c[0]+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>"<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+"</small></td>"+cs.map(c=>"<td>"+FM[c[2]](s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
+ }
+ if(F.length>ST.lim)$("ls").insertAdjacentHTML("beforeend",'<button class="more" id="mr">Tampilkan lebih ('+(F.length-ST.lim)+' lagi)</button>');
+ const mr=$("mr");if(mr)mr.onclick=()=>{ST.lim+=60;draw()};
+ document.querySelectorAll("#od button").forEach(b=>b.classList.toggle("on",b.dataset.o===ST.o));
+ $("od").style.display=(m.length===5&&typeof m[3]==="string")?"flex":"none";
+}
+$("ft").onchange=e=>{ST.tap=e.target.value;ST.kec="";ST.lim=40;try{localStorage.setItem("tap",ST.tap)}catch(x){}draw()};
+$("gr").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=b.dataset.g;ST.m="";ST.lim=40;draw()}};
+$("mt").onclick=e=>{const b=e.target.closest("button");if(b){ST.m=b.dataset.m;ST.lim=40;draw()}};
+$("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.lim=40;draw()}};
+$("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fq").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};
+$("q").oninput=e=>{ST.q=e.target.value;ST.lim=40;draw()};
+draw();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script><script src="nav.js"></script></body></html>
