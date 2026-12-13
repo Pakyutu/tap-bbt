@@ -34,7 +34,7 @@ jobs:
           s=open('sw.js').read();m=re.search(r"tap-bbt-v(\d+)",s)
           open('sw.js','w').write(s.replace(m.group(0),'tap-bbt-v%d'%(int(m.group(1))+1),1))
           P
-          python3 -m pip install -q pytest
+          python3 -m pip install -q -r tools/requirements-bot.txt pytest
           if ! ( python3 tools/cek_deploy.py && python3 -m pytest tests -q ) > /tmp/cek.log 2>&1; then
             { echo; echo '❌ cek sebelum push gagal, data TIDAK dipush:'; echo '```'; tail -25 /tmp/cek.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             git diff --stat | tail -15 >> "$GITHUB_STEP_SUMMARY"
