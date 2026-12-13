@@ -4,7 +4,7 @@ on:
     inputs:
       kering: {description: 'Dry run (pull and verify only, no data written)', type: boolean, default: true}
   schedule:
-    - cron: '30 0 * * *'   # 07:30 WIB tiap hari
+    - cron: '5 23,0-14 * * *'   # tiap jam, 06:05-21:05 WIB
 permissions: {contents: write}
 concurrency: {group: surya-robot}
 jobs:

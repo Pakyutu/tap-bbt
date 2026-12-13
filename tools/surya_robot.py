@@ -221,6 +221,6 @@ def main(argv):
     m=f"🤖 Robot SURYA {hr}{' (dry run)' if kering else ''}\n✅ "+(', '.join(ok) or '-')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')
     if sm:open(sm,'a').write(m.replace('\n','\n\n')+'\n')
-    notif(m);open(f'{OUT}/ringkas.txt','w').write(m) if os.path.isdir(OUT) else None
+    (notif(m) if (gagal or os.environ.get('GITHUB_EVENT_NAME')!='schedule') else print(m));open(f'{OUT}/ringkas.txt','w').write(m) if os.path.isdir(OUT) else None
     return 1 if (gagal and not ok) else 0
 if __name__=='__main__':sys.exit(main(sys.argv))
