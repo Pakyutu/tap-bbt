@@ -17,7 +17,7 @@ M=[('rev','Revenue','Revenue ALL','rp',[16,17,20]),('bb','Revenue','Revenue Broa
 ('lt','CVM','Lapser · Trx','n',[215,216,None]),('lr','CVM','Lapser · Revenue','rp',[218,219,None]),
 ('mau','CVM','MAU MyTelkomsel','n',[221,222,None]),('pur','CVM','Purchaser MyTelkomsel','n',[224,225,None])]
 # kelompok nilai apa adanya: (id,grup,nama,[(label,kolom,fmt)])
-RW=[('fc','Site Focus','Alasan Focus',[('Rev vs MTD-1',18,'rp'),('Broadband',29,'rp'),('Paying User',60,'n'),('PU Data',68,'n'),('Downtime',246,'n'),('Jaringan',14,'t')]),
+RW=[('fc','Site Focus','Alasan Focus',[('Rev MTD',16,'rp'),('Bulan lalu',17,'rp'),('Minus',18,'rp'),('Minus %',24,'p'),('Jaringan',14,'t'),('Broadband',29,'rp'),('Paying User',60,'n'),('PU Data',68,'n'),('Downtime',246,'n')]),
 ('rr','SO','Renewal Rate',[('SO FM Mtd-1',105,'n'),('Renewal Mtd',106,'n'),('Rate',107,'p')]),
 ('fn','Lainnya','Custom Funneling',[('Lapser ByU',227,'n'),('SO ByU',228,'n'),('% FB Share Kec',229,'p'),('% ByU',230,'p'),('Tactical',231,'t')]),
 ('na','Lainnya','Network Assessment',[('RHI',232,'n'),('THI',234,'n'),('RCI',236,'n'),('Resume',238,'t')]),
