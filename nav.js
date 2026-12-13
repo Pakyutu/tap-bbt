@@ -70,5 +70,3 @@
 
  }catch(_){}
 })();
-(function(){try{if(!navigator.serviceWorker)return;var had=!!navigator.serviceWorker.controller,done=false;
-navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||done)return;done=true;location.reload()})}catch(_){}})();
