@@ -21,13 +21,15 @@ def unduh_url(u):
     if n<5000:raise RuntimeError(f'isi terlalu kecil ({n} byte), link tertutup/bukan file?')
     return isi_xlsx(data),n
 def isi_xlsx(data):
-    """Hash isi sel saja (sheet XML + sharedStrings), abaikan metadata/timestamp zip (export Google Sheet selalu beda byte)."""
-    import zipfile,io
+    """Hash NILAI sel (bukan XML): export Google Sheet selalu beda byte/urutan XML walau isinya sama (terbukti: nilai sama, XML beda tiap unduh)."""
+    import io
     try:
-        z=zipfile.ZipFile(io.BytesIO(data));h=hashlib.sha256()
-        for nm in sorted(z.namelist()):
-            if nm.startswith('xl/worksheets/') or nm in('xl/sharedStrings.xml','xl/workbook.xml'):h.update(nm.encode());h.update(z.read(nm))
-        return 'isi:'+h.hexdigest()
+        import openpyxl
+        wb=openpyxl.load_workbook(io.BytesIO(data),read_only=True,data_only=True);h=hashlib.sha256()
+        for ws in wb.worksheets:
+            h.update(ws.title.encode())
+            for r in ws.iter_rows(values_only=True):h.update(repr(r).encode())
+        return 'val:'+h.hexdigest()
     except Exception:return hashlib.sha256(data).hexdigest()
 def kirim_bot(u):
     ch=os.environ.get('TG_CHAT')
