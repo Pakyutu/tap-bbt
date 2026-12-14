@@ -10,7 +10,7 @@ PARENT='15ZgOTyQkp7Oaxed24U-a1v4CyT03tZJe'
 STATE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'drive_state.json')
 BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
 BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
-KENAL=('program_hq','cuan_pv','pastel','sultan','7_5day','7.5day','pareto','program_so','obor','st_nota','dealing_extra','extra_dealing')  # sama dengan RT di tgbot.py
+KENAL=('performansi_so','program_hq','cuan_pv','pastel','sultan','7_5day','7.5day','pareto','program_so','obor','st_nota','dealing_extra','extra_dealing')  # sama dengan RT di tgbot.py
 def ambil(u):
     rq=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
     return urllib.request.urlopen(rq,timeout=60).read().decode('utf-8','ignore')
@@ -40,7 +40,7 @@ def tanggal_ubah(u):
     m=re.match(r'^(\d{1,2})/(\d{1,2})/(\d{2})$',u or '')
     if m:return f'{int(m.group(2))} {BLN3[int(m.group(1))-1]}'
     return None
-ITEM=[('cuan_pv','Cuan PV Redeem'),('pareto','Pareto Kompetitor'),('7_5day','Redeem PV 7,5D'),('7.5day','Redeem PV 7,5D'),('sultan','Sultan Spesial SO'),('pastel','Pastel'),('program_so','Program SO')]
+ITEM=[('performansi_so','Performa SO'),('cuan_pv','Cuan PV Redeem'),('pareto','Pareto Kompetitor'),('7_5day','Redeem PV 7,5D'),('7.5day','Redeem PV 7,5D'),('sultan','Sultan Spesial SO'),('pastel','Pastel'),('program_so','Program SO')]
 def terlalu_lama(nama,tgl,now):
     """True bila tanggal file (mis. '9 Des') lebih lama dari tanggal data item itu di status.json (jangan menimpa data lebih baru)."""
     if not tgl:return False

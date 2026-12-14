@@ -3,7 +3,7 @@
 Sheet1: baris transaksi (region_vol, cluster_vol, kabupaten_vol, kecamatan_vol, brand, first_payload_date, paket, cat_denom, unique_msisdn_count, rev, Month, Branch)
 Sheet2: SO per teritori (Target, MtD, MoM, Ach, GAP MoM, M-3, MoM to Sept, MtD/MoM Simpati, byU, Sellthru, Konsiniasi); Sheet3: pivot kabupaten per bulan.
   PFS={d:'DD Bln', t:'YYYY-MM-DD', ter:[[nama,target,mtd,mom,ach,gap,m3,momSept,mtdS,momS,mtdB,momB,sthMtd,sthMom]...(semua teritori)],
-       bln:{'11':qty,'12':qty}, kec:{KEC:{brand:[qty,rev]}}, hari:{'YYYY-MM-DD':{brand:qty}}, den:{cat_denom:qty}, tot:{brand:[qty,rev]}}
+       bln:{'11':qty,'12':qty}, kec:{'YYYYMM':{KEC:{brand:[qty,rev]}}}, hari:{'YYYY-MM-DD':{brand:qty}}, den:{'YYYYMM':{cat_denom:qty}}, tot:{'YYYYMM':{brand:[qty,rev]}}}
 Pakai: python3 tools/performa_so.py <file.xlsx> ["DD Bln"]   (tanggal = tanggal payload terakhir di Sheet1)"""
 import sys,os,json,datetime
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -44,24 +44,25 @@ def baca(S):
     def c(k):
         if k not in hd:raise ValueError(f'Sheet1: kolom {k} tidak ada')
         return hd.index(k)
-    ik,ib,ib2,ip,ic,iq,ir,ig,i2=c('kabupaten_vol'),c('kecamatan_vol'),c('brand'),c('first_payload_date'),c('cat_denom'),c('unique_msisdn_count'),c('rev'),c('cluster_vol'),c('paket')
+    ik,ib,ib2,ip,ic,iq,ir,ig,im=c('kabupaten_vol'),c('kecamatan_vol'),c('brand'),c('first_payload_date'),c('cat_denom'),c('unique_msisdn_count'),c('rev'),c('cluster_vol'),c('month')
     kec={};hari={};den={};tot={};mx=None;n=0;ket=set()
     for r in it:
         if len(r)<=ir:continue
         if low(r[ik])!='rokan hilir' and low(r[ig])!='rokan hilir':continue
         n+=1;k=str(r[ib] or '?').strip().upper();b=str(r[ib2] or '?').strip().lower();d=tgl(r[ip]);q=num(r[iq]);rv=num(r[ir])
-        a=kec.setdefault(k,{}).setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
-        a=tot.setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
-        den[str(r[ic] or '?')]=den.get(str(r[ic] or '?'),0)+q
+        mo=str(r[im] or '')[:6]
+        a=kec.setdefault(mo,{}).setdefault(k,{}).setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
+        a=tot.setdefault(mo,{}).setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
+        dd=den.setdefault(mo,{});dd[str(r[ic] or '?')]=dd.get(str(r[ic] or '?'),0)+q
         if d:
             hari.setdefault(d.isoformat(),{});hari[d.isoformat()][b]=hari[d.isoformat()].get(b,0)+q
             mx=d if not mx or d>mx else mx
     if not n:raise ValueError('Sheet1: tidak ada baris Rohil')
     rd=lambda x:round(x)
-    kec={k:{b:[rd(q),rd(v)] for b,(q,v) in d.items()} for k,d in kec.items()}
-    tot={b:[rd(q),rd(v)] for b,(q,v) in tot.items()}
+    kec={m:{k:{b:[rd(q),rd(v)] for b,(q,v) in d.items()} for k,d in x.items()} for m,x in kec.items()}
+    tot={m:{b:[rd(q),rd(v)] for b,(q,v) in x.items()} for m,x in tot.items()}
     hari={d:{b:rd(q) for b,q in x.items()} for d,x in sorted(hari.items())}
-    den={k:rd(v) for k,v in den.items()}
+    den={m:{k:rd(v) for k,v in x.items()} for m,x in den.items()}
     return dict(t=mx.isoformat() if mx else '',ter=ter,bln=bln,kec=kec,hari=hari,den=den,tot=tot),n
 def main(argv):
     if len(argv)<2:sys.exit('Pakai: performa_so.py <file.xlsx> ["DD Bln"]')
@@ -84,5 +85,5 @@ def main(argv):
         k=max((q for q,x in enumerate(j['items']) if x['g']=='DIGIPOS'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':'Performa SO','d':iso})
     json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
     r=next(t for t in P['ter'] if t[0]=='ROKAN HILIR')
-    print(f'✅ Performa SO Rohil: MtD {round(r[2])} / target {round(r[1])} ({round(r[4]*100)}%) · {n} baris Rohil, {len(P["kec"])} kecamatan · data s/d {lab}')
+    print(f'✅ Performa SO Rohil: MtD {round(r[2])} / target {round(r[1])} ({round(r[4]*100)}%) · {n} baris Rohil, {len(P["kec"].get(P["t"][:4]+P["t"][5:7],{}))} kecamatan · data s/d {lab}')
 if __name__=='__main__':main(sys.argv)
