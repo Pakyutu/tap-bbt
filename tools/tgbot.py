@@ -15,9 +15,13 @@ def retry(f,n=4):  # koneksi putus sesaat (Errno 104 dsb): ulangi beberapa kali
 def call(m,**p):
     d=urllib.parse.urlencode(p).encode()
     return retry(lambda:json.load(urllib.request.urlopen(API+m,d,timeout=60)))
-def say(t):return call('sendMessage',chat_id=CH,text=t[:3500])['result']['message_id']
+GAGAL=[]  # pesan yang diawali ❌/Error selama proses (untuk ringkasan hasil per link)
+def say(t):
+    if t.startswith(('❌','Error')):GAGAL.append(t)
+    return call('sendMessage',chat_id=CH,text=t[:3500])['result']['message_id']
 PG=[None]
 def pg(t):
+    if t.startswith('❌'):GAGAL.append(t)
     try:
         if PG[0]:call('editMessageText',chat_id=CH,message_id=PG[0],text=t[:3500])
         else:PG[0]=say(t)
@@ -229,11 +233,14 @@ def proses(msg):
         t=(msg.get('text') or '').strip()
         ls=[u.rstrip(',;') for u in re.findall(r'https?://\S+',t)]
         if len(ls)>=2 and not re.sub(r'https?://\S+|/?link\b|[,;\s]+','',t,flags=re.I).strip():  # banyak link sekaligus -> proses satu per satu
-            ub=False
+            ub=False;ok=0;bad=[]
             for k,u in enumerate(ls,1):
-                PG[0]=None;say(f'🔗 Link {k}/{len(ls)}')
+                PG[0]=None;say(f'⏳ Memproses link {k}/{len(ls)} (tunggu tanda ✅ atau ❌)');g0=len(GAGAL)
                 try:ub|=bool(proses({**msg,'text':u}))
                 except Exception as e:say(f'Error link {k}: {str(e)[:200]}')
+                if len(GAGAL)>g0:bad.append(k);PG[0]=None;say(f'❌ Link {k}/{len(ls)} GAGAL: {GAGAL[-1][:300]}')
+                else:ok+=1;PG[0]=None;say(f'✅ Link {k}/{len(ls)} selesai diproses')
+            PG[0]=None;say(f'Selesai {len(ls)} link: {ok} berhasil, {len(bad)} gagal'+(f' (link ke {", ".join(map(str,bad))})' if bad else '')+'.')
             return ub
         # paste panjang dipecah beberapa pesan: "mulai mom pv 21" -> bagian-bagian paste -> "selesai"
         BUF=R/'.inbox'/'paste.txt';BUF.parent.mkdir(exist_ok=True)
