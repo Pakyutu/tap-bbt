@@ -51,6 +51,22 @@ def terlalu_lama(nama,tgl,now):
         cur=next(i['d'] for i in json.load(open(os.path.join(os.path.dirname(STATE),'..','status.json')))['items'] if i['n']==it)
         return dt<datetime.date.fromisoformat(cur)
     except Exception:return False
+def tanggal_isi(p,nama):
+    """7,5D: tanggal data = tanggal transaksi terakhir (created_at) di sheet Raw; None bila tak terbaca."""
+    if not re.search(r'7[_.]5',nama):return None
+    try:
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+        from program_hq import buka
+        S=buka(p);it=S['Raw']();hd=[str(x).lower() for x in next(it)];j=hd.index('created_at');mx=None
+        for r in it:
+            x=r[j] if j<len(r) else None
+            if isinstance(x,str):
+                try:d=datetime.datetime.strptime(x[:9].title(),'%d-%b-%y').date()
+                except Exception:continue
+                if not mx or d>mx:mx=d
+        return f'{mx.day} {BLN3[mx.month-1]}' if mx else None
+    except Exception as e:
+        print('tanggal isi gagal:',str(e)[:80]);return None
 def sha(p):
     h=hashlib.sha256()
     with open(p,'rb') as f:
@@ -104,7 +120,7 @@ def main(argv):
         baru=semua or rec.get('sha')!=h
         S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
         if baseline or not baru:continue
-        tg=tanggal_nama(f['nama']) or tanggal_ubah(f['ubah'])
+        tg=tanggal_isi(p,f['nama']) or tanggal_nama(f['nama']) or tanggal_ubah(f['ubah'])
         if terlalu_lama(f['nama'],tg,now):
             print(f"LEWATI {f['nama']}: tanggal file {tg} lebih lama dari data di aplikasi (tidak menimpa)");lewat.append(f"{f['nama']} ({tg})");continue
         ok=kirim_bot(f['id'],tg)
