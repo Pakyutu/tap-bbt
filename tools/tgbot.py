@@ -227,8 +227,8 @@ def proses(msg):
         nm=doc['file_name'];spec=re.sub(r'\.txt$','',nm,flags=re.I)
     else:
         t=(msg.get('text') or '').strip()
-        ls=re.findall(r'https?://\S+',t)
-        if len(ls)>=2 and not re.sub(r'https?://\S+|/?link\b','',t,flags=re.I).strip():  # banyak link sekaligus -> proses satu per satu
+        ls=[u.rstrip(',;') for u in re.findall(r'https?://\S+',t)]
+        if len(ls)>=2 and not re.sub(r'https?://\S+|/?link\b|[,;\s]+','',t,flags=re.I).strip():  # banyak link sekaligus -> proses satu per satu
             ub=False
             for k,u in enumerate(ls,1):
                 PG[0]=None;say(f'🔗 Link {k}/{len(ls)}')
