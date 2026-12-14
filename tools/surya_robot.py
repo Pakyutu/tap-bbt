@@ -210,8 +210,14 @@ def main(argv):
     kering='--kering' in argv
     lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet','stokoutlet']
     s=sesi()
-    try:html=login(s)
-    except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
+    html=None
+    for k in range(3):  # gangguan sesaat (jaringan/SURYA lambat) diulang; password salah / secret kosong tidak diulang
+        try:html=login(s);break
+        except Gagal as e:
+            if k==2 or 'salah' in str(e) or 'belum diisi' in str(e):notif('🤖 Robot SURYA: '+str(e));return 1
+        except Exception as e:
+            if k==2:notif('🤖 Robot SURYA: login gagal setelah 3 kali coba ('+str(e)[:120]+')');return 1
+        import time;time.sleep(20*(k+1));s=sesi()
     hr=wib()
     try:tgl_kemarin=cutoff(html)  # tanggal data terbaru di SURYA (bukan selalu kemarin)
     except Gagal as e:notif('🤖 Robot SURYA: '+str(e));return 1
