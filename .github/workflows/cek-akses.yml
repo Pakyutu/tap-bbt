@@ -1,0 +1,11 @@
+name: Cek akses link
+on:
+  workflow_dispatch:
+    inputs:
+      ids: {type: string}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/cek_akses.py ${{ inputs.ids }}
