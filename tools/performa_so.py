@@ -3,7 +3,7 @@
 Sheet1: baris transaksi (region_vol, cluster_vol, kabupaten_vol, kecamatan_vol, brand, first_payload_date, paket, cat_denom, unique_msisdn_count, rev, Month, Branch)
 Sheet2: SO per teritori (Target, MtD, MoM, Ach, GAP MoM, M-3, MoM to Sept, MtD/MoM Simpati, byU, Sellthru, Konsiniasi); Sheet3: pivot kabupaten per bulan.
   PFS={d:'DD Bln', t:'YYYY-MM-DD', ter:[[nama,target,mtd,mom,ach,gap,m3,momSept,mtdS,momS,mtdB,momB,sthMtd,sthMom]...(semua teritori)],
-       bln:{'11':qty,'12':qty}, kec:{'YYYYMM':{KEC:{brand:[qty,rev]}}}, hari:{'YYYY-MM-DD':{brand:qty}}, den:{'YYYYMM':{cat_denom:qty}}, tot:{'YYYYMM':{brand:[qty,rev]}}}
+       bln:{'11':qty,'12':qty}, kec:{'YYYYMM':{KEC:{brand:[qty,rev]}}}, hari:{'YYYY-MM-DD':{KEC:{brand:qty}}}, den:{'YYYYMM':{KEC:{cat_denom:qty}}}, tp:{KEC:'BBT|BAA|UJT'} (TAP terbanyak outlet PJP di kecamatan itu), tot:{'YYYYMM':{brand:[qty,rev]}}}
 Pakai: python3 tools/performa_so.py <file.xlsx> ["DD Bln"]   (tanggal = tanggal payload terakhir di Sheet1)"""
 import sys,os,json,datetime
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -53,17 +53,25 @@ def baca(S):
         mo=str(r[im] or '')[:6]
         a=kec.setdefault(mo,{}).setdefault(k,{}).setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
         a=tot.setdefault(mo,{}).setdefault(b,[0,0]);a[0]+=q;a[1]+=rv
-        dd=den.setdefault(mo,{});dd[str(r[ic] or '?')]=dd.get(str(r[ic] or '?'),0)+q
+        dd=den.setdefault(mo,{}).setdefault(k,{});dd[str(r[ic] or '?')]=dd.get(str(r[ic] or '?'),0)+q
         if d:
-            hari.setdefault(d.isoformat(),{});hari[d.isoformat()][b]=hari[d.isoformat()].get(b,0)+q
+            h=hari.setdefault(d.isoformat(),{}).setdefault(k,{});h[b]=h.get(b,0)+q
             mx=d if not mx or d>mx else mx
     if not n:raise ValueError('Sheet1: tidak ada baris Rohil')
     rd=lambda x:round(x)
     kec={m:{k:{b:[rd(q),rd(v)] for b,(q,v) in d.items()} for k,d in x.items()} for m,x in kec.items()}
     tot={m:{b:[rd(q),rd(v)] for b,(q,v) in x.items()} for m,x in tot.items()}
-    hari={d:{b:rd(q) for b,q in x.items()} for d,x in sorted(hari.items())}
-    den={m:{k:rd(v) for k,v in x.items()} for m,x in den.items()}
+    hari={d:{k:{b:rd(q) for b,q in y.items()} for k,y in x.items()} for d,x in sorted(hari.items())}
+    den={m:{k:{c:rd(v) for c,v in y.items()} for k,y in x.items()} for m,x in den.items()}
     return dict(t=mx.isoformat() if mx else '',ter=ter,bln=bln,kec=kec,hari=hari,den=den,tot=tot),n
+def peta_tap(kecs):
+    """kecamatan -> TAP dengan outlet PJP terbanyak (BBT dari digipos.html, BAA/UJT dari data-tap.js)."""
+    from tapids import D,TD
+    c={}
+    for tap,L in (('BBT',D['O']),)+tuple((k,x['O']) for k,x in TD.items()):
+        for o in L:
+            k=str(o[5]).strip().upper();c.setdefault(k,{});c[k][tap]=c[k].get(tap,0)+1
+    return {k:max(c[k],key=c[k].get) for k in kecs if k in c},[k for k in kecs if k not in c]
 def main(argv):
     if len(argv)<2:sys.exit('Pakai: performa_so.py <file.xlsx> ["DD Bln"]')
     try:P,n=baca(buka(argv[1]))
@@ -72,6 +80,8 @@ def main(argv):
     elif len(argv)>2:lab=argv[2];d=None
     else:sys.exit('❌ Performansi SO: tanggal data tidak ada di file')
     P['d']=lab
+    ks=set(P['kec'].get(P['t'][:4]+P['t'][5:7],{}));P['tp'],tanpa=peta_tap(ks)
+    if tanpa:print('⚠️ Performa SO: kecamatan tanpa outlet PJP (hanya tampil di Cluster):',', '.join(sorted(tanpa)))
     p=os.path.join(R,'digipos-pfso.js');old=None
     if os.path.exists(p):
         try:old=json.loads(open(p).read().split('=',1)[1].strip().rstrip(';'))

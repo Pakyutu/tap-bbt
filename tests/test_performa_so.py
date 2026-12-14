@@ -13,7 +13,7 @@ def test_baca():
     P,n=p.baca(S())
     assert n==2 and P['t']=='2026-12-11' and P['bln']=={'11':2753,'12':3917}
     assert P['kec']['202612']['BANGKO']['pra']==[6,100] and P['kec']['202611']['BANGKO']['byu']==[2,50]
-    assert P['den']['202611']=={'SD':2}
+    assert P['den']['202611']['BANGKO']=={'SD':2} and P['hari']['2026-12-11']['BANGKO']=={'pra':6}
 def test_rohil_hilang():
     s=S();s['Sheet2']=lambda:iter([[None,'Teritory','Target'],[None,'BATAM',1]])
     try:p.baca(s);assert False
