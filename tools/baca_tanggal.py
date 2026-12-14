@@ -12,9 +12,15 @@ def main(argv):
     for n in S:
         if n=='Raw':
             it=S[n]();hd=next(it);print('RAWHDR',hd[:20]);print('RAW1',next(it)[:20]);mx={}
+            from datetime import datetime
+            from collections import Counter
+            c=Counter()
             for r in it:
-                for j,x in enumerate(r[:20]):
-                    if isinstance(x,str) and re.match(r'20\d\d-\d\d-\d\d',x):mx[j]=max(mx.get(j,''),x[:10])
+                x=r[3]
+                if isinstance(x,str):
+                    try:c[datetime.strptime(x[:9].title(),'%d-%b-%y').date().isoformat()]+=1
+                    except Exception:pass
+            mx=sorted(c.items())[-6:]
             print('RAWMAX',mx)
         if False:
             for i,r in enumerate(S[n]()):
