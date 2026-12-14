@@ -26,6 +26,13 @@ def pg(t):
         if PG[0]:call('editMessageText',chat_id=CH,message_id=PG[0],text=t[:3500])
         else:PG[0]=say(t)
     except Exception:pass
+def galat(e):  # pesan kemajuan (⏳ x%) tidak boleh menggantung: ubah jadi ❌ + alasan
+    t=f'❌ Error: {str(e)[:300]}'
+    GAGAL.append(t);i=PG[0] or ACK
+    try:
+        if not i:raise ValueError
+        call('editMessageText',chat_id=CH,message_id=i,text=t[:3500])
+    except Exception:say(t)
 # (kata kunci nama file, skrip, nama status.json)
 RT=[('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',['Dropingan SN per SF']),('monitoring_program_klik_misi','klik_misi.py',['Klik Misi']),('biometrik','biometrik.py',['Biometrik','FR Biometric']),
     ('sultan','sultan_so.py',['Sultan Spesial SO']),
@@ -405,8 +412,9 @@ def main():
     if os.environ.get('TG_UPDATE'):  # mode webhook (Worker)
         m=json.loads(os.environ['TG_UPDATE']).get('message')
         if m and str(m['chat']['id'])==CH:
+            PG[0]=None
             try:ubah=proses(m)
-            except Exception as e:say(f'Error: {e}');ubah=False
+            except Exception as e:galat(e);ubah=False
             if ubah:bump()
         return
 
@@ -416,8 +424,9 @@ def main():
     for u in ups:
         o=u['update_id']+1;m=u.get('message')
         if not m or str(m['chat']['id'])!=CH:continue
+        PG[0]=None
         try:ubah|=proses(m)
-        except Exception as e:say(f'Error: {e}')
+        except Exception as e:galat(e)
     OFF.write_text(str(o))
     if ubah:bump()
 if __name__=='__main__':
