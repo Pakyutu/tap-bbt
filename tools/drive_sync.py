@@ -72,11 +72,20 @@ def sha(p):
     with open(p,'rb') as f:
         for b in iter(lambda:f.read(1<<20),b''):h.update(b)
     return h.hexdigest()
-def unduh(fid,dst):
-    import gdown
-    r=gdown.download(f'https://drive.google.com/uc?id={fid}',dst,quiet=True)
-    if not r:raise RuntimeError('Drive menolak unduhan')
-    return r
+def unduh(fid,dst,coba=5):
+    """Unduh dari Drive; koneksi putus sesaat (RemoteDisconnected, timeout) diulang dengan jeda bertambah. File besar bisa lama, jadi sabar."""
+    import gdown,time
+    err=None
+    for k in range(coba):
+        try:
+            if os.path.exists(dst):os.remove(dst)
+            r=gdown.download(f'https://drive.google.com/uc?id={fid}',dst,quiet=True)
+            if r and os.path.exists(r) and os.path.getsize(r)>0:return r
+            err=RuntimeError('Drive menolak unduhan')
+        except Exception as e:err=e
+        print(f'unduh gagal ({k+1}/{coba}): {str(err)[:80]}')
+        if k<coba-1:time.sleep(10*(k+1))
+    raise err
 def kirim_bot(fid,tgl):
     ch=os.environ.get('TG_CHAT')
     m={'chat':{'id':int(ch)},'text':f'https://drive.google.com/file/d/{fid}/view'}
