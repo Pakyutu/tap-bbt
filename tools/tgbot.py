@@ -282,9 +282,9 @@ def proses(msg):
                     PG[0]=ACK;pg('⏳ 3% · membaca Google Sheet')
                     nm=gsheet(lm.group(1),None)
                     if not nm.lower().endswith('.xlsx'):nm+='.xlsx'
-                except Exception as e:
-                    PG[0]=ACK;pg('❌ Sheet tidak terbaca: '+str(e)[:150]+' (pastikan akses "siapa saja yang memiliki link")');return False
-                r=None
+                    r=None
+                except Exception as e:  # file besar (HTTP 432) / ekspor Sheets gagal: coba unduh sebagai file Drive biasa
+                    print('ekspor Sheets gagal, coba unduh Drive:',str(e)[:120]);nm=None;r=None
             if not nm:  # nama file tidak diberikan: ambil nama asli dari Drive
                 try:
                     import gdown
