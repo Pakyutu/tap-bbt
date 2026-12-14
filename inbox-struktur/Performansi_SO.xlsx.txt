@@ -1,0 +1,21 @@
+File: in_Performansi_SO.xlsx (8.4 MB)
+== Sheet "Sheet1": 72865 baris × 42 kolom
+  1: region_vol | cluster_vol | kabupaten_vol | kecamatan_vol | brand | first_payload_date | paket | cat_denom | unique_msisdn_count | rev | Month | Branch |  |  |  | first_payload_date | (Multiple Items)
+  2: SUMBAGTENG | MENTAWAI DAN PESISIR | PESISIR SELATAN | LUNANG | pra | 2026-12-11 | 113514 | MICRO | 6 | 119400 | 202612 | PADANG
+  3: SUMBAGTENG | PELALAWAN | PELALAWAN | BANDAR SEI KIJANG | pra | 2026-12-11 | 113514 | MICRO | 6 | 119400 | 202612 | PEKANBARU |  |  |  | Sum of unique_msisdn_count | Column Labels
+  4: SUMBAGTENG | TANJUNG PINANG | KOTA TANJUNG PINANG | TANJUNG PINANG KOTA | pra | 2026-12-11 | 108081 | MICRO | 1 | 19900 | 202612 | BATAM |  |  |  | Row Labels | 202609 | 202611 | 202612 | MoM | to Sept |  |  |  |  |  |  |  |  |  |  |  | Branch | Cluster | Target | Mtd | M-1 |  | Row Labels | Sum of Target | Sum of Mtd
+  5: SUMBAGTENG | AGAM | AGAM | TANJUNG MUTIARA | pra | 2026-12-11 | 113514 | MICRO | 3 | 59700 | 202612 | BUKIT TINGGI |  |  |  | BATAM | 16402 | 15335 | 16608 | 0.0830127160091294 | 0.012559443970247441 | 1273 |  |  |  |  |  |  |  |  |  |  | BATAM | NEW BATAM | 34047.6798876398 | 4558 | 4242 |  | BATAM | 44734.651672961234 | 6051 | 0.13526426994976198
+  6: SUMBAGTENG | PASAMAN | PASAMAN | PADANG GELUGUR | pra | 2026-12-11 |  | Preload | 3 |  | 202612 | BUKIT TINGGI |  |  |  | BATAM | 12600 | 11891 | 12840 | 0.07980825834664862 | 0.01904761904761898 | 949 |  |  |  |  |  |  |  |  |  |  | BATAM | TANJUNG PINANG | 10686.971785321428 | 1493 | 1272 |  | NEW BATAM | 34047.6798876398 | 4558 | 0.1338710894557803
+== Sheet "Sheet2": 27 baris × 26 kolom
+  2:  |  | Sellout (Qty) |  |  |  |  |  |  |  |  |  | Sellthru (Qty) |  | Konsiniasi |  | W-Prev | Keterangan | Action
+  3: Teritory | Target | MtD | MoM | Ach | GAP MoM | M-3 | MoM to Sept | MtD Simpati | MoM Simpati | MtD byU | MoM byU | MtD | MoM | OA | Qty |  |  |  |  |  |  |  | Row Labels | Count of Id OUtlet | Sum of Total
+  4: BATAM | 44734.651672961234 | 16608 | 0.0830127160091294 | 0.3712558247108985 | 537 | 16402 | 0.012559443970247441 | 14525 | 0.07377836918755087 | 2083 | 0.15210176991150437 | 12175 | 0.24450577532454254 | 20 | 200 | MoM Positif 2X | MoM Positif 2X | Push SO |  |  |  |  | AGAM | 184 | 1214
+  5: BATAM | 34047.6798876398 | 12840 | 0.07980825834664862 | 0.37711820724269834 | 316 | 12600 | 0.01904761904761898 | 11538 | 0.07670772676371773 | 1302 | 0.10808510638297864 | 9476 | 0.3462139508452906 |  |  | Improve Cluster | MoM Positif 2X | Push SO |  |  |  |  | DUMAI BENGKALIS | 128 | 843
+  6: TANJUNG PINANG | 10686.971785321428 | 3768 | 0.0940766550522647 | 0.35257882922226425 | 221 | 3802 | -0.008942661756970005 | 2987 | 0.06261117040199227 | 781 | 0.23380726698262233 | 2699 | -0.01639941690962099 | 20 | 200 | MoM Positif 2X | Improve Cluster | Push ST |  |  |  |  | INDRAGIRI HILIR | 20 | 53
+== Sheet "Sheet3": 40 baris × 3 kolom
+  1: Row Labels | 11 | 12
+  2: AGAM | 554 | 942
+  3: BENGKALIS | 2448 | 3325
+  4: BINTAN | 832 | 861
+  5: DHARMASRAYA | 1482 | 1468
+  6: INDRAGIRI HILIR | 2434 | 1425
