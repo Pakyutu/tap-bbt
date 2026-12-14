@@ -7,3 +7,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q openpyxl && python3 tools/baca_so.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pfso
+          path: |
+            digipos-pfso.js
+            status.json
