@@ -37,9 +37,13 @@ jobs:
         run: |
           if git diff --quiet; then echo "tidak ada perubahan"; exit 0; fi
           python3 - <<'P'
-          import re
+          import re,subprocess
+          subprocess.run(['git','fetch','-q','origin','main'])
           s=open('sw.js').read();m=re.search(r"tap-bbt-v(\d+)",s)
-          open('sw.js','w').write(s.replace(m.group(0),'tap-bbt-v%d'%(int(m.group(1))+1),1))
+          o=subprocess.run(['git','show','origin/main:sw.js'],capture_output=True,text=True).stdout
+          mo=re.search(r"tap-bbt-v(\d+)",o)  # bot/sesi lain bisa menaikkan V di main selagi robot jalan: pakai yang tertinggi
+          n=max(int(m.group(1)),int(mo.group(1)) if mo else 0)+1
+          open('sw.js','w').write(s.replace(m.group(0),'tap-bbt-v%d'%n,1))
           P
           python3 -m pip install -q -r tools/requirements-bot.txt pytest
           if ! ( python3 tools/cek_deploy.py && python3 -m pytest tests -q ) > /tmp/cek.log 2>&1; then
