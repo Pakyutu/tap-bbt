@@ -50,6 +50,7 @@ jobs:
           python3 -m pip install -q -r tools/requirements-bot.txt pytest
           if ! ( python3 tools/cek_deploy.py && python3 -m pytest tests -q ) > /tmp/cek.log 2>&1; then
             echo '❌ cek sebelum push gagal, data TIDAK dipush:'; tail -40 /tmp/cek.log
+            echo 'File yang berubah:'; git diff --stat HEAD | tail -20
             { echo; echo '❌ cek sebelum push gagal, data TIDAK dipush:'; echo '```'; tail -25 /tmp/cek.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             git diff --stat | tail -15 >> "$GITHUB_STEP_SUMMARY"
             exit 1
