@@ -114,3 +114,102 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  function init(){document.body.appendChild(ov);addEventListener("scroll",sched,{passive:true,capture:true});addEventListener("resize",sched);setInterval(sched,700)}
  if(document.body)init();else addEventListener("DOMContentLoaded",init)
 })();
+// Ekspor Excel: tombol ⬇ di judul tiap kartu yang berisi tabel/KPI + tombol bulat "semua" (semua tabel di layar). Pustaka xlsx dimuat saat dipakai.
+(function(){
+  if(window.__xe)return;window.__xe=1;
+  const css=document.createElement('style');
+  css.textContent='.xb{float:right;white-space:nowrap;margin:-2px 0 0 8px;border:1px solid var(--bd,#E3E5EA);background:var(--card,#fff);color:var(--mu,#5B6170);border-radius:9px;font:600 11px/1 system-ui,sans-serif;padding:6px 8px;cursor:pointer}.xb:active{transform:scale(.94)}.xbar{display:flex;justify-content:flex-end;margin:4px 0}'
+   +'#xall{display:none;margin:0 0 8px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 12px/1 system-ui,sans-serif;padding:8px 12px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}@media print{.xb,.xbar,#xall{display:none}}';
+  document.head.appendChild(css);
+  let lib=null;
+  const muat=()=>lib||(lib=window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{lib=null;no(new Error('Pustaka Excel gagal dimuat (cek internet)'))};document.head.appendChild(s)}));
+  const teks=el=>{const t=el.innerText;if(t&&t.trim())return t;const a=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())a.push(w.currentNode.nodeValue);return a.join(' ')}; // isi <details> tertutup tidak punya innerText
+  const bersih=t=>String(t||'').replace(/[⬇↓]\s*Excel/g,'').replace(/\s+/g,' ').trim();
+  const angka=t=>{ // "1.234" / "-5%" / "12,5" (format Indonesia) -> angka; ID panjang tetap teks
+    const s=t.replace(/\s/g,'');
+    if(!s||s.length>15||/^0\d/.test(s)||/^\d{9,}$/.test(s))return null; // ID outlet / no HP tetap teks
+    let m=s.match(/^([+\-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%?)$/);
+    if(!m)return null;
+    const sg=m[1]==='-'||m[1]==='−'?-1:1;let v=Number(m[2].replace(/\./g,'')+(m[3]?'.'+m[3]:''))*sg;
+    if(!isFinite(v))return null;
+    return m[4]?{v:v/100,z:m[3]?'0.0%':'0%'}:{v,z:m[3]?'#,##0.0#':'#,##0'};
+  };
+  const tabel=t=>{ // baris tabel -> array, colspan diisi kosong, rowspan dijaga posisinya
+    const out=[],tahan={};
+    [...t.rows].forEach((tr,ri)=>{
+      if(tr.closest('table')!==t||tr.offsetParent===null&&tr.style.display==='none')return;
+      const row=[];let c=0;
+      const isi=()=>{while(tahan[ri+':'+c]!==undefined){row[c]='';c++}};
+      [...tr.cells].forEach(td=>{
+        isi();{const tt=td.getAttribute('title')||'',m=tt.match(/:\s*([+\-−]?[\d.]+(?:,\d+)?%?)\s*$/);row[c]=m?m[1]:bersih(teks(td))} // angka lengkap dari tooltip (sel tampil dibulatkan, mis. 10 rb)
+        const cs=+td.colSpan||1,rs=+td.rowSpan||1;
+        for(let r=1;r<rs;r++)for(let k=0;k<cs;k++)tahan[(ri+r)+':'+(c+k)]=1;
+        for(let k=1;k<cs;k++)row[c+k]='';
+        c+=cs;
+      });
+      isi();if(row.some(x=>x!==''))out.push(row);
+    });
+    return out;
+  };
+  const kpi=el=>[...el.querySelectorAll('.kpi .k')].map(k=>[...['.t','.v','.s'].map(q=>{const e=k.querySelector(q);return e?bersih(teks(e)):''})]).filter(r=>r[0]||r[1]);
+  const baris=el=>teks(el).split(/\n|\t/).map(bersih).filter(Boolean);
+  const pola=box=>{ // kartu tanpa <table> (bar/grid/daftar): elemen berulang = baris, tiap baris teks = kolom
+    const ab=e=>e.closest('.xb,.xbar,table,h1,h2,h3,h4,summary,button,select,input,svg');
+    const H={};box.querySelectorAll('*').forEach(e=>{if(e===box||ab(e)||!e.parentElement)return;const k=e.parentElement===box?'':'';const key=e.tagName+'.'+(e.className&&e.className.baseVal===undefined?e.className:'')+'@'+(e.parentElement.tagName+'.'+e.parentElement.className);(H[key]=H[key]||[]).push(e)});
+    let best=null,sk=0;for(const k in H){const L=H[k].filter(e=>baris(e).length);if(L.length<2)continue;const sc=L.length*Math.min(6,Math.max(...L.slice(0,5).map(e=>baris(e).length)));if(L.some(e=>baris(e).length>1)&&sc>sk){sk=sc;best=L}}
+    if(best){const top=best.filter(e=>!best.some(o=>o!==e&&o.contains(e)));return top.map(baris)}
+    const out=[];[...box.children].forEach(c=>{if(!ab(c)&&!c.matches('h1,h2,h3,h4,summary'))baris(c).forEach(l=>out.push([l]))});return out;
+  };
+  const judul=box=>{const d=box.parentElement&&box.parentElement.tagName==='DETAILS'&&box.parentElement.querySelector(':scope>summary');const h=box.querySelector('h1,h2,h3,h4,.ttl');return bersih(h&&teks(h).trim()?teks(h):d?teks(d):'')};
+  const tampak=el=>{const d=el.closest('details:not([open])'),b=d||el;return !!(b.offsetParent||b.getClientRects().length)&&!el.closest('#fzov,#bbtnav,#bbtsh')};
+  const lembar=(X,box)=>{
+    const aoa=[],jd=judul(box),k=kpi(box);
+    if(jd)aoa.push([jd]);
+    if(k.length){aoa.push([]);k.forEach(r=>aoa.push(r))}
+    let nt=0;box.querySelectorAll('table').forEach(t=>{if(!tampak(t)||t.closest('.card')!==box.closest('.card')&&box.classList.contains('card'))return;const r=tabel(t);if(r.length){nt++;aoa.push([]);r.forEach(x=>aoa.push(x))}});
+    const gr=[...box.querySelectorAll('svg title')].map(t=>bersih(t.textContent)).filter(Boolean); // grafik: data ada di tooltip <title>
+    if(gr.length){aoa.push([]);gr.forEach(l=>{const m=l.match(/^(.*?):\s*(.+)$/);aoa.push(m?[m[1],...m[2].split(/\s+·\s+/)]:[l])})}
+    if(!nt&&!k.length&&!gr.length){const r=pola(box);if(r.length){aoa.push([]);r.forEach(x=>aoa.push(x))}}
+    const ws=X.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>{const a=typeof v==='string'?angka(v):null;return a?a.v:v})));
+    aoa.forEach((r,ri)=>r.forEach((v,ci)=>{const a=typeof v==='string'?angka(v):null;if(a){const c=ws[X.utils.encode_cell({r:ri,c:ci})];if(c)c.z=a.z}}));
+    const w=[];aoa.forEach(r=>r.forEach((v,i)=>{w[i]=Math.min(45,Math.max(w[i]||6,String(v||'').length+2))}));ws['!cols']=w.map(x=>({wch:x}));
+    return {ws,jd,n:aoa.length};
+  };
+  const nmFile=s=>(document.title.split(/[·|–-]/)[0].trim()+(s?' - '+s:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+' '+new Date().toISOString().slice(0,10)+'.xlsx';
+  const simpan=async(boxes,nama)=>{
+    try{
+      const X=await muat(),wb=X.utils.book_new(),pakai={};
+      boxes.forEach((b,i)=>{const {ws,jd,n}=lembar(X,b);if(n<1)return;let s=(jd||(b.classList.contains('ocl')?'Daftar outlet':(b.classList.contains('kpi')?'Ringkasan angka':baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)))).replace(/[\[\]:*?\/\\]/g,' ').replace(/[^\w\s%&()+,.\-À-ɏ]/g,'').trim().slice(0,28)||('Tabel '+(i+1));let u=s,k=2;while(pakai[u.toLowerCase()])u=s.slice(0,25)+' '+(k++);pakai[u.toLowerCase()]=1;X.utils.book_append_sheet(wb,ws,u)});
+      if(!wb.SheetNames.length){alert('Tidak ada tabel untuk diekspor di layar ini.');return}
+      X.writeFile(wb,nmFile(nama));
+    }catch(e){alert(e.message||String(e))}
+  };
+  const kotak=t=>t.closest('.card')||t.parentElement;
+  let KOTAK=new Set();const LEWAT=/(index|kalkulator|support|backup)\.html$|\/$/.test(location.pathname);
+  const jdl=b=>[...b.querySelectorAll('h1,h2,h3,h4')].find(h=>!h.closest('table')&&h.closest('.card')===b.closest('.card')&&getComputedStyle(h).display!=='none');
+  const pasang=()=>{
+    const boxes=new Set();KOTAK=boxes;
+    document.querySelectorAll('table').forEach(t=>{if(!tampak(t)||t.rows.length<2)return;boxes.add(kotak(t))});
+    document.querySelectorAll('.kpi').forEach(k=>{if(tampak(k)&&k.querySelector('.k'))boxes.add(k.closest('.card')||k)});
+    document.querySelectorAll('.ocl').forEach(c=>{if(tampak(c)&&c.children.length)boxes.add(c)}); // daftar outlet bentuk kartu (HP)
+    document.querySelectorAll('.card').forEach(c=>{if(!tampak(c)||c.closest('#bbtsh,#fzov')||[...boxes].some(b=>b!==c&&(b.contains(c)||c.contains(b))))return;const tx=(c.textContent||'').replace(/\s+/g,'');if(!LEWAT&&tx.length>25&&/\d/.test(tx))boxes.add(c)});
+    boxes.forEach(b=>{
+      if(b.parentElement&&b.parentElement.tagName==='DETAILS'&&b.parentElement.querySelector(':scope>summary .xb'))return;
+      if(b.querySelector(':scope>.xbar')||(b.previousElementSibling&&b.previousElementSibling.classList.contains('xbar'))||(jdl(b)||{querySelector:()=>0}).querySelector('.xb'))return;
+      const btn=document.createElement('button');btn.className='xb';btn.type='button';btn.textContent='⬇ Excel';btn.title='Unduh tabel ini ke Excel';
+      btn.onclick=e=>{e.stopPropagation();e.preventDefault();simpan([b],judul(b))};
+      const dt=b.parentElement&&b.parentElement.tagName==='DETAILS'?b.parentElement.querySelector(':scope>summary'):null;
+      if(dt&&!dt.querySelector('.xb')){btn.classList.add('xbs');dt.appendChild(btn);return}
+      const h=jdl(b);
+      if(h)h.appendChild(btn);else{const bar=document.createElement('div');bar.className='xbar';bar.appendChild(btn);if(b.classList.contains('card'))b.insertBefore(bar,b.firstChild);else b.parentElement.insertBefore(bar,b)}
+    });
+    let a=document.getElementById('xall');
+    if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel semua di layar ini';a.title='Unduh semua tabel di layar ini (satu file, satu sheet per tabel)';a.onclick=()=>{const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b));bs.sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on');simpan(bs,tb?bersih(tb.innerText):'')};}
+    a.style.display=boxes.size?'block':'none';
+    if(boxes.size){const f=[...boxes].sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1)[0];let w=a.parentElement;if(!w||!w.classList.contains('xallw')){w=document.createElement('div');w.className='xallw';w.appendChild(a)}const tgt=f.previousElementSibling&&f.previousElementSibling.classList.contains('xbar')?f.previousElementSibling:f;if(tgt.previousElementSibling!==w&&tgt.parentElement)tgt.parentElement.insertBefore(w,tgt)}
+  };
+  let tm=0;const jadwal=()=>{clearTimeout(tm);tm=setTimeout(pasang,250)};
+  new MutationObserver(m=>{if(m.some(x=>![...x.addedNodes,...x.removedNodes].every(n=>n.nodeType===1&&(n.classList&&(n.classList.contains('xb')||n.classList.contains('xbar'))||n.id==='xall'||n.id==='fzov'||(n.classList&&n.classList.contains('xallw'))))))jadwal()}).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();
+  window.addEventListener('hashchange',jadwal);
+})();
