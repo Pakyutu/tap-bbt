@@ -1,7 +1,7 @@
 // Pembuat file Excel bergaya (ExcelJS) untuk tombol "⬇ Excel" (nav.js). Fungsi murni: bisa diuji di Node (tests/excel.test.mjs).
 // doc = {judul, sub:[baris keterangan], lembar:[{nama, judul, blok:[{jenis:'kpi'|'tabel'|'daftar', judul, rows:[[..]], head:n, tot:[idx]}]}]}
 (function(root){
-  const MERAH='FFC8102E',GELAP='FF1F2433',ABU='FF6B7280',GARIS='FFE5E7EB',ZEBRA='FFF7F8FA',TOT='FFFDECEF',PUTIH='FFFFFFFF';
+  const HIJAU='FF0F8A52',MERAH='FFC8102E',GELAP='FF1F2433',ABU='FF6B7280',GARIS='FFE5E7EB',ZEBRA='FFF7F8FA',TOT='FFFDECEF',PUTIH='FFFFFFFF';
   const angka=t=>{ // "1.234" / "-5%" / "12,5" (format Indonesia) -> {v,z}; ID/no HP panjang tetap teks
     if(typeof t==='number')return {v:t,z:Number.isInteger(t)?'#,##0':'#,##0.0#'};
     const s=String(t==null?'':t).replace(/\s/g,'');
@@ -10,7 +10,7 @@
     if(!m)return null;
     const sg=m[1]==='-'||m[1]==='−'?-1:1,v=Number(m[2].replace(/\./g,'')+(m[3]?'.'+m[3]:''))*sg;
     if(!isFinite(v))return null;
-    return m[4]?{v:v/100,z:m[3]?'0.0%':'0%'}:{v,z:m[3]?'#,##0.0#':'#,##0'};
+    return m[4]?{v:v/100,z:m[3]?'0.0%':'0%',plus:m[1]==='+'}:{v,z:m[3]?'#,##0.0#':'#,##0',plus:m[1]==='+'};
   };
   const garis=c=>({top:{style:'thin',color:{argb:c}},bottom:{style:'thin',color:{argb:c}},left:{style:'thin',color:{argb:c}},right:{style:'thin',color:{argb:c}}});
   const isi=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
@@ -58,11 +58,11 @@
           const row=ws.getRow(r),hd=i<head,tt=!hd&&(tot.has(i)||/^total\b/i.test(String(x[0]||''))),zb=!hd&&!tt&&(i-head)%2===1;
           for(let k=0;k<nk;k++){
             const c=row.getCell(k+1),v=x[k];
-            if(hd){c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'middle',wrapText:true,indent:k?0:1};continue}
+            if(hd){ukur(k,String(v||'').length>14?String(v).slice(0,14):v);c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'middle',wrapText:true,indent:k?0:1};continue}
             const a=(v!==''&&v!=null&&k>0)||typeof v==='number'?angka(v):null;
             c.value=a?a.v:(v==null?'':v);if(a)c.numFmt=a.z;
             const neg=a&&a.v<0;
-            c.font={name:FONT,bold:tt||(k===0&&b.jenis!=='daftar'),color:{argb:neg?MERAH:GELAP}};
+            c.font={name:FONT,bold:tt||(k===0&&b.jenis!=='daftar'),color:{argb:neg?MERAH:a&&a.plus&&a.v>0?HIJAU:GELAP}};
             c.alignment={horizontal:a?'right':'left',vertical:'middle',indent:a?0:1,wrapText:!a&&String(v||'').length>40};
             c.fill=isi(tt?TOT:zb?ZEBRA:PUTIH);
             c.border=tt?{top:{style:'medium',color:{argb:MERAH}},bottom:{style:'thin',color:{argb:GARIS}}}:{bottom:{style:'thin',color:{argb:GARIS}}};

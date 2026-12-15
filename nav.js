@@ -148,7 +148,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     });
     return {rows:out,head,tot};
   };
-  const kpi=el=>[...el.querySelectorAll('.kpi .k')].map(k=>[...['.t','.v','.s'].map(q=>{const e=k.querySelector(q);return e?bersih(teks(e)):''})]).filter(r=>r[0]||r[1]);
+  const kpi=el=>[...el.querySelectorAll('.kpi .k')].map(k=>[...['.t','.v','.s'].map(q=>{const e=k.querySelector(q);return e?bersih(q==='.t'?e.textContent:teks(e)):''})]).filter(r=>r[0]||r[1]);
   const baris=el=>teks(el).split(/\n|\t/).map(bersih).filter(Boolean);
   const pola=box=>{ // kartu tanpa <table> (bar/grid/daftar): elemen berulang = baris, tiap baris teks = kolom
     const ab=e=>e.closest('.xb,.xbar,table,h1,h2,h3,h4,summary,button,select,input,svg');
@@ -157,7 +157,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     if(best){const top=best.filter(e=>!best.some(o=>o!==e&&o.contains(e)));return top.map(baris)}
     const out=[];[...box.children].forEach(c=>{if(!ab(c)&&!c.matches('h1,h2,h3,h4,summary'))baris(c).forEach(l=>out.push([l]))});return out;
   };
-  const judul=box=>{const d=box.parentElement&&box.parentElement.tagName==='DETAILS'&&box.parentElement.querySelector(':scope>summary');const h=box.querySelector('h1,h2,h3,h4,.ttl');return bersih(h&&teks(h).trim()?teks(h):d?teks(d):'')};
+  const judul=box=>{const d=box.parentElement&&box.parentElement.tagName==='DETAILS'&&box.parentElement.querySelector(':scope>summary');const h=box.querySelector('h1,h2,h3,h4,.ttl');return bersih(h&&h.textContent.trim()?h.textContent:d?d.textContent:'')};
   const tampak=el=>{const d=el.closest('details:not([open])'),b=d||el;return !!(b.offsetParent||b.getClientRects().length)&&!el.closest('#fzov,#bbtnav,#bbtsh')};
   const lembar=box=>{
     const jd=judul(box),k=kpi(box),blok=[];
