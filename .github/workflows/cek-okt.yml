@@ -1,0 +1,10 @@
+name: Cek Okt
+on:
+  workflow_dispatch:
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q openpyxl && python3 tools/cek_okt.py
+      - run: head -c 300 siteperf-2026-10.js; echo; wc -c siteperf-2026-10.js

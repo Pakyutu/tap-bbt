@@ -2,6 +2,7 @@
 # Pakai: python3 tools/site_perf.py <file.xlsx> ["DD Des"]
 import sys,json,re,collections,datetime
 CL='ROKAN HILIR'
+EN={'Oct':'Okt','Aug':'Agu','Dec':'Des','May':'Mei'}
 # (id,grup,nama,format, kolom Mtd/Mtd-1/Y-1)   format: rp=rupiah n=angka gb=payload k=ribuan
 M=[('rev','Revenue','Revenue ALL','rp',[16,17,20]),('bb','Revenue','Revenue Broadband','rp',[27,28,31]),('vo','Revenue','Revenue Voice','rp',[44,45,46]),
 ('ar','Revenue',"ARPU '000",'n',[95,96,97]),('pl','Trafik','Payload (GB)','n',[38,39,40]),('cb','Trafik','CB','n',[53,54,55]),
@@ -44,8 +45,14 @@ def tap_peta():
 def main(argv):
     import openpyxl
     wb=openpyxl.load_workbook(argv[1],read_only=True,data_only=True);ws=wb['SITE LEVEL']
-    rows=ws.iter_rows(min_row=4,max_row=4,values_only=True);h4=next(rows)
-    tgl=argv[2] if len(argv)>2 else (f"{h4[16]} {str(h4[17]).split(chr(39))[0]}" if h4[16] else '')
+    hd=list(ws.iter_rows(min_row=1,max_row=4,values_only=True));h3=[str(x or '').strip() for x in hd[2]]
+    if 'Revenue ALL' not in h3:raise SystemExit('⛔ judul "Revenue ALL" tidak ada di baris 3 SITE LEVEL; struktur file berubah?')
+    off=h3.index('Revenue ALL')-16  # file Okt'26 belum punya kolom USO (semua kolom metrik geser -1)
+    K=lambda c:c if c is None or c<15 else c+off
+    du=next((r for r in hd if r and str(r[0] or '').strip()=='Data Update'),None)
+    dv=[x for x in (du or [])[1:] if x not in (None,'')]
+    tgl=argv[2] if len(argv)>2 and not argv[2].startswith('--') else (f"{dv[0]} {EN.get(str(dv[1]).split(chr(39))[0],str(dv[1]).split(chr(39))[0])}" if len(dv)>1 else '')
+    out_f=argv[argv.index('--out')+1] if '--out' in argv else 'siteperf-data.js'
     n,ks,ss=tap_peta()
     cols=sorted({c for m in M for c in m[4] if c is not None}|{c for r in RW for _,c,_ in r[3]})
     ix={c:j for j,c in enumerate(cols)};tx={c for r in RW for _,c,f in r[3] if f=='t'}
@@ -56,10 +63,10 @@ def main(argv):
         c=ss.get(sid) or ks.get(n(kec))
         tap=c.most_common(1)[0][0] if c else ''
         if not tap:miss+=1
-        v=[(txt(r[c]) if c in tx else num(r[c])) if c<len(r) else None for c in cols]
+        v=[(txt(r[K(c)]) if c in tx else num(r[K(c)])) if K(c)<len(r) else None for c in cols]
         out.append([sid,txt(r[7]),kec,tap,txt(r[12]),txt(r[8]),txt(r[11]),txt(r[14]),txt(r[4])]+[v])
     if len(out)<150:raise SystemExit(f'⛔ hanya {len(out)} site Rohil (harapan >150); struktur file berubah?')
     G={'tgl':tgl,'C':cols,'M':[[a,b,c,d,[ix[x] if x is not None else -1 for x in e]] for a,b,c,d,e in M],'R':[[a,b,c,[[l,ix[k],f] for l,k,f in d]] for a,b,c,d in RW],'S':out}
-    open('siteperf-data.js','w').write('window.SP='+json.dumps(G,ensure_ascii=False,separators=(',',':'))+';\n')
-    print(f'OK {len(out)} site; data {tgl}; tanpa TAP: {miss}; {len(cols)} kolom')
+    open(out_f,'w').write('window.SP='+json.dumps(G,ensure_ascii=False,separators=(',',':'))+';\n')
+    print(f'OK {len(out)} site; data {tgl}; geser kolom {off}; tanpa TAP: {miss}; {len(cols)} kolom -> {out_f}')
 if __name__=='__main__':main(sys.argv)
