@@ -1,0 +1,9 @@
+name: Baca 4
+on:
+  workflow_dispatch:
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q openpyxl && python3 tools/baca_4.py
