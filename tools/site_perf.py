@@ -1,6 +1,6 @@
 # Performa site Rohil dari Monitoring Performance Region (sheet SITE LEVEL) -> siteperf-data.js (halaman siteperf.html)
 # Pakai: python3 tools/site_perf.py <file.xlsx> ["DD Des"]
-import sys,json,re,collections,datetime
+import sys,os,json,re,collections,datetime
 CL='ROKAN HILIR'
 EN={'Oct':'Okt','Aug':'Agu','Dec':'Des','May':'Mei'}
 # (id,grup,nama,format, kolom Mtd/Mtd-1/Y-1)   format: rp=rupiah n=angka gb=payload k=ribuan
@@ -48,8 +48,20 @@ def main(argv):
     hd=list(ws.iter_rows(min_row=1,max_row=8,values_only=True))
     h3=next(([str(x or '').strip() for x in r] for r in hd if r and any(str(x or '').strip()=='Revenue ALL' for x in r)),None)
     if not h3:raise SystemExit('⛔ judul "Revenue ALL" tidak ada di 8 baris atas SITE LEVEL; struktur file berubah?')
-    off=h3.index('Revenue ALL')-16  # file Okt'26 belum punya kolom USO (semua kolom metrik geser -1)
-    K=lambda c:c if c is None or c<15 else c+off
+    # kolom dipetakan lewat nama (judul grup / sub-judul) karena susunan kolom antar bulan beda (mis. Okt'26 belum ada USO, Case Site beda)
+    i0=next(j for j,r in enumerate(hd) if r and 'Revenue ALL' in [str(x or '').strip() for x in r])
+    g1,g2=hd[i0],hd[i0+2] if i0+2<len(hd) else ()
+    def grp(c):
+        j=c
+        while j>=0 and not (g1[j] if j<len(g1) else None):j-=1
+        return f"{g1[j] if j>=0 else ''}/{g2[c] if c<len(g2) else ''}"
+    nama={};[nama.setdefault(grp(j),j) for j in range(max(len(g1),len(g2)))]
+    PK=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'site_perf_kolom.json')))
+    PT={int(c):nama.get(k) for c,k in PK.items()}
+    off=sum(1 for c,k in PT.items() if k is not None and k!=c)
+    hilang=[PK[str(c)] for c,k in PT.items() if k is None]
+    if hilang:print('⚠️ kolom tidak ada di file ini:',hilang[:8])
+    K=lambda c:c if c is None or c<15 else PT.get(c,c)
     du=next((r for r in hd if r and str(r[0] or '').strip()=='Data Update'),None)
     dv=[x for x in (du or [])[1:] if x not in (None,'')]
     tgl=argv[2] if len(argv)>2 and not argv[2].startswith('--') else (f"{dv[0]} {EN.get(str(dv[1]).split(chr(39))[0],str(dv[1]).split(chr(39))[0])}" if len(dv)>1 else '')
@@ -64,10 +76,10 @@ def main(argv):
         c=ss.get(sid) or ks.get(n(kec))
         tap=c.most_common(1)[0][0] if c else ''
         if not tap:miss+=1
-        v=[(txt(r[K(c)]) if c in tx else num(r[K(c)])) if K(c)<len(r) else None for c in cols]
+        v=[((txt(r[K(c)]) if c in tx else num(r[K(c)])) if K(c) is not None and K(c)<len(r) else None) for c in cols]
         out.append([sid,txt(r[7]),kec,tap,txt(r[12]),txt(r[8]),txt(r[11]),txt(r[14]),txt(r[4])]+[v])
     if len(out)<150:raise SystemExit(f'⛔ hanya {len(out)} site Rohil (harapan >150); struktur file berubah?')
     G={'tgl':tgl,'C':cols,'M':[[a,b,c,d,[ix[x] if x is not None else -1 for x in e]] for a,b,c,d,e in M],'R':[[a,b,c,[[l,ix[k],f] for l,k,f in d]] for a,b,c,d in RW],'S':out}
     open(out_f,'w').write('window.SP='+json.dumps(G,ensure_ascii=False,separators=(',',':'))+';\n')
-    print(f'OK {len(out)} site; data {tgl}; geser kolom {off}; tanpa TAP: {miss}; {len(cols)} kolom -> {out_f}')
+    print(f'OK {len(out)} site; data {tgl}; kolom dipetakan ulang {off}; tanpa TAP: {miss}; {len(cols)} kolom -> {out_f}')
 if __name__=='__main__':main(sys.argv)
