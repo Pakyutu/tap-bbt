@@ -122,34 +122,31 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
    +'#xall{display:none;margin:0 0 8px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 12px/1 system-ui,sans-serif;padding:8px 12px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}@media print{.xb,.xbar,#xall{display:none}}';
   document.head.appendChild(css);
   let lib=null;
-  const muat=()=>lib||(lib=window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{lib=null;no(new Error('Pustaka Excel gagal dimuat (cek internet)'))};document.head.appendChild(s)}));
+  const skrip=(u,cek)=>cek()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Pustaka Excel gagal dimuat (cek internet)'));document.head.appendChild(s)});
+  const muat=()=>lib||(lib=Promise.all([skrip('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',()=>window.ExcelJS),skrip('excel-gaya.js',()=>window.XLGaya)]).then(()=>window.ExcelJS).catch(e=>{lib=null;throw e}));
   const teks=el=>{const t=el.innerText;if(t&&t.trim())return t;const a=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())a.push(w.currentNode.nodeValue);return a.join(' ')}; // isi <details> tertutup tidak punya innerText
   const bersih=t=>String(t||'').replace(/[⬇↓]\s*Excel/g,'').replace(/\s+/g,' ').trim();
-  const angka=t=>{ // "1.234" / "-5%" / "12,5" (format Indonesia) -> angka; ID panjang tetap teks
-    const s=t.replace(/\s/g,'');
-    if(!s||s.length>15||/^0\d/.test(s)||/^\d{9,}$/.test(s))return null; // ID outlet / no HP tetap teks
-    let m=s.match(/^([+\-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%?)$/);
-    if(!m)return null;
-    const sg=m[1]==='-'||m[1]==='−'?-1:1;let v=Number(m[2].replace(/\./g,'')+(m[3]?'.'+m[3]:''))*sg;
-    if(!isFinite(v))return null;
-    return m[4]?{v:v/100,z:m[3]?'0.0%':'0%'}:{v,z:m[3]?'#,##0.0#':'#,##0'};
-  };
-  const tabel=t=>{ // baris tabel -> array, colspan diisi kosong, rowspan dijaga posisinya
-    const out=[],tahan={};
+  const tabel=t=>{ // baris tabel -> {rows, head: jumlah baris judul (<th>) di atas, tot: indeks baris total}
+    const out=[],tahan={};let head=0,akhirHead=false;const tot=[];
     [...t.rows].forEach((tr,ri)=>{
       if(tr.closest('table')!==t||tr.offsetParent===null&&tr.style.display==='none')return;
       const row=[];let c=0;
       const isi=()=>{while(tahan[ri+':'+c]!==undefined){row[c]='';c++}};
       [...tr.cells].forEach(td=>{
-        isi();{const tt=td.getAttribute('title')||'',m=tt.match(/:\s*([+\-−]?[\d.]+(?:,\d+)?%?)\s*$/);row[c]=m?m[1]:bersih(teks(td))} // angka lengkap dari tooltip (sel tampil dibulatkan, mis. 10 rb)
+        isi();{const tt=td.getAttribute('title')||'',m=tt.match(/:\s*([+\-−]?[\d.]+(?:,\d+)?%?)\s*$/);row[c]=m?m[1]:bersih(td.tagName==='TH'?td.textContent:teks(td))} // angka lengkap dari tooltip (sel tampil dibulatkan, mis. 10 rb)
         const cs=+td.colSpan||1,rs=+td.rowSpan||1;
         for(let r=1;r<rs;r++)for(let k=0;k<cs;k++)tahan[(ri+r)+':'+(c+k)]=1;
         for(let k=1;k<cs;k++)row[c+k]='';
         c+=cs;
       });
-      isi();if(row.some(x=>x!==''))out.push(row);
+      isi();if(row.some(x=>x!=='')){
+        const th=[...tr.cells].every(c=>c.tagName==='TH');
+        if(th&&!akhirHead&&out.length===head)head++;else akhirHead=true;
+        if(/\b(tot|t)\b/.test(tr.className)&&!th)tot.push(out.length);
+        out.push(row);
+      }
     });
-    return out;
+    return {rows:out,head,tot};
   };
   const kpi=el=>[...el.querySelectorAll('.kpi .k')].map(k=>[...['.t','.v','.s'].map(q=>{const e=k.querySelector(q);return e?bersih(teks(e)):''})]).filter(r=>r[0]||r[1]);
   const baris=el=>teks(el).split(/\n|\t/).map(bersih).filter(Boolean);
@@ -162,27 +159,32 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   };
   const judul=box=>{const d=box.parentElement&&box.parentElement.tagName==='DETAILS'&&box.parentElement.querySelector(':scope>summary');const h=box.querySelector('h1,h2,h3,h4,.ttl');return bersih(h&&teks(h).trim()?teks(h):d?teks(d):'')};
   const tampak=el=>{const d=el.closest('details:not([open])'),b=d||el;return !!(b.offsetParent||b.getClientRects().length)&&!el.closest('#fzov,#bbtnav,#bbtsh')};
-  const lembar=(X,box)=>{
-    const aoa=[],jd=judul(box),k=kpi(box);
-    if(jd)aoa.push([jd]);
-    if(k.length){aoa.push([]);k.forEach(r=>aoa.push(r))}
-    let nt=0;box.querySelectorAll('table').forEach(t=>{if(!tampak(t)||t.closest('.card')!==box.closest('.card')&&box.classList.contains('card'))return;const r=tabel(t);if(r.length){nt++;aoa.push([]);r.forEach(x=>aoa.push(x))}});
+  const lembar=box=>{
+    const jd=judul(box),k=kpi(box),blok=[];
+    if(k.length)blok.push({jenis:'kpi',rows:k});
+    let nt=0;box.querySelectorAll('table').forEach(t=>{if(!tampak(t)||t.closest('.card')!==box.closest('.card')&&box.classList.contains('card'))return;const r=tabel(t);if(r.rows.length){nt++;blok.push({jenis:'tabel',judul:nt>1?bersih((t.previousElementSibling&&/^H\d$/.test(t.previousElementSibling.tagName)?teks(t.previousElementSibling):'')):'',...r})}});
     const gr=[...box.querySelectorAll('svg title')].map(t=>bersih(t.textContent)).filter(Boolean); // grafik: data ada di tooltip <title>
-    if(gr.length){aoa.push([]);gr.forEach(l=>{const m=l.match(/^(.*?):\s*(.+)$/);aoa.push(m?[m[1],...m[2].split(/\s+·\s+/)]:[l])})}
-    if(!nt&&!k.length&&!gr.length){const r=pola(box);if(r.length){aoa.push([]);r.forEach(x=>aoa.push(x))}}
-    const ws=X.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>{const a=typeof v==='string'?angka(v):null;return a?a.v:v})));
-    aoa.forEach((r,ri)=>r.forEach((v,ci)=>{const a=typeof v==='string'?angka(v):null;if(a){const c=ws[X.utils.encode_cell({r:ri,c:ci})];if(c)c.z=a.z}}));
-    const w=[];aoa.forEach(r=>r.forEach((v,i)=>{w[i]=Math.min(45,Math.max(w[i]||6,String(v||'').length+2))}));ws['!cols']=w.map(x=>({wch:x}));
-    return {ws,jd,n:aoa.length};
+    if(gr.length)blok.push({jenis:'tabel',head:1,rows:[['Keterangan','Nilai']].concat(gr.map(l=>{const m=l.match(/^(.*?):\s*(.+)$/);return m?[m[1],...m[2].split(/\s+·\s+/)]:[l]}))});
+    if(!nt&&!k.length&&!gr.length){const r=pola(box);if(r.length)blok.push({jenis:'daftar',rows:r})}
+    return {judul:jd,blok};
   };
-  const nmFile=s=>(document.title.split(/[·|–-]/)[0].trim()+(s?' - '+s:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+' '+new Date().toISOString().slice(0,10)+'.xlsx';
-  const simpan=async(boxes,nama)=>{
+  const TAPN={BBT:'TAP Bagan Batu',BAA:'TAP Bagan Siapi-api',UJT:'TAP Ujung Tanjung',ALL:'Cluster Rohil'};
+  const tglData=boxes=>{const re=/(data s\/d|update|cutoff|s\/d)\s+\d{1,2}\s+[A-Za-z]{3}[a-z]*(\s+\d{4})?/i;for(const b of boxes){const m=teks(b).match(re);if(m)return m[0]}const m=(document.body.innerText||'').match(re);return m?m[0]:''};
+  const nmFile=s=>(document.title.split(/[·|–-]/)[0].trim()+(s?' - '+s:'')).replace(/[^\w\s()&+,.\-À-ɏ]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+' '+new Date().toISOString().slice(0,10)+'.xlsx';
+  const simpan=async(boxes,nama,btn)=>{
+    const lama=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='⏳ menyiapkan…'}
     try{
-      const X=await muat(),wb=X.utils.book_new(),pakai={};
-      boxes.forEach((b,i)=>{const {ws,jd,n}=lembar(X,b);if(n<1)return;let s=(jd||(b.classList.contains('ocl')?'Daftar outlet':(b.classList.contains('kpi')?'Ringkasan angka':baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)))).replace(/[\[\]:*?\/\\]/g,' ').replace(/[^\w\s%&()+,.\-À-ɏ]/g,'').trim().slice(0,28)||('Tabel '+(i+1));let u=s,k=2;while(pakai[u.toLowerCase()])u=s.slice(0,25)+' '+(k++);pakai[u.toLowerCase()]=1;X.utils.book_append_sheet(wb,ws,u)});
-      if(!wb.SheetNames.length){alert('Tidak ada tabel untuk diekspor di layar ini.');return}
-      X.writeFile(wb,nmFile(nama));
+      const X=await muat(),pakai={},L=[];
+      boxes.forEach((b,i)=>{const {judul:jd,blok}=lembar(b);if(!blok.length)return;const jj=jd||(b.classList.contains('ocl')?'Daftar outlet':(b.classList.contains('kpi')?'Ringkasan angka':baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)));let s=jj.replace(/[\[\]:*?\/\\]/g,' ').replace(/[^\w\s%&()+,.\-À-ɏ]/g,'').replace(/\s+/g,' ').trim().slice(0,28)||('Tabel '+(i+1));let u=s,k=2;while(pakai[u.toLowerCase()])u=s.slice(0,25)+' '+(k++);pakai[u.toLowerCase()]=1;L.push({nama:u,judul:jj.replace(/[^\w\s%&()+,.\/·:\-À-ɏ]/g,'').replace(/\s+/g,' ').trim(),blok})});
+      if(!L.length){alert('Tidak ada tabel untuk diekspor di layar ini.');return}
+      let tap='';try{tap=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap')||''}catch(e){}
+      const hal=document.title.split(/[·|–-]/)[0].trim(),td=tglData(boxes),now=new Date();
+      const doc={judul:(nama?nama.replace(/[^\w\s%&()+,.\/·:\-À-ɏ]/g,'').trim()+' · ':'')+hal,
+        sub:[[TAPN[tap]||'Cluster Rohil',hal].join(' · '),[td?td.replace(/^./,c=>c.toUpperCase()):'','Diunduh '+now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' '+now.toTimeString().slice(0,5)].filter(Boolean).join(' · ')],lembar:L};
+      const buf=await XLGaya.buat(X,doc);
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=nmFile(nama);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
     }catch(e){alert(e.message||String(e))}
+    finally{if(btn){btn.disabled=false;btn.textContent=lama}}
   };
   const kotak=t=>t.closest('.card')||t.parentElement;
   let KOTAK=new Set();const LEWAT=/(index|kalkulator|support|backup)\.html$|\/$/.test(location.pathname);
@@ -197,14 +199,14 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
       if(b.parentElement&&b.parentElement.tagName==='DETAILS'&&b.parentElement.querySelector(':scope>summary .xb'))return;
       if(b.querySelector(':scope>.xbar')||(b.previousElementSibling&&b.previousElementSibling.classList.contains('xbar'))||(jdl(b)||{querySelector:()=>0}).querySelector('.xb'))return;
       const btn=document.createElement('button');btn.className='xb';btn.type='button';btn.textContent='⬇ Excel';btn.title='Unduh tabel ini ke Excel';
-      btn.onclick=e=>{e.stopPropagation();e.preventDefault();simpan([b],judul(b))};
+      btn.onclick=e=>{e.stopPropagation();e.preventDefault();simpan([b],judul(b),btn)};
       const dt=b.parentElement&&b.parentElement.tagName==='DETAILS'?b.parentElement.querySelector(':scope>summary'):null;
       if(dt&&!dt.querySelector('.xb')){btn.classList.add('xbs');dt.appendChild(btn);return}
       const h=jdl(b);
       if(h)h.appendChild(btn);else{const bar=document.createElement('div');bar.className='xbar';bar.appendChild(btn);if(b.classList.contains('card'))b.insertBefore(bar,b.firstChild);else b.parentElement.insertBefore(bar,b)}
     });
     let a=document.getElementById('xall');
-    if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel semua di layar ini';a.title='Unduh semua tabel di layar ini (satu file, satu sheet per tabel)';a.onclick=()=>{const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b));bs.sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on');simpan(bs,tb?bersih(tb.innerText):'')};}
+    if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel semua di layar ini';a.title='Unduh semua tabel di layar ini (satu file, satu sheet per tabel)';a.onclick=()=>{const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b));bs.sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on');simpan(bs,tb?bersih(tb.innerText):'',a)};}
     a.style.display=boxes.size?'block':'none';
     if(boxes.size){const f=[...boxes].sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1)[0];let w=a.parentElement;if(!w||!w.classList.contains('xallw')){w=document.createElement('div');w.className='xallw';w.appendChild(a)}const tgt=f.previousElementSibling&&f.previousElementSibling.classList.contains('xbar')?f.previousElementSibling:f;if(tgt.previousElementSibling!==w&&tgt.parentElement)tgt.parentElement.insertBefore(w,tgt)}
   };
