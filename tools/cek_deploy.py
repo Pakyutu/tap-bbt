@@ -60,6 +60,7 @@ def main(base='origin/main'):
     problems = cek(changed, v_of(base_sw), v_of(cur_sw), 'status.json' in changed, status_text)
     for p in changed:
         if p.endswith('.js') and not p.startswith(('tests/', 'worker/')):
+            if not os.path.exists(os.path.join(ROOT, p)):continue  # file dihapus
             r = subprocess.run(['node', '--check', os.path.join(ROOT, p)], capture_output=True, text=True)
             if r.returncode != 0:
                 problems.append(f'sintaks JS salah: {p}\n{r.stderr.strip()[:300]}')
