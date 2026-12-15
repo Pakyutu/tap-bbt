@@ -7,7 +7,7 @@ def main(argv):
     for k,i in F.items():
         open(f'/tmp/{k}.xlsx','wb').write(urllib.request.urlopen(f'https://docs.google.com/spreadsheets/d/{i}/export?format=xlsx',timeout=600).read())
         ws=openpyxl.load_workbook(f'/tmp/{k}.xlsx',read_only=True,data_only=True)['SITE LEVEL']
-        h=list(ws.iter_rows(min_row=3,max_row=4,values_only=True));H[k]=h
+        hd=list(ws.iter_rows(min_row=1,max_row=8,values_only=True));i0=next(j for j,r in enumerate(hd) if r and 'Revenue ALL' in [str(x or '').strip() for x in r]);H[k]=[hd[i0],hd[i0+2]];print(k,'judul di baris',i0+1)
     off=[str(x or '').strip() for x in H['okt'][0]].index('Revenue ALL')-16;print('off',off)
     cols=sorted({c for m in P.M for c in m[4] if c is not None}|{c for r in P.RW for _,c,_ in r[3]})
     # judul grup (baris 3) terakhir yang tidak kosong di kiri kolom

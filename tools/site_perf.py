@@ -45,8 +45,9 @@ def tap_peta():
 def main(argv):
     import openpyxl
     wb=openpyxl.load_workbook(argv[1],read_only=True,data_only=True);ws=wb['SITE LEVEL']
-    hd=list(ws.iter_rows(min_row=1,max_row=4,values_only=True));h3=[str(x or '').strip() for x in hd[2]]
-    if 'Revenue ALL' not in h3:raise SystemExit('⛔ judul "Revenue ALL" tidak ada di baris 3 SITE LEVEL; struktur file berubah?')
+    hd=list(ws.iter_rows(min_row=1,max_row=8,values_only=True))
+    h3=next(([str(x or '').strip() for x in r] for r in hd if r and any(str(x or '').strip()=='Revenue ALL' for x in r)),None)
+    if not h3:raise SystemExit('⛔ judul "Revenue ALL" tidak ada di 8 baris atas SITE LEVEL; struktur file berubah?')
     off=h3.index('Revenue ALL')-16  # file Okt'26 belum punya kolom USO (semua kolom metrik geser -1)
     K=lambda c:c if c is None or c<15 else c+off
     du=next((r for r in hd if r and str(r[0] or '').strip()=='Data Update'),None)
