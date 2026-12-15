@@ -64,7 +64,7 @@ def main(argv):
     K=lambda c:c if c is None or c<15 else PT.get(c,c)
     du=next((r for r in hd if r and str(r[0] or '').strip()=='Data Update'),None)
     dv=[x for x in (du or [])[1:] if x not in (None,'')]
-    tgl=argv[2] if len(argv)>2 and not argv[2].startswith('--') else (f"{dv[0]} {EN.get(str(dv[1]).split(chr(39))[0],str(dv[1]).split(chr(39))[0])}" if len(dv)>1 else '')
+    tgl=argv[2] if len(argv)>2 and not argv[2].startswith('--') else (f"{int(dv[0]) if isinstance(dv[0],float) else dv[0]} {EN.get(str(dv[1]).split(chr(39))[0],str(dv[1]).split(chr(39))[0])}" if len(dv)>1 else '')
     out_f=argv[argv.index('--out')+1] if '--out' in argv else 'siteperf-data.js'
     n,ks,ss=tap_peta()
     cols=sorted({c for m in M for c in m[4] if c is not None}|{c for r in RW for _,c,_ in r[3]})
