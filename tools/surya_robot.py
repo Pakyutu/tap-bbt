@@ -201,7 +201,7 @@ def status(nama,d,c,label=None):
     p='status.json';S=json.load(open(p));L=S['items'] if isinstance(S,dict) and 'items' in S else S
     for g in L:
         if isinstance(g,dict) and g.get('n')==nama:
-            lama=g.get('d');g['d']=d;g['c']=c
+            lama=g.get('d');g['d']=d;g['c']=c;g['j']=datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S')  # jam data diambil dari SURYA (UTC)
             LAP.append(f"{label or nama}: {dmy(datetime.date.fromisoformat(d))} "+('(tetap, belum ada data baru)' if lama==d else '(baru)'));break
     else:print('item status tidak ada:',nama)
     json.dump(S,open(p,'w'),ensure_ascii=False,indent=0)
