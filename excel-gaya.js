@@ -49,7 +49,7 @@
             c3.value=x[2]||'';c3.font={name:FONT,size:10,color:{argb:ABU}};
             if(nk>3)ws.mergeCells(r,3,r,nk);
             for(let k=1;k<=3;k++){const c=row.getCell(k);c.fill=isi(i%2?PUTIH:ZEBRA);c.border={bottom:{style:'thin',color:{argb:GARIS}}}}
-            ukur(0,x[0]);ukur(1,x[1]);ukur(2,x[2],nk>3?28:60);if(nk>3)lebar[2]=Math.max(lebar[2],Math.min(60,String(x[2]||'').length+2)-(nk-3)*8);c2.alignment={horizontal:'right',indent:1};row.height=20;r++});
+            ukur(0,x[0]);lebar[1]=Math.max(lebar[1],Math.ceil(String(x[1]||'').length*1.5)+4);ukur(2,x[2],nk>3?28:60);if(nk>3)lebar[2]=Math.max(lebar[2],Math.min(60,String(x[2]||'').length+2)-(nk-3)*8);c2.alignment={horizontal:'right',indent:1};row.height=20;r++});
           r++;continue;
         }
         const head=b.jenis==='tabel'?(b.head||0):0,tot=new Set(b.tot||[]);
