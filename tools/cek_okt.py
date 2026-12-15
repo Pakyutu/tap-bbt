@@ -15,10 +15,16 @@ def main(argv):
         j=c
         while j>=0 and not h[0][j]:j-=1
         return f"{h[0][j] if j>=0 else ''}/{h[1][c] if c<len(h[1]) else ''}"
+    import json
+    print('PETA '+json.dumps({c:grp(H['des'],c) for c in cols},ensure_ascii=False))
+    ok={}
+    for j in range(len(H['okt'][1])):ok.setdefault(grp(H['okt'],j),j)
+    print('OKTMISS',[ (c,grp(H['des'],c)) for c in cols if grp(H['des'],c) not in ok])
     beda=0
     for c in cols:
         a=grp(H['des'],c);b=grp(H['okt'],c+off if c>=15 else c)
         if a.lower().replace(' ','')!=b.lower().replace(' ',''):beda+=1;print('BEDA',c,'|',a,'|',b)
     print('kolom',len(cols),'beda',beda)
+    return
     subprocess.run([sys.executable,'tools/site_perf.py','/tmp/okt.xlsx','--out','siteperf-2026-10.js'],check=True)
 if __name__=='__main__':main(sys.argv)
