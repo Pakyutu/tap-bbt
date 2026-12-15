@@ -33,7 +33,7 @@
       const nk=Math.max(4,...l.blok.map(b=>Math.max(0,...(b.rows||[]).map(r=>r.length))));
       const ws=wb.addWorksheet(l.nama,{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
       const lebar=new Array(nk).fill(8);
-      const ukur=(i,v)=>{const s=v==null?'':(typeof v==='number'?v.toLocaleString('id-ID'):String(v));lebar[i]=Math.min(i===0?42:28,Math.max(lebar[i],s.length+2))};
+      const ukur=(i,v,cap)=>{const s=v==null?'':(typeof v==='number'?v.toLocaleString('id-ID'):String(v));lebar[i]=Math.min(cap||(i===0?45:28),Math.max(lebar[i],s.length+(i===0?4:2)))};
       // judul + keterangan
       ws.mergeCells(1,1,1,nk);const t=ws.getCell(1,1);t.value=l.judul||l.nama;t.font={name:FONT,size:16,bold:true,color:{argb:PUTIH}};t.fill=isi(MERAH);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
       let r=2;(doc.sub||[]).forEach(s=>{ws.mergeCells(r,1,r,nk);const c=ws.getCell(r,1);c.value=s;c.font={name:FONT,size:10,italic:true,color:{argb:ABU}};c.alignment={indent:1};r++});
@@ -49,7 +49,7 @@
             c3.value=x[2]||'';c3.font={name:FONT,size:10,color:{argb:ABU}};
             if(nk>3)ws.mergeCells(r,3,r,nk);
             for(let k=1;k<=3;k++){const c=row.getCell(k);c.fill=isi(i%2?PUTIH:ZEBRA);c.border={bottom:{style:'thin',color:{argb:GARIS}}}}
-            ukur(0,x[0]);ukur(1,x[1]);row.height=20;r++});
+            ukur(0,x[0]);ukur(1,x[1]);ukur(2,x[2],nk>3?28:60);if(nk>3)lebar[2]=Math.max(lebar[2],Math.min(60,String(x[2]||'').length+2)-(nk-3)*8);c2.alignment={horizontal:'right',indent:1};row.height=20;r++});
           r++;continue;
         }
         const head=b.jenis==='tabel'?(b.head||0):0,tot=new Set(b.tot||[]);
