@@ -7,7 +7,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171b25;--tx:#eef1f6;--mu:#98a2b6;--bd:#283041;--soft:#1f2533;--ng:#ff7a7a;--ps:#4cd38f}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
 .w{max-width:760px;margin:0 auto}h1{font-size:22px;margin:6px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hd h1{flex:1 1 auto}
 select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px;font-family:inherit;max-width:100%}
 .ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.ch::-webkit-scrollbar{display:none}
 .ch button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
@@ -27,7 +27,7 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 th{position:sticky;top:0;z-index:2}th:first-child{z-index:4}
 th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--card);box-shadow:1px 0 0 var(--bd)}th:first-child{background:var(--soft)}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
-<div class="hd"><h1>Performa Site</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
+<div class="hd"><h1>Performa Site</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select><select id="fb" aria-label="Bulan data"></select></div>
 <div class="sub" id="meta"></div>
 <div class="ch" id="gr"></div>
 <div class="ch g" id="mt"></div>
@@ -36,11 +36,16 @@ th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--
 <div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="small">Terkecil</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
 <div class="card"><div class="tw" id="ls"></div></div>
 </div>
-<script src="siteperf-data.js"></script><script>
+<script>/* pilihan bulan: data terbaru (siteperf-data.js) atau arsip siteperf-YYYY-MM.js */
+window.SPB=[["","Terbaru"],["2026-10","Okt 2026"]];
+(function(){let b="";try{b=new URLSearchParams(location.search).get("sp");if(b===null)b=localStorage.getItem("spbln")||""}catch(e){}if(!SPB.some(x=>x[0]===b))b="";window.SPBL=b;document.write('<script src="'+(b?"siteperf-"+b+".js":"siteperf-data.js")+'"><\/script>')})();
+</script><script>
 const $=id=>document.getElementById(id),SP=window.SP||{S:[],M:[],R:[]};
 const ST={net:"",tap:"BBT",g:"Revenue",m:"rev",o:"big",sc:"",dir:-1,kec:"",q:"",sf:"",lim:40};
 try{ST.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(ST.tap))ST.tap="BBT";
+$("fb").innerHTML=SPB.map(([v,l])=>`<option value="${v}"${v===SPBL?" selected":""}>${l}</option>`).join("");
+$("fb").onchange=e=>{const v=e.target.value;try{localStorage.setItem("spbln",v)}catch(x){}const u=new URL(location.href);if(v)u.searchParams.set("sp",v);else u.searchParams.delete("sp");location.href=u.toString()};
 const nf=v=>v==null||v===""?'<span class="mu">–</span>':Math.round(v).toLocaleString("id-ID");
 const rp=v=>{if(v==null)return'<span class="mu">–</span>';const a=Math.abs(v),s=v<0?"-":"";return a>=1e9?s+(a/1e9).toLocaleString("id-ID",{maximumFractionDigits:2})+" M":a>=1e6?s+(a/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt":a>=1e3?s+Math.round(a/1e3).toLocaleString("id-ID")+" rb":s+Math.round(a)};
 const pc=v=>v==null?'<span class="mu">–</span>':(v*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";

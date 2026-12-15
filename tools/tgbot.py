@@ -40,7 +40,7 @@ RT=[('performansi_so','performa_so.py',['Performa SO']),('st_digipos','st_digipo
     ('cuan_pv','cuan_pv.py',['Cuan PV Redeem']),
     ('pareto','pareto_vf.py',[]),('outlet_sekolah','outlet_osaka.py',[]),('osaka','outlet_osaka.py',[]),('pastel','pastel.py',[]),('program_so','program_so.py',[]),
     ('obor','obor.py',[]),('roulet','roulet.py',[]),('st_nota','st_nota.py',[]),('rollover','roulet.py',[]),('7_5day','redeem75.py',[]),('7.5day','redeem75.py',[]),
-    ('monitoring_performance','site_rev.py',['Site ID & performa site']),('site','site_rev.py',['Site ID & performa site'])]
+    ('monitoring_performance','monitoring_perf.py',['Site ID & performa site','Performa Site (semua metrik)']),('site','site_rev.py',['Site ID & performa site'])]
 CSV=[('detail_outlet_cvm','CVM',['CVM']),('detail_outlet_pv','--pv',['Outlet PV / SA']),('detail_outlet_sa','--sa',['Outlet PV / SA']),('ngrs','--ngrs',['NGRS'])]
 def stat(names,iso,cut=None):
     p=R/'status.json';j=json.loads(p.read_text())
@@ -387,8 +387,12 @@ def proses(msg):
     elif kind=='dm1':cmd=[PY,sc,str(dst),str(d-1)]
     else:cmd=[PY,sc,str(dst)]+extra
     rc,out=run_p(cmd,'menghitung data')
+    if rc==3:pg('➖ '+(out.splitlines()[-1].lstrip('➖ ')[:300] if out else f'{nm}: tidak ada perubahan data'));return False  # kode 3 = tidak ada yang berubah, bukan error
     if rc:pg(f'❌ {nm}\n'+(out.splitlines()[-1][:300] if out else 'gagal')+'\n(paste tidak sesuai format? Kalau ragu, lewat sesi Claude)');return False
     note=''
+    tm=re.search(r'^TGL_DATA (\d{4}-\d\d-\d\d) (.+)$',out or '',re.M)  # skrip memberi tanggal data dari isi file
+    if tm:iso,lab=tm.group(1),tm.group(2);d=int(iso[8:]);mo=int(iso[5:7])
+    if 'STATUS_TAHAN' in (out or ''):st=[];lab='arsip';note=' · '+next((l for l in out.splitlines() if l.startswith('📦')),'')
     if kind=='dm1':  # program yang kolomnya kosong di file ditahan detail_outlet.py: statusnya jangan ikut diperbarui
         hm=re.search(r'data lama dipertahankan: (.+)',out)
         if hm:held=[x.strip() for x in hm.group(1).split(',')];st=[x for x in st if x not in held];note=' · ⚠️ kosong di file, tetap data lama: '+', '.join(held)
