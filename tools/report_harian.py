@@ -121,9 +121,10 @@ def baca_lama():
     except Exception:return {'tabs':{}}
 def status(iso):
     sp=ROOT+'/status.json';j=json.load(open(sp));it=next((x for x in j['items'] if x['n']=='Report Harian'),None)
-    if it:it['d']=iso;it.pop('c',None)
+    jam=datetime.datetime.utcnow().strftime('%H:%M:%S')  # cap waktu: tab bertanggal lama yang baru muncul (mis. Top 20) tidak mengubah d, tapi status.json tetap harus berubah
+    if it:it['d']=iso;it['j']=jam;it.pop('c',None)
     else:
-        k=max((q for q,x in enumerate(j['items']) if x['g']=='DIGIPOS'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':'Report Harian','d':iso})
+        k=max((q for q,x in enumerate(j['items']) if x['g']=='DIGIPOS'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':'Report Harian','d':iso,'j':jam})
     json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
 def lapor(L):
     t=os.environ.get('TG_TOKEN');c=os.environ.get('TG_CHAT')
