@@ -37,7 +37,7 @@ tr.sr{cursor:pointer}tr.sr.op td{background:var(--soft,rgba(127,127,127,.08))}tr
 <div class="ch g" id="od"><button data-o="big" class="on">Terbesar</button><button data-o="small">Terkecil</button><button data-o="down">Turun MoM</button><button data-o="up">Naik MoM</button><button data-o="yoy">Turun YoY</button></div>
 <div class="card"><div class="tw" id="ls"></div></div>
 </div>
-<script>/* pilihan bulan: data terbaru (siteperf-data.js) atau arsip siteperf-YYYY-MM.js */
+<script src="nama-site.js"></script><script>window.TC=x=>String(x||"").toLowerCase().replace(/(^|[\s(])(\w)/g,(m,a,b)=>a+b.toUpperCase());</script><script>/* pilihan bulan: data terbaru (siteperf-data.js) atau arsip siteperf-YYYY-MM.js */
 window.SPB=[["","Terbaru"],["2026-10","Okt 2026"],["2026-09","Sep 2026"]];
 (function(){let b="";try{b=new URLSearchParams(location.search).get("sp");if(b===null)b=localStorage.getItem("spbln")||""}catch(e){}if(!SPB.some(x=>x[0]===b))b="";window.SPBL=b;document.write('<script src="siteperf-ol.js"><\/script>');document.write('<script src="'+(b?"siteperf-"+b+".js":"siteperf-data.js")+'"><\/script>')})();
 </script><script>
@@ -65,7 +65,7 @@ function draw(){
  if(!ml.find(m=>m[0]===ST.m))ST.m=ml[0][0];
  $("mt").innerHTML=ml.map(m=>'<button data-m="'+m[0]+'" class="'+(m[0]===ST.m?"on":"")+'">'+m[2]+"</button>").join("");
  const B=base();const ks=[...new Set(B.map(s=>s[2]))].sort();$("fc").innerHTML='<option value="">Semua kecamatan</option>'+ks.map(k=>"<option"+(k===ST.kec?" selected":"")+">"+k+"</option>").join("");
- let F=B.filter(s=>(!ST.kec||s[2]===ST.kec)&&(!ST.sf||(ST.sf==="SF"?/^P\d/.test(s[8]):ST.sf==="NON"?!/^P\d/.test(s[8]):s[8]===ST.sf))&&(!ST.net||(ST.net==="Safe"?s[7]==="Safe":s[7]!=="Safe"&&!!s[7]))&&(!ST.q||(s[0]+" "+s[1]).toUpperCase().includes(ST.q.toUpperCase())));
+ let F=B.filter(s=>(!ST.kec||s[2]===ST.kec)&&(!ST.sf||(ST.sf==="SF"?/^P\d/.test(s[8]):ST.sf==="NON"?!/^P\d/.test(s[8]):s[8]===ST.sf))&&(!ST.net||(ST.net==="Safe"?s[7]==="Safe":s[7]!=="Safe"&&!!s[7]))&&(!ST.q||(s[0]+" "+s[1]+" "+namaSite(s[1])).toUpperCase().includes(ST.q.toUpperCase())));
  const m=cur();
  if(m.length===5&&m[3]!==undefined&&typeof m[3]==="string"){ // metrik Mtd/Mtd-1/Y-1
   const f=FM[m[3]],c=m[4],V=s=>[s[9][c[0]],c[1]<0?null:s[9][c[1]],c[2]<0?null:s[9][c[2]]];
@@ -79,12 +79,12 @@ function draw(){
   const hd=(k,t)=>'<th data-sc="'+k+'" style="cursor:pointer">'+t+(sc===k?(dr<0?" ↓":" ↑"):"")+"</th>";
   const gp=(a,b)=>a==null||b==null?null:a-b;
   const nt=v=>!v?'<span class="mu">–</span>':v==="Safe"?'<span style="color:var(--ps)">Safe</span>':'<span class="ng">'+String(v).replace(/</g,"")+"</span>";
-  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+(hasP?hd("p1","Bulan lalu")+hd("gap","Selisih")+hd("mom","Selisih %"):"")+(hasY?hd("y1","Tahun lalu")+hd("yoy","YoY %"):"")+"<th>Jaringan</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s),g=gp(v[0],v[1]);return '<tr class="sr" data-s="'+s[0]+'"><td>'+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td>"+(hasP?"<td>"+f(v[1])+"</td><td>"+(g==null?'<span class="mu">–</span>':'<span class="'+(g<0?"ng":"")+'">'+f(g)+"</span>")+"</td><td>"+cp(ch(v[0],v[1]))+"</td>":"")+(hasY?"<td>"+f(v[2])+"</td><td>"+cp(ch(v[0],v[2]))+"</td>":"")+"<td>"+nt(s[7])+"</td></tr>"}).join("")+"</table>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+(hasP?hd("p1","Bulan lalu")+hd("gap","Selisih")+hd("mom","Selisih %"):"")+(hasY?hd("y1","Tahun lalu")+hd("yoy","YoY %"):"")+"<th>Jaringan</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s),g=gp(v[0],v[1]);return '<tr class="sr" data-s="'+s[0]+'"><td>'+namaSite(s[1]).replace(/</g,"")+"<small>"+s[0]+" · "+TC(s[2])+" · "+TC(s[4])+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td>"+(hasP?"<td>"+f(v[1])+"</td><td>"+(g==null?'<span class="mu">–</span>':'<span class="'+(g<0?"ng":"")+'">'+f(g)+"</span>")+"</td><td>"+cp(ch(v[0],v[1]))+"</td>":"")+(hasY?"<td>"+f(v[2])+"</td><td>"+cp(ch(v[0],v[2]))+"</td>":"")+"<td>"+nt(s[7])+"</td></tr>"}).join("")+"</table>";
  }else{ // kolom apa adanya
   const cs=m[3];$("tl").innerHTML="";if(m[0]==="fc"){const sm=k=>F.reduce((a,s)=>a+(s[9][cs[k][1]]||0),0),mt=sm(0),bl=sm(1);$("tl").innerHTML=[["Site",nf(F.length)],["Revenue MTD",rp(mt)],["Bulan lalu",rp(bl)],["Minus",'<span class="ng">'+rp(mt-bl)+" ("+(bl?((mt-bl)/bl*100).toFixed(1).replace(".",","):"0")+"%)</span>"]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("")}
   const ci=ST.sc&&ST.sc[0]==="c"?+ST.sc.slice(1):-1;
   F=F.slice().sort((a,b)=>{if(ci<0)return String(a[1]).localeCompare(b[1]);const x=a[9][cs[ci][1]],y=b[9][cs[ci][1]];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return typeof x==="number"&&typeof y==="number"?(x-y)*ST.dir:String(x).localeCompare(String(y))*ST.dir});
-  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map((c,i)=>'<th data-sc="c'+i+'" style="cursor:pointer">'+c[0]+(ci===i?(ST.dir<0?" ↓":" ↑"):"")+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>'<tr class="sr" data-s="'+s[0]+'"><td>'+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td>"+cs.map(c=>"<td>"+fx(c[2],s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map((c,i)=>'<th data-sc="c'+i+'" style="cursor:pointer">'+c[0]+(ci===i?(ST.dir<0?" ↓":" ↑"):"")+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>'<tr class="sr" data-s="'+s[0]+'"><td>'+namaSite(s[1]).replace(/</g,"")+"<small>"+s[0]+" · "+TC(s[2])+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td>"+cs.map(c=>"<td>"+fx(c[2],s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
  }
  if(F.length>ST.lim)$("ls").insertAdjacentHTML("beforeend",'<button class="more" id="mr">Tampilkan lebih ('+(F.length-ST.lim)+' lagi)</button>');
  const mr=$("mr");if(mr)mr.onclick=()=>{ST.lim+=60;draw()};
