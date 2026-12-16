@@ -48,4 +48,6 @@ def main(argv):
             if it['n']=='FR Biometric':it['d']=iso
         json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
     print('✅ Top 20 resmi:',', '.join(f'{k} {len(v)} outlet' for k,v in L.items()),'· FR data',d)
-if __name__=='__main__':main(sys.argv)
+if __name__=='__main__':
+    main(sys.argv)
+    import kategori_outlet;kategori_outlet.main([])  # label kategori di detail outlet

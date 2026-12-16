@@ -35,4 +35,6 @@ def main(argv):
     if not v:print(f'➖ OSAKA/OSB: {n} outlet di file, tidak ada outlet PJP Rohil. Data tidak diubah.');sys.exit(3)
     simpan('osk','Outlet OSAKA / OSB',lab,v,'OSAKA / OSB')
     print(f'✅ OSAKA/OSB: {len(v)} outlet PJP Rohil dari {n} di file · OSAKA {sum(1 for x in v.values() if x[0] or x[1])} · OSB {sum(x[2] for x in v.values())}')
-if __name__=='__main__':main(sys.argv)
+if __name__=='__main__':
+    main(sys.argv)
+    import kategori_outlet;kategori_outlet.main([])  # label kategori di detail outlet
