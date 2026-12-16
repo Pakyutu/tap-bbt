@@ -359,13 +359,15 @@ const unit=()=>S.prod==='NGRS'?'TRX':'pcs';
 const per=m=>ra()===1&&rb()===30?`${m} full`:ra()===rb()?`${rb()} ${m}`:`${ra()}–${rb()} ${m}`;  // cutoff 30 = Nov tutup, pembanding Okt full
 function wd(y,mo,k){const r=new Set();for(let d=1;d<=k;d++)r.add(HARI[new Date(y,mo,d).getDay()]);return r}
 
+// Top 20 resmi = tools/top20.txt (lewat kategori-outlet.js), bukan kategori lama di export SURYA
+function katOf(id,def){if(!window.KAT)return def;const v=KAT[String(id)];return v&&v[1]?'Top 20':'Reguler'}
 function base(){
   if(S.prod==='NGRS'){
-    return D.N.map(r=>{const o=byId[r.id];return{id:r.id,nm:r.nm,rs:r.rs,kec:o?o.kec:'(Luar daftar outlet)',sf:o?o.sf:'(Luar PJP)',pjp:o?o.pjp:'–',kat:o?o.kat:r.kat,m:r.v.slice(0,10),o:nv(r.v,0,rb())-nv(r.v,0,ra()-1),n:nv(r.v,1,rb())-nv(r.v,1,ra()-1),d6:hasD()?nv(r.v,1,rb())-nv(r.v,1,rb()-1):null}});
+    return D.N.map(r=>{const o=byId[r.id];return{id:r.id,nm:r.nm,rs:r.rs,kec:o?o.kec:'(Luar daftar outlet)',sf:o?o.sf:'(Luar PJP)',pjp:o?o.pjp:'–',kat:katOf(r.id,o?o.kat:r.kat),m:r.v.slice(0,10),o:nv(r.v,0,rb())-nv(r.v,0,ra()-1),n:nv(r.v,1,rb())-nv(r.v,1,ra()-1),d6:hasD()?nv(r.v,1,rb())-nv(r.v,1,rb()-1):null}});
   }
   const k=S.prod==='PV'?'pv':'sa';
   const A=ra(),B=rb(),PB=(k=>k>0?CP[k-1]:0)(CP.indexOf(B));
-  return D.O.map(x=>{const a=x[k];return{id:x.id,nm:x.nm,rs:x.rs,kec:x.kec,sf:x.sf,pjp:x.pjp,kat:x.kat,ar:a,m:a.slice(0,10),o:cv(a,OKi(B))-cv(a,OKi(A-1)),n:cv(a,NVi(B))-cv(a,NVi(A-1)),d6:cv(a,NVi(B))-cv(a,NVi(PB))}});
+  return D.O.map(x=>{const a=x[k];return{id:x.id,nm:x.nm,rs:x.rs,kec:x.kec,sf:x.sf,pjp:x.pjp,kat:katOf(x.id,x.kat),ar:a,m:a.slice(0,10),o:cv(a,OKi(B))-cv(a,OKi(A-1)),n:cv(a,NVi(B))-cv(a,NVi(A-1)),d6:cv(a,NVi(B))-cv(a,NVi(PB))}});
 }
 const KF={'Top 100':r=>!!((window.KAT||{})[r.id]||[])[0],'OSAKA':r=>!!((window.KAT||{})[r.id]||[])[2],'OSB':r=>!!((window.KAT||{})[r.id]||[])[3]}; // kategori dari kategori-outlet.js
 function rows(){return base().filter(r=>(!S.kec||r.kec===S.kec)&&(!S.sf||r.sf===S.sf)&&(!S.kat||S.kat.split(',').some(k=>KF[k]?KF[k](r):r.kat===k))&&(!S.pjp||r.pjp===S.pjp))}
