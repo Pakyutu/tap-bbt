@@ -470,7 +470,7 @@ function rOut(rs){
   if(S.st==='turun')r=r.filter(x=>x.gap<0);if(S.st==='naik')r=r.filter(x=>x.gap>0);
   if(S.st==='d6')r=r.filter(x=>x.d6>0);if(S.st==='nol')r=r.filter(x=>x.m[8]===0&&x.m[9]===0&&x.n===0);
   const k=S.sk,d=S.sd;r.sort((a,b)=>{const A=a[k],B=b[k];if(A==null)return 1;if(B==null)return -1;return (typeof A==='string'?A.localeCompare(B):A-B)*d});
-  const show6=hasD();let cols=OC.filter(c=>c[0]!=='d6'||show6);
+  const show6=hasD();let cols=OC.filter(c=>c[0]!=='d6'||show6);cols=cols.map(c=>c[0]==='d6'?[c[0],`Harian ${rb()} ${bln('Nov')}`,1]:c);
   const OT=S.prod==='PV'?'SA':S.prod==='SA'?'PV':'';
   if(S.gab&&OT){ // gabung PV + SA dalam satu tabel (untuk dilihat & diekspor sekaligus)
     const sv=S.prod;S.prod=OT;const B={};rows().forEach(y=>B[y.id]=y);S.prod=sv;
