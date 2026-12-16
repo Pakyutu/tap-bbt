@@ -56,6 +56,7 @@ const ch=(a,b)=>b?(a-b)/Math.abs(b):null,cp=v=>v==null?'<span class="mu">–</sp
 const GR=[...new Set(SP.M.map(m=>m[1]).concat(SP.R.map(r=>r[1])))].sort((a,b)=>(a==="Site Focus"?-1:0)-(b==="Site Focus"?-1:0));
 function base(){return SP.S.filter(s=>ST.tap==="ALL"||s[3]===ST.tap)}
 function cur(){return SP.M.find(m=>m[0]===ST.m)||SP.R.find(r=>r[0]===ST.m)}
+(window.eksporDaftar=window.eksporDaftar||[]).push(()=>{const K=['net','kec','q','sf','lim'],o={};K.forEach(k=>o[k]=ST[k]);if(!ST.net&&!ST.kec&&!ST.q&&!ST.sf&&ST.lim>=1e9)return null;Object.assign(ST,{net:'',kec:'',q:'',sf:'',lim:1e9});const i=$('q');if(i)i.value='';draw();return()=>{Object.assign(ST,o);const i=$('q');if(i)i.value=ST.q;draw()}});
 function draw(){
  $("ft").value=ST.tap;$("fq").value=ST.sf;$("fn").value=ST.net;
  if(!SP.S.length){$("ls").innerHTML='<div class="em">Data belum ada.</div>';return}

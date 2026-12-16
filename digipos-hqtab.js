@@ -88,7 +88,7 @@
       so:[['kat','Jumlah kategori',x=>fkn(x).length,-1]].concat(key==='ak'?[['jr','Jarak terdekat',x=>x[4]||99,1]]:key==='osb'?[['jr','Jarak terdekat',x=>x[5]||99,1]]:[])};
   });
   const S={};Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100});
-  document.addEventListener('dgp-reset',()=>Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100}));
+  document.addEventListener('dgp-reset',()=>Object.keys(PG).forEach(k=>S[k]={mode:'all',q:'',srt:PG[k].so[0][0],lim:100}));(window.eksporDaftar=window.eksporDaftar||[]).push(()=>{const o=JSON.stringify(S);Object.keys(S).forEach(k=>Object.assign(S[k],{mode:'all',q:'',lim:1e9}));if(JSON.stringify(S)===o)return null;draw();return()=>{const b=JSON.parse(o);Object.keys(b).forEach(k=>S[k]=b[k]);draw()}});
   const tb=document.getElementById('tabs');
   Object.keys(PG).forEach(k=>{
     if(tb&&!tb.querySelector(`[data-t="${k}"]`)){const b=document.createElement('button');b.dataset.t=k;b.textContent=PG[k].ik+' '+PG[k].nm;b.onclick=()=>{st.tab=k;draw()};tb.appendChild(b)}

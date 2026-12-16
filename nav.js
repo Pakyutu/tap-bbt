@@ -217,8 +217,10 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     if(t&&t.rows[0]){const h=[...t.rows[0].cells].map(c=>bersih(c.textContent)).filter(Boolean);if(h.some(x=>/outlet/i.test(x)))return 'Daftar outlet';if(h.length)return 'Tabel '+h.slice(0,3).join(', ')}
     return baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1);
   };
-  const pilih=a=>{
-    let pulih=null;try{pulih=window.eksporSemua?window.eksporSemua():null}catch(e){}if(pulih)pasang(); // ekspor semua isi tab, abaikan filter/cari
+  const pilih=async a=>{ // ekspor semua isi tab: filter/cari/batas baris dilepas sementara, dipulihkan saat lembar ditutup
+    const P=[];[window.eksporSemua,...(window.eksporDaftar||[])].forEach(f=>{if(!f)return;try{const r=f();if(r)P.push(r)}catch(e){}});
+    let pulih=P.length?()=>P.reverse().forEach(r=>{try{r()}catch(e){}}):null;
+    if(pulih){await new Promise(r=>setTimeout(r,60));pasang()}
     const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b)).sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);
     const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on'),nama=tb?bersih(tb.innerText):'';
     const nm=namaKotak;

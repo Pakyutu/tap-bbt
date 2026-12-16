@@ -40,6 +40,7 @@ const nf=v=>v==null?'<span class="mu">–</span>':Math.round(v).toLocaleString("
 const V=(r,k)=>r[6+ST.p*5+k];  // 0 sisa,1 st,2 so,3 sf->outlet,4 outlet->pelanggan
 function base(){return SO.rows.filter(r=>ST.tap==="ALL"||r[3]===ST.tap)}
 function opts(el,all,list,cur){el.innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option'+(x===cur?" selected":"")+'>'+x+'</option>').join("")}
+(window.eksporDaftar=window.eksporDaftar||[]).push(()=>{const K=['sf','kec','kat','lim'],o={};K.forEach(k=>o[k]=ST[k]);if(!ST.sf&&!ST.kec&&!ST.kat&&ST.lim>=1e9)return null;Object.assign(ST,{sf:'',kec:'',kat:'',lim:1e9});draw();return()=>{Object.assign(ST,o);draw()}});
 function draw(){
  $("ft").value=ST.tap;
  if(!SO.rows.length){$("tl").innerHTML="";$("ls").innerHTML='<div class="em">Data belum ada.</div>';return}

@@ -198,6 +198,7 @@ function withS(x,fn){const o=S;S=mig(JSON.parse(JSON.stringify(x)));try{return f
 const tglF=t=>{const d=new Date(t);return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' '+d.toTimeString().slice(0,5)};
 const snap=()=>({id:S.hid||Date.now().toString(36),t:Date.now(),sr:JSON.parse(JSON.stringify(S.sr)),al:JSON.parse(JSON.stringify(S.al))});
 function putH(it){const i=HL.findIndex(h=>h.id===it.id);if(i>=0)HL[i]=it;else HL.unshift(it);saveH()}
+(window.eksporDaftar=window.eksporDaftar||[]).push(()=>{if(!HQ)return null;const o=HQ;HQ='';const i=$('hq');if(i)i.value='';drawH();return()=>{HQ=o;const i=$('hq');if(i)i.value=o;drawH()}});
 function drawH(){const q=HQ.trim(),qd=q.replace(/\D/g,''),isSN=qd.length>=6&&qd===q.replace(/\s/g,'');let body='';
   if(!HL.length)body='<div style="color:var(--mu);font-size:13px">Belum ada riwayat. Setelah WL selesai, ketuk <b>💾 Simpan ke riwayat</b>.</div>';
   else if(isSN){const hits=[];HL.forEach(h=>withS(h,()=>{alloc().forEach(x=>x.it.forEach(y=>{for(const [a,b,L] of y.parts){
