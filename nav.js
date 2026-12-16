@@ -84,7 +84,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  var ov=document.createElement("div");ov.id="fzov";
  ov.style.cssText="position:fixed;z-index:4;display:none;overflow:hidden;background:var(--card,#fff);box-shadow:0 1px 0 var(--bd,#ddd),0 3px 6px rgba(0,0,0,.08)";
  var cur=null,raf=0;
- function off(){var o=0;document.querySelectorAll(".top").forEach(function(e){if(getComputedStyle(e).position==="sticky"){var r=e.getBoundingClientRect();if(r.bottom>o&&r.top<4)o=r.bottom}});return o}
+ function off(){var o=0;document.querySelectorAll(".top,.tabbar,header").forEach(function(e){var p=getComputedStyle(e).position;if(p==="sticky"||p==="fixed"){var r=e.getBoundingClientRect();if(r.bottom>o&&r.top<4)o=r.bottom}});return o}
  function hide(){ov.style.display="none";cur=null}
  function build(t,th){
   ov.innerHTML="";var c=document.createElement("table");c.className=t.className;
@@ -107,8 +107,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   var sl=(w.scrollLeft||0);
   ov.style.display="block";ov.style.top=o+"px";ov.style.left=Math.max(0,wr.left)+"px";ov.style.width=Math.min(wr.width,innerWidth-Math.max(0,wr.left))+"px";
   ov._t.style.transform="translateX("+(-sl)+"px)";
-  var f=th[0],c0=ov._t.rows[0].cells[0];
-  if(f&&getComputedStyle(f).position==="sticky"){c0.style.position="relative";c0.style.left=sl+"px";c0.style.zIndex=2}
+  th.forEach(function(f,i){var c0=ov._t.rows[0].cells[i];var fs=getComputedStyle(f);if(c0&&fs.position==="sticky"&&fs.left!=="auto"){c0.style.position="relative";c0.style.left=sl+"px";c0.style.zIndex=2}});
  }
  function sched(){if(!raf)raf=requestAnimationFrame(upd)}
  function init(){document.body.appendChild(ov);addEventListener("scroll",sched,{passive:true,capture:true});addEventListener("resize",sched);setInterval(sched,700)}
@@ -120,6 +119,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   const css=document.createElement('style');
   css.textContent='.xb{float:right;white-space:nowrap;margin:-2px 0 0 8px;border:1px solid var(--bd,#E3E5EA);background:var(--card,#fff);color:var(--mu,#5B6170);border-radius:9px;font:600 11px/1 system-ui,sans-serif;padding:6px 8px;cursor:pointer}.xb:active{transform:scale(.94)}.xbar{display:flex;justify-content:flex-end;margin:4px 0}.xbar.xabs{position:absolute;top:8px;right:8px;margin:0;z-index:2}'
    +'#ts .tcur{flex:1 1 0!important;min-width:0;width:auto!important}#xall.xin{margin:0;align-self:stretch;flex:none;padding:0 14px;border-radius:14px}#xall{display:none;margin:0 0 10px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}'
+   +'.cap .xkt th,.cap .xkt td,#cap .xkt th,#cap .xkt td{position:static!important;box-shadow:none!important}'
    +'#xsheet{position:fixed;inset:0;z-index:200}#xsheet .xs-bg{position:absolute;inset:0;background:rgb(0 0 0/.45)}#xsheet .xs-p{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#111);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgb(0 0 0/.3)}@media(min-width:700px){#xsheet .xs-p{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px}}'
    +'#xsheet .xs-h{display:flex;justify-content:space-between;align-items:center;font-size:17px}#xsheet .xs-x{border:0;background:none;color:inherit;font-size:18px;cursor:pointer;padding:4px 8px}#xsheet .xs-s{color:var(--mu,#666);font-size:13px;margin-top:2px}#xsheet .xs-a{display:flex;gap:8px;margin:12px 0 6px}#xsheet .xs-a button{border:1px solid var(--bd,#ddd);background:none;color:inherit;border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}'
    +'#xsheet .xs-l{overflow:auto;display:grid;gap:2px;margin-bottom:12px}#xsheet label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--bd,#eee);font-size:14px;cursor:pointer}#xsheet input{width:18px;height:18px;accent-color:#1D6F42;flex:none}#xsheet .xs-go{border:0;background:#1D6F42;color:#fff;border-radius:12px;padding:13px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}#xsheet .xs-go:disabled{opacity:.5}@media print{.xb,.xbar,#xall{display:none}}';
@@ -193,6 +193,23 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   const kotak=t=>t.closest('.card')||t.parentElement;
   let KOTAK=new Set();const LEWAT=/(index|kalkulator|support|backup)\.html$|\/$/.test(location.pathname);
   const jdl=b=>[...b.querySelectorAll('h1,h2,h3,h4')].find(h=>!h.closest('table')&&h.closest('.card')===b.closest('.card')&&getComputedStyle(h).display!=='none');
+  // kunci kolom kiri (ID & nama) di tabel lebar yang digeser ke samping; latar solid (tidak tembus). Judul atas sudah dibekukan oleh #fzov.
+  const solid=(el,def)=>{const c=getComputedStyle(el).backgroundColor,m=c.match(/rgba?\(([^)]+)\)/),a=m?m[1].split(',')[3]:null;return m&&(a===undefined||+a>=.99)?c:def};
+  const kunci=()=>{
+    document.querySelectorAll('table').forEach(t=>{
+      if(t.closest('#xsheet,#cap,.cap,#bbtsh,#fzov')||!tampak(t)||t.rows.length<4)return;
+      const b1=[...t.rows].find(r=>[...r.cells].some(c=>c.tagName==='TD')&&[...r.cells].every(c=>c.colSpan===1)&&r.cells.length>2);if(!b1||getComputedStyle(b1.cells[0]).display!=='table-cell')return;
+      const w=t.parentElement;if(!w||w===document.body||w.scrollWidth<=w.clientWidth+4)return;
+      if([...b1.cells].slice(0,3).some(c=>getComputedStyle(c).position==='sticky'&&!c.style.position))return; // halaman sudah mengunci sendiri
+      const hr=[];for(const r of t.rows){if([...r.cells].every(c=>c.tagName==='TH'))hr.push(r);else break}
+      const hd=hr.length?[...hr[hr.length-1].cells].map(c=>c.textContent.trim()):[];
+      const nm=hd.slice(0,3).findIndex(x=>/outlet|nama|site|petugas|sales|^sf\b|kecamatan|teritor|produk|paket|^kec/i.test(x)&&!/^id\b/i.test(x));
+      let n=Math.max(nm,0)+1;if(n>1&&b1.cells[0].offsetWidth+b1.cells[1].offsetWidth+(n>2?b1.cells[2].offsetWidth:0)>w.clientWidth*.75)n=1;
+      const ujung=[...b1.cells].slice(0,n).reduce((a,c)=>a+c.offsetWidth,0);
+      const bg=solid(w.closest('.card')||w,'var(--card,#fff)');t.classList.add('xkt');
+      [...t.rows].forEach(r=>{let x=0;[...r.cells].forEach(c=>{if(x<ujung-1&&x+c.offsetWidth<=ujung+1){c.style.position='sticky';c.style.left=x+'px';c.style.zIndex=c.tagName==='TH'?3:2;c.style.background=solid(c,bg);if(x+c.offsetWidth>=ujung-1)c.style.boxShadow='1px 0 0 var(--bd,#ddd)'}x+=c.offsetWidth})});
+    });
+  };
   const pasang=()=>{
     const boxes=new Set();KOTAK=boxes;
     document.querySelectorAll('table').forEach(t=>{if(!tampak(t)||t.rows.length<2)return;boxes.add(kotak(t))});
@@ -202,6 +219,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     // satu tombol saja: "⬇ Excel" di atas isi halaman -> lembar pilihan tabel (rincian) lalu unduh
     let a=document.getElementById('xall');
     if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel';a.title='Unduh tabel di layar ini ke Excel';a.onclick=()=>pilih(a)}
+    try{kunci()}catch(e){}
     a.style.display=boxes.size?'block':'none';
     const ts=document.getElementById('ts');
     if(boxes.size&&ts&&ts.querySelector('.tcur')){ // ada baris sub-menu (tabgroup): taruh tombol di sebelahnya, tanpa baris tambahan
