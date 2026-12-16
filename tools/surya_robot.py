@@ -276,10 +276,15 @@ def main(argv):
         if kering:return
         a=['--pv',pv,'--sa',sa]+(['--ngrs',ng] if pakai_ng else [])
         r=subprocess.run([sys.executable,'tools/surya_outlet.py',*a],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
+        ng_tahan=''
+        if r.returncode and pakai_ng and '⛔ NGRS' in (r.stdout+r.stderr):  # NGRS ditahan pengaman: PV/SA tetap diperbarui
+            ng_tahan=[l for l in (r.stdout+r.stderr).splitlines() if '⛔ NGRS' in l][-1].strip();pakai_ng=False
+            r=subprocess.run([sys.executable,'tools/surya_outlet.py','--pv',pv,'--sa',sa],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
         if r.returncode:raise Gagal('surya_outlet.py: '+(r.stdout+r.stderr)[-250:])
         jalan('tools/pj_tap.py','--pv',pv,'--sa',sa,'--ngrs',ng)  # NGRS BAA/UJT selalu disegarkan (bulan penuh Feb-Nov + MoM + bulan ini)
         status('Outlet PV / SA',iso(tgl_kemarin),iso(hr),'Outlet PV/SA (cutoff)')
         if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
+        elif ng_tahan:LAP.append('⚠️ NGRS BBT ditahan (PV/SA tetap masuk): '+ng_tahan.replace('⛔ NGRS: ','')[:160])
         else:LAP.append('NGRS BBT: kolom bulan ini masih 0, tidak ditimpa (BAA/UJT disegarkan)')
     def stokoutlet():
         r=s.get(f'{BASE}/surya/product-tracking/stock-outlet/download?product=PV',timeout=180)
