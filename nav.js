@@ -229,6 +229,20 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     cb.forEach(c=>c.onchange=hit);
     go.onclick=async()=>{const sel=cb.filter(c=>c.checked).map(c=>bs[+c.dataset.i]);if(!sel.length)return;await simpan(sel,sel.length===1?nm(sel[0],0):nama,go);tutup()};
   };
+  // lembar centang umum (gaya sama dengan pilihan Excel): pilihCentang({judul,opsi:[[nilai,label,jumlah?]],dipilih:[nilai],ok:fn(list)})
+  window.pilihCentang=o=>{
+    let sh=document.getElementById('xsheet');if(sh)sh.remove();sh=document.createElement('div');sh.id='xsheet';
+    const es=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    sh.innerHTML='<div class="xs-bg"></div><div class="xs-p" role="dialog" aria-label="'+es(o.judul)+'"><div class="xs-h"><b>'+es(o.judul)+'</b><button type="button" class="xs-x" aria-label="Tutup">✕</button></div>'
+      +'<div class="xs-a"><button type="button" data-a="1">Pilih semua</button><button type="button" data-a="0">Kosongkan</button></div>'
+      +'<div class="xs-l">'+o.opsi.map((x,i)=>'<label><input type="checkbox" data-i="'+i+'"'+((o.dipilih||[]).includes(x[0])?' checked':'')+'><span>'+es(x[1])+(x[2]!=null?' <small style="color:var(--mu)">'+es(x[2])+'</small>':'')+'</span></label>').join('')+'</div>'
+      +'<button type="button" class="xs-go">Terapkan</button></div>';
+    document.body.appendChild(sh);
+    const tutup=()=>sh.remove(),cb=[...sh.querySelectorAll('input')];
+    sh.querySelector('.xs-bg').onclick=tutup;sh.querySelector('.xs-x').onclick=tutup;
+    sh.querySelectorAll('.xs-a button').forEach(x=>x.onclick=()=>cb.forEach(c=>c.checked=x.dataset.a==='1'));
+    sh.querySelector('.xs-go').onclick=()=>{const L=cb.filter(c=>c.checked).map(c=>o.opsi[+c.dataset.i][0]);tutup();o.ok(L.length===o.opsi.length&&o.semuaKosong?[]:L)};
+  };
   let tm=0;const jadwal=()=>{clearTimeout(tm);tm=setTimeout(pasang,250)};
   new MutationObserver(m=>{if(m.some(x=>![...x.addedNodes,...x.removedNodes].every(n=>n.nodeType===1&&(n.classList&&(n.classList.contains('xb')||n.classList.contains('xbar'))||n.id==='xall'||n.id==='xsheet'||n.id==='fzov'||(n.classList&&n.classList.contains('xallw'))))))jadwal()}).observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();

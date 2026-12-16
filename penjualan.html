@@ -367,7 +367,8 @@ function base(){
   const A=ra(),B=rb(),PB=(k=>k>0?CP[k-1]:0)(CP.indexOf(B));
   return D.O.map(x=>{const a=x[k];return{id:x.id,nm:x.nm,rs:x.rs,kec:x.kec,sf:x.sf,pjp:x.pjp,kat:x.kat,ar:a,m:a.slice(0,10),o:cv(a,OKi(B))-cv(a,OKi(A-1)),n:cv(a,NVi(B))-cv(a,NVi(A-1)),d6:cv(a,NVi(B))-cv(a,NVi(PB))}});
 }
-function rows(){return base().filter(r=>(!S.kec||r.kec===S.kec)&&(!S.sf||r.sf===S.sf)&&(!S.kat||r.kat===S.kat)&&(!S.pjp||r.pjp===S.pjp))}
+const KF={'Top 100':r=>!!((window.KAT||{})[r.id]||[])[0],'OSAKA':r=>!!((window.KAT||{})[r.id]||[])[2],'OSB':r=>!!((window.KAT||{})[r.id]||[])[3]}; // kategori dari kategori-outlet.js
+function rows(){return base().filter(r=>(!S.kec||r.kec===S.kec)&&(!S.sf||r.sf===S.sf)&&(!S.kat||S.kat.split(',').some(k=>KF[k]?KF[k](r):r.kat===k))&&(!S.pjp||r.pjp===S.pjp))}
 function agg(rs){const a={cnt:rs.length,full:0,sep:0,o:0,n:0,aO:0,aN:0,aF:0,d6:0,c6:0,m:Array(10).fill(0)};
   rs.forEach(r=>{a.full+=r.m[9];a.sep+=r.m[8];a.o+=r.o;a.n+=r.n;if(r.o>0)a.aO++;if(r.n>0)a.aN++;if(r.m[9]>0)a.aF++;
     if(r.d6>0){a.d6+=r.d6;a.c6++} r.m.forEach((v,i)=>a.m[i]+=v)});a.gap=a.n-a.o;return a}
@@ -376,7 +377,7 @@ function group(rs,key){const m={};rs.forEach(r=>{(m[r[key]]=m[r[key]]||[]).push(
 function fillSel(){
   const b=base();const u=k=>[...new Set(b.map(r=>r[k]))].sort();
   const opt=(id,lab,vals,cur)=>{$(id).innerHTML=`<option value="">${lab}: semua</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')};
-  if(S.kec&&!u('kec').includes(S.kec))S.kec='';if(S.sf&&!u('sf').includes(S.sf))S.sf='';if(S.kat&&!u('kat').includes(S.kat))S.kat='';if(S.pjp&&!u('pjp').includes(S.pjp))S.pjp='';
+  if(S.kec&&!u('kec').includes(S.kec))S.kec='';if(S.sf&&!u('sf').includes(S.sf))S.sf='';if(S.pjp&&!u('pjp').includes(S.pjp))S.pjp='';
   opt('fkec','Kecamatan',u('kec'),S.kec);opt('fsf','SF',u('sf'),S.sf);
   const pj=u('pjp').sort((a,b)=>PJP.indexOf(a)-PJP.indexOf(b));opt('fpjp','Hari PJP',pj,S.pjp);
   const ch=[['kec',S.kec],['sf',S.sf],['kat',S.kat],['pjp',S.pjp]].filter(x=>x[1]);
@@ -470,14 +471,14 @@ function rOut(rs){
   const PS=1e9,pages=1;S.page=0;LASTOUT=r;
   const sl=r.slice(S.page*PS,S.page*PS+PS);
   let h='<tr>'+cols.map(c=>{const lab=c[0]==='o'?per(bln('Okt')):c[0]==='n'?per(bln('Nov')):c[0]==='d6'?`Order ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
-  const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}${badge(x)}${window.KAT&&KAT[x.id]?`<span class="ktgi">${['💯','🏆','🏫','🏦'].filter((e,i)=>KAT[x.id][i]&&i!==1).join('')}</span>`:''}</td>`:k==='kec'||k==='sf'||k==='pjp'?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
+  const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}${badge(x)}</td>`:k==='kec'||k==='sf'||k==='pjp'?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
   sl.forEach(x=>{h+=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
     if(S.open===x.id+'|'+x.rs){const mx=Math.max(...x.m,x.n,1);
-      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${S.prod} per bulan${window.katTag&&katTag(x.id)?`<div style="margin-top:4px">${katTag(x.id)}</div>`:""}</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}});
+      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${S.prod} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}});
   if(!sl.length)h+=`<tr><td colspan="${cols.length}" class="mu">Tidak ada outlet yang cocok</td></tr>`;
   $('otab').innerHTML=h;
   {const c=(on,k,v,l)=>`<button data-${k}="${v}" class="${on?'on':''}">${l}</button>`;
-   $('obar').innerHTML='<div class="fg"><span>Outlet</span><div class="fc">'+c(!S.kat,'fk','','Semua')+c(S.kat==='Top 20','fk','Top 20','Top 20')+c(S.kat==='Reguler','fk','Reguler','Reguler')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
+   $('obar').innerHTML='<div class="fg"><span>Outlet</span><div class="fc">'+`<button data-fkat="1" class="${S.kat?'on':''}">${S.kat?esc(S.kat.split(',').join(', ')):'Semua kategori'} ▾</button>`+(S.kat?c(false,'fk','','✕'):'')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
   $('pg').innerHTML=`${f(r.length)} outlet`;
 }
 function rTren(rs){
@@ -856,7 +857,7 @@ $('fsbtn').onclick=async()=>{try{if(document.fullscreenElement){await document.e
 document.addEventListener('fullscreenchange',fsSync);
 $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclose').onclick=()=>$('wamodal').classList.remove('open');$('wamodal').onclick=e=>{if(e.target.id==='wamodal')$('wamodal').classList.remove('open')};
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
-document.addEventListener('click',e=>{const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined)S.kat=b.dataset.fk;else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
+document.addEventListener('click',e=>{if(e.target.closest('#obar [data-fkat]')&&window.pilihCentang){pilihCentang({judul:'Kategori outlet',opsi:['Top 20','Top 100','OSAKA','OSB','Reguler'].map(k=>[k,k]),dipilih:(S.kat||'').split(','),ok:L=>{S.kat=L.join(',');S.page=0;render()}});return}const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined){const v=b.dataset.fk;if(!v)S.kat='';else{const L=S.kat?S.kat.split(','):[];const i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);S.kat=L.join(',')}}else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
 $('reset').onclick=()=>{S.kec=S.sf=S.kat=S.pjp='';S.sk='gap';S.sd=1;S.q='';$('q').value='';S.st='all';$('st').value='all';S.page=0;render()};
 const rq=dbn(()=>{S.page=0;render()},220);$('q').oninput=e=>{S.q=e.target.value;rq()};
 $('st').onchange=e=>{S.st=e.target.value;S.page=0;render()};
