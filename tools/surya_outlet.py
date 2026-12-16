@@ -2,8 +2,8 @@
 #   python3 tools/surya_outlet.py --pv Detail_Outlet_PV_*.csv --sa Detail_Outlet_SA_*.csv --ngrs NGRS_2026_TRX.csv
 # Layout array: 10 bulan (Jan–Okt) + Okt periode sama per cutoff (CP / CN) + Nov MTD per cutoff.
 # Cutoff dibaca dari header "2026-10 MoM 1-DD". SF/PJP/nama outlet di D.O tidak diubah (master PJP).
-import sys,json,argparse
-from outlet_bulan import num,load
+import sys,os,json,argparse
+from outlet_bulan import num,load,ym_add
 def put(arr,cps,c,m10,okt,nov,n):
     # arr = 10 + n okt + n nov ; sisip/ganti kolom untuk cutoff c
     ok=arr[10:10+n];nv=arr[10+n:10+2*n]
@@ -69,7 +69,15 @@ def main(argv):
         if r and (not cps or cps[-1]<28):sys.exit('⛔ NGRS: bulan lama belum tutup, tidak bisa ganti bulan.')
         ids=[x for x in D['N'] if x['id'] in M and not M[x['id']][4]]  # id yang punya baris INFILTRASI tidak dibandingkan: data lama bisa terambil dari baris infiltrasi
         old=tot(ids,lambda x:sum(x['v'][1:10])+x['v'][10+n+n-1]) if r else tot(ids,lambda x:x['v'][9]);new=tot(ids,lambda x:sum(M[x['id']][0]) if r else M[x['id']][0][9])
-        if old and old!=new and not a.paksa:sys.exit(f'⛔ NGRS: bulan penuh di file {new} vs di aplikasi {old}. Tidak dimasukkan (--paksa untuk melewati).')
+        setuju={}  # revisi NGRS bulan penuh yang sudah disetujui pengguna: tools/ngrs_setuju.txt "YYYY-MM angka"
+        try:
+            for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ngrs_setuju.txt')):
+                ln=ln.split('#')[0].split()
+                if len(ln)==2:setuju[ln[0]]=int(ln[1])
+        except FileNotFoundError:pass
+        bl=ym_add(m0,9)
+        if old and old!=new and not a.paksa and setuju.get(bl)!=new:sys.exit(f'⛔ NGRS: bulan penuh ({bl}) di file {new} vs di aplikasi {old}. Tidak dimasukkan (--paksa untuk melewati).')
+        if old and old!=new:print(f'✅ NGRS {bl}: revisi {old} -> {new} sudah disetujui (ngrs_setuju.txt)')
         for r_ in D['N']:
             x=M.get(r_['id'])
             if r:

@@ -1,0 +1,2 @@
+# Revisi NGRS bulan penuh dari SURYA yang disetujui pengguna (BULAN angka_file). Kalau angka bulan itu berubah lagi, robot menahan & memberi tahu.
+2026-11 43929  # disetujui 16 Des: SURYA merevisi NGRS Nov (aplikasi 44984)

@@ -337,6 +337,7 @@ const PJP=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const byId={};D.O.forEach(o=>byId[o.id]=o);
 const S={prod:'PV',a:1,b:99,kec:'',sf:'',kat:'',pjp:'',tab:'ring',q:'',st:'all',sk:'gap',sd:1,page:0,open:null};
 try{const t=localStorage.getItem('vfbbt_tab');if(t&&t!=='tem')S.tab=t}catch(e){}
+try{if(new URLSearchParams(location.search).get('prod')==='NGRS'&&TAP==='ALL')S.prod='NGRS'}catch(e){}
 const $=id=>document.getElementById(id);
 const f=v=>v==null?'–':Math.round(v).toLocaleString('id-ID');
 const cls=v=>v>0?'up':(v<0?'dn':'');
@@ -784,7 +785,11 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(b&&b.parentElement.id==='pvar'){S.pvar=b.dataset.v;render();return}
-  if(b&&b.parentElement.id==='prod'){S.prod=b.dataset.v;S.page=0;S.open=null;render();return}
+  if(b&&b.parentElement.id==='prod'){ // NGRS dihitung se-Rohil (satu kesatuan, tanpa pilah TAP): pindah ke tampilan Cluster tanpa mengubah pilihan TAP tersimpan
+    const v=b.dataset.v,u=new URL(location.href);
+    if(v==='NGRS'&&TAP!=='ALL'){u.searchParams.set('tap','ALL');u.searchParams.set('prod','NGRS');location.href=u.toString();return}
+    if(v!=='NGRS'&&u.searchParams.get('prod')==='NGRS'){u.searchParams.delete('prod');u.searchParams.delete('tap');location.href=u.toString();return}
+    S.prod=v;S.page=0;S.open=null;render();return}
   if(b&&b.parentElement.id==='tabs'){S.tab=b.dataset.t;try{localStorage.setItem('vfbbt_tab',S.tab)}catch(e){};render();window.scrollTo(0,0);return}
   const th=e.target.closest('th.s');if(th){const k=th.dataset.s;if(S.sk===k)S.sd*=-1;else{S.sk=k;S.sd=['id','nm','rs','kec','sf','pjp'].includes(k)?1:(k==='gap'||k==='mom'?1:-1)}S.page=0;render();return}
   const tr=e.target.closest('tr.cl');
