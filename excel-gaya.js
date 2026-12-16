@@ -36,9 +36,9 @@
       const ukur=(i,v,cap)=>{const s=v==null?'':(typeof v==='number'?v.toLocaleString('id-ID'):String(v));lebar[i]=Math.min(cap||(i===0?45:28),Math.max(lebar[i],s.length+(i===0?4:2)))};
       // judul + keterangan
       ws.mergeCells(1,1,1,nk);const t=ws.getCell(1,1);t.value=l.judul||l.nama;t.font={name:FONT,size:16,bold:true,color:{argb:PUTIH}};t.fill=isi(MERAH);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
-      let r=2;(doc.sub||[]).forEach(s=>{ws.mergeCells(r,1,r,nk);const c=ws.getCell(r,1);c.value=s;c.font={name:FONT,size:10,italic:true,color:{argb:ABU}};c.alignment={indent:1};r++});
+      let r=2;{const sj=(doc.sub||[]).filter(Boolean).join('  ·  ');if(sj){ws.mergeCells(r,1,r,nk);const c=ws.getCell(r,1);c.value=sj;c.font={name:FONT,size:10,italic:true,color:{argb:ABU}};c.alignment={indent:1};r++}}
       r++;
-      let beku=0,saring=null,ntab=l.blok.filter(b=>b.jenis==='tabel'&&(b.head||0)>0).length;
+      let beku=0,kunciK=0,saring=null,ntab=l.blok.filter(b=>b.jenis==='tabel'&&(b.head||0)>0).length;
       for(const b of l.blok){
         if(!b.rows||!b.rows.length)continue;
         if(b.judul&&b.judul!==l.judul){ws.mergeCells(r,1,r,nk);const c=ws.getCell(r,1);c.value=b.judul;c.font={name:FONT,size:12,bold:true,color:{argb:MERAH}};c.border={bottom:{style:'medium',color:{argb:MERAH}}};r++}
@@ -53,6 +53,7 @@
           r++;continue;
         }
         const head=b.jenis==='tabel'?(b.head||0):0,tot=new Set(b.tot||[]);
+        if(head&&b.rows[head-1]&&/^id\b/i.test(String(b.rows[head-1][0]||''))&&/outlet|nama|site/i.test(String(b.rows[head-1][1]||'')))b.rows=b.rows.map(x=>{const y=x.slice();[y[0],y[1]]=[y[1],y[0]];return y}); // nama di kolom pertama (yang dikunci), ID di sebelahnya
         const r0=r;
         b.rows.forEach((x,i)=>{
           const row=ws.getRow(r),hd=i<head,tt=!hd&&(tot.has(i)||/^total\b/i.test(String(x[0]||''))),zb=!hd&&!tt&&(i-head)%2===1;
@@ -70,11 +71,11 @@
           }
           row.height=hd?28:18;r++;
         });
-        if(head&&ntab===1&&!beku){beku=r0+head-1;if(head===1&&b.rows.length>3)saring={from:{row:r0,column:1},to:{row:r-1,column:Math.max(...b.rows.map(x=>x.length))}}}
+        if(head&&ntab===1&&!beku){beku=r0+head-1;{const h=(b.rows[head-1]||[]).slice(0,3).map(x=>String(x||''));const j=h.findIndex(x=>/outlet|nama|petugas|sales|^sf\b|kecamatan|site|teritor/i.test(x)&&!/^id\b/i.test(x));kunciK=j>=0?j+1:0}if(head===1&&b.rows.length>3)saring={from:{row:r0,column:1},to:{row:r-1,column:Math.max(...b.rows.map(x=>x.length))}}}
         r++;
       }
       ws.columns=lebar.map(w=>({width:w+1}));
-      if(beku)ws.views=[{state:'frozen',ySplit:beku,xSplit:1,showGridLines:false}];
+      if(beku)ws.views=[{state:'frozen',ySplit:beku,xSplit:kunciK,showGridLines:false}]; // kunci kolom hanya sampai kolom nama (bukan kolom ID yang sempit)
       if(saring)ws.autoFilter=saring;
       ws.headerFooter={oddFooter:'&L&8'+(doc.judul||'').replace(/&/g,'&&')+'&R&8Hal &P / &N'};
     }
