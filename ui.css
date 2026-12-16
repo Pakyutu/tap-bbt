@@ -132,3 +132,6 @@ details.fd>.card{margin-top:0;border-top:0;border-top-left-radius:0;border-top-r
 details.fd>.card>h3:first-child{display:none}
 /* nama panjang tanpa spasi (mis. nama site) tidak boleh tembus ke kolom sebelah */
 td:first-child,th:first-child{overflow-wrap:anywhere;word-break:break-word}
+/* dropdown: panah sendiri + teks terpotong rapi (…) supaya tulisan tidak menabrak panah / tembus, termasuk saat huruf HP diperbesar */
+html body select,html body .top select{-webkit-appearance:none;appearance:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8f98' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:12px 8px!important}
+html body select[multiple]{background-image:none!important;padding-right:10px!important}
