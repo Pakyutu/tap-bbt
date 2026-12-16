@@ -352,6 +352,7 @@ function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelector
   save()}
 ["kec","sf","pjp"].forEach(k=>$("f"+k).onchange=e=>{st[k]=e.target.value;st.pg=0;draw()});
 document.querySelectorAll("#prod button").forEach(b=>b.onclick=()=>{st.prod=b.dataset.v;st.pg=0;draw()});
+window.eksporSemua=()=>{const K=["kec","sf","pjp","top","q","ost"],o={};K.forEach(k=>o[k]=st[k]);if(K.every(k=>!st[k]||st[k]==="all"))return null;K.forEach(k=>st[k]=k==="ost"?"all":"");draw();return()=>{Object.assign(st,o);draw()}};
 $("reset").onclick=()=>{st.kec=st.sf=st.pjp=st.top=st.ord=st.q="";st.ost="all";st.sort="reg";st.pg=0;try{document.dispatchEvent(new Event("dgp-reset"))}catch(e){}draw()};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;draw()});
 const TABN={ring:"Ringkasan",sf:"Per SF",hari:"SF × Hari",kec:"Kecamatan",byu:"Belum OA By.U",km:"Klik Misi",out:"Outlet",tem:"Temuan"};

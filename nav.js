@@ -218,6 +218,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     return baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1);
   };
   const pilih=a=>{
+    let pulih=null;try{pulih=window.eksporSemua?window.eksporSemua():null}catch(e){}if(pulih)pasang(); // ekspor semua isi tab, abaikan filter/cari
     const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b)).sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);
     const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on'),nama=tb?bersih(tb.innerText):'';
     const nm=namaKotak;
@@ -230,7 +231,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
       +'<div class="xs-l">'+bs.map((b,i)=>'<label><input type="checkbox" checked data-i="'+i+'"><span>'+es(nm(b,i).replace(/[⬇]\s*Excel/g,''))+'</span></label>').join('')+'</div>'
       +'<button type="button" class="xs-go">⬇ Unduh</button></div>';
     document.body.appendChild(sh);
-    const tutup=()=>sh.remove(),cb=[...sh.querySelectorAll('input[type=checkbox]')],go=sh.querySelector('.xs-go');
+    const tutup=()=>{sh.remove();if(pulih){const f=pulih;pulih=null;try{f()}catch(e){}}},cb=[...sh.querySelectorAll('input[type=checkbox]')],go=sh.querySelector('.xs-go');
     const hit=()=>{const n=cb.filter(c=>c.checked).length;go.textContent=n?'⬇ Unduh '+n+' tabel':'Pilih minimal 1 tabel';go.disabled=!n};hit();
     sh.querySelector('.xs-bg').onclick=tutup;sh.querySelector('.xs-x').onclick=tutup;
     sh.querySelectorAll('.xs-a button').forEach(x=>x.onclick=()=>{cb.forEach(c=>c.checked=x.dataset.a==='1');hit()});
