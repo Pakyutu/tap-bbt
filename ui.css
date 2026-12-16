@@ -130,3 +130,5 @@ details.fd[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:
 details.fd[open]>summary::after{transform:rotate(-135deg)}
 details.fd>.card{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
 details.fd>.card>h3:first-child{display:none}
+/* nama panjang tanpa spasi (mis. nama site) tidak boleh tembus ke kolom sebelah */
+td:first-child,th:first-child{overflow-wrap:anywhere;word-break:break-word}

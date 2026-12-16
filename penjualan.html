@@ -390,20 +390,25 @@ function grpTable(rs,key,label){
   const tr=a=>`<td>${f(a.cnt)}</td><td>${f(a.full)}</td><td>${f(a.o)}</td><td>${f(a.n)}</td>${g(a.gap)}${pc(a.n,a.o)}<td>${a.aO} → ${a.aN}</td>`;
   return `<div class="card tw"><table>${hd}${G.map(a=>a.k===T20?`<tr class="cl" data-k="kat" data-v="Top 20" style="border-top:2px solid var(--bd)"><td><b>${T20}</b></td>${tr(a)}</tr>`:`<tr class="cl" data-k="${key}" data-v="${esc(a.k)}"><td>${esc(a.k)}</td>${tr(a)}</tr>`).join('')}<tr class="tot"><td>Total</td>${tr(T)}</tr></table></div>`;
 }
-// Redeem VF Reguler: REPORT HARIAN sheet VF2, label 4 Nov 2026 (input manual dari screenshot)
-const RDM=[['Kubu',3594,-3.6,88,-134],['Bangko Pusako',8066,-3.6,89,-300],['Kubu Babussalam',4039,-0.6,91,-24],['Bagansinembah',6615,-14.8,83,-1151],['Simpang Kanan',1475,-2.9,87,-44],['Balai Jaya',4834,-7.6,87,-399],['Bagan Sinembah Raya',2282,-9.9,85,-252]];
-const RDM_T=[30905,-6.9,87,-2304];
+// Redeem VF Reguler per kecamatan: data RV/RVT (laporan Branch "VF <tgl>", digipos-x.js, sama dengan tab Kecamatan Digipos), cutoff terbaru
 function redeemCard(){
   if(S.prod!=='PV')return '';
+  const src=TAP==='BBT'?(typeof RV!=='undefined'?RV:null):(typeof RVT!=='undefined'?RVT[TAP]:null);
+  if(!src||!Object.keys(src).length)return '';
+  const d=Math.max(...Object.keys(src).map(Number)),C=src[d],MNR=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+((typeof RVM!=='undefined'?RVM:'2026-12').slice(5,7))-1];
+  const up=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();
   const pv={};
-  D.O.forEach(x=>{const k=x.kec,a=x.pv;pv[k]=pv[k]||{o:0,n:0};pv[k].o+=cv(a,OKi(rb()))-cv(a,OKi(ra()-1));pv[k].n+=cv(a,NVi(rb()))-cv(a,NVi(ra()-1))});
+  D.O.forEach(x=>{const k=up(x.kec),a=x.pv;pv[k]=pv[k]||{o:0,n:0};pv[k].o+=cv(a,OKi(rb()))-cv(a,OKi(ra()-1));pv[k].n+=cv(a,NVi(rb()))-cv(a,NVi(ra()-1))});
   const pp=v=>`<td class="${cls(v)}">${v>0?'+':(v<0?'−':'')}${Math.abs(v).toFixed(1).replace('.',',')}%</td>`;
   const rt=(a,b)=>b?(a/b*100).toFixed(0)+'%':'–';
+  const tc=x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  const K=C.filter(r=>!/^TAP/.test(r[0])),T=C.find(r=>/^TAP/.test(r[0]));
   let so=0,sn=0;
-  const rows=RDM.map(r=>{const p=pv[r[0]]||{o:0,n:0};so+=p.o;sn+=p.n;return `<tr><td>${r[0]}</td><td>${f(r[1])}</td>${pp(r[2])}<td>${r[3]}%</td>${g(r[4])}<td>${f(p.n)}</td>${pc(p.n,p.o)}<td>${rt(p.n,r[1])}</td></tr>`}).join('');
-  const lu={o:0,n:0};Object.keys(pv).forEach(k=>{if(!RDM.some(r=>r[0]===k)){lu.o+=pv[k].o;lu.n+=pv[k].n}});
-  const lr=lu.o||lu.n?`<tr><td class="mu">Luar 7 kecamatan</td><td class="mu">–</td><td class="mu">–</td><td class="mu">–</td><td class="mu">–</td><td>${f(lu.n)}</td>${pc(lu.n,lu.o)}<td class="mu">–</td></tr>`:'';
-  return `<div class="card tw"><h3>Redeem VF Reguler vs PV</h3><table><tr><th>Kecamatan</th><th>Redeem MTD</th><th>Redeem MoM</th><th>ACH DRR</th><th>Redeem GAP</th><th>PV ${per(bln('Nov'))}</th><th>PV MoM</th><th>PV : Redeem</th></tr>${rows}${lr}<tr class="tot"><td>TAP Bagan Batu</td><td>${f(RDM_T[0])}</td>${pp(RDM_T[1])}<td>${RDM_T[2]}%</td>${g(RDM_T[3])}<td>${f(sn+lu.n)}</td>${pc(sn+lu.n,so+lu.o)}<td>${rt(sn+lu.n,RDM_T[0])}</td></tr></table></div>`;
+  const rows=K.map(r=>{const p=pv[up(r[0])]||{o:0,n:0};so+=p.o;sn+=p.n;return `<tr><td>${tc(r[0])}</td><td>${f(r[5])}</td>${pp(r[6])}<td>${Math.round(r[7])}%</td>${g(r[8])}<td>${f(p.n)}</td>${pc(p.n,p.o)}<td>${rt(p.n,r[5])}</td></tr>`}).join('');
+  const lu={o:0,n:0};Object.keys(pv).forEach(k=>{if(!K.some(r=>up(r[0])===k)){lu.o+=pv[k].o;lu.n+=pv[k].n}});
+  const lr=lu.o||lu.n?`<tr><td class="mu">Luar kecamatan laporan</td><td class="mu">–</td><td class="mu">–</td><td class="mu">–</td><td class="mu">–</td><td>${f(lu.n)}</td>${pc(lu.n,lu.o)}<td class="mu">–</td></tr>`:'';
+  const tr=T?`<tr class="tot"><td>${TAP==='ALL'?'Cluster Rohil':'TAP '+TAPS[TAP]}</td><td>${f(T[5])}</td>${pp(T[6])}<td>${Math.round(T[7])}%</td>${g(T[8])}<td>${f(sn+lu.n)}</td>${pc(sn+lu.n,so+lu.o)}<td>${rt(sn+lu.n,T[5])}</td></tr>`:'';
+  return `<div class="card tw"><h3>Redeem VF Reguler vs PV</h3><div class="sub">Redeem s/d ${d} ${MNR}</div><table><tr><th>Kecamatan</th><th>Redeem MTD</th><th>Redeem MoM</th><th>ACH DRR</th><th>Redeem GAP</th><th>PV ${per(bln('Nov'))}</th><th>PV MoM</th><th>PV : Redeem</th></tr>${rows}${lr}${tr}</table></div>`;
 }
 function barChart(a,h=170){
   const vals=a.m.concat([a.n]);const mx=Math.max(...vals,1);const W=640,n=vals.length,bw=W/n;
@@ -860,7 +865,7 @@ rStok();render();
 if(0){const b=document.createElement("div");b.className="card";b.style.cssText="margin:10px 12px;font-size:.85em";b.innerHTML="ℹ️ <b>"+(TAP==="ALL"?"Gabungan Rohil":TAPS[TAP])+"</b> · data outlet s/d "+D.C+" Nov · riwayat tanggal lain hanya BBT";const p=document.querySelector(".panel,#P,main")||document.body.firstElementChild;p.parentNode.insertBefore(b,p)}})()</script>
 </body></html>
 
-<script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','kunj']],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',kunj:'Kunjungan',stok:'Stok'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
+<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','kunj']],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',kunj:'Kunjungan',stok:'Stok'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
 .msort{display:none}
 @media(max-width:700px){
  #app:not(.cap) .msort{display:flex;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px}
