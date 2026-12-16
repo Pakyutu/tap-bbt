@@ -480,10 +480,20 @@ function rOut(rs){
     cols.splice(at,0,['go',OT+' '+per(bln('Okt')),1],['gn',OT+' '+per(bln('Nov')),1],['gg',OT+' Gap',1],['gm',OT+' MoM',1]);
     if(['go','gn','gg','gm'].includes(S.sk))r.sort((a,b)=>(a[S.sk]-b[S.sk])*S.sd);
   }
+  if(S.eks){ // mode ekspor Excel: kategori + riwayat bulanan lengkap tiap produk
+    const KN=['Top 100','Top 20','OSAKA','OSB'];
+    r.forEach(x=>{const v=window.KAT&&KAT[String(x.id)];x.kt=v?KN.filter((_,i)=>v[i]).join(', ')||'Reguler':(x.kat||'Reguler')});
+    cols=cols.filter(c=>c[0]!=='full'&&c[0]!=='sep');
+    cols.splice(cols.findIndex(c=>c[0]==='nm')+1,0,['kt','Kategori',0]);
+    const M=MONf(),pr=[S.prod].concat(S.gab&&OT?[OT]:[]);
+    pr.forEach((P,j)=>{let B=null;if(j){const sv=S.prod;S.prod=P;B={};rows().forEach(y=>B[y.id]=y);S.prod=sv}
+      r.forEach(x=>{const m=j?(B[x.id]||{m:[]}).m:x.m;M.forEach((_,i)=>x['b'+j+'_'+i]=(m&&m[i])||0)});
+      M.forEach((nm,i)=>cols.push(['b'+j+'_'+i,P+' '+nm+' full',1]))});
+  }
   const PS=1e9,pages=1;S.page=0;LASTOUT=r;
   const sl=r.slice(S.page*PS,S.page*PS+PS);
-  let h='<tr>'+cols.map(c=>{const lab=S.gab&&/^(PV|SA) /.test(c[1])?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?per(bln('Nov')):c[0]==='d6'?`Order ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
-  const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td>`:k==='kec'||k==='sf'||k==='pjp'?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='gg'?g(x.gg):k==='gm'?pc(x.gn,x.go):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
+  let h='<tr>'+cols.map(c=>{const lab=(S.gab||S.eks)&&/^(PV|SA|NGRS) /.test(c[1])||c[0]==='kt'?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?per(bln('Nov')):c[0]==='d6'?`Order ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
+  const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td>`:k==='kec'||k==='sf'||k==='pjp'||k==='kt'?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='gg'?g(x.gg):k==='gm'?pc(x.gn,x.go):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
   sl.forEach(x=>{h+=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
     if(S.open===x.id+'|'+x.rs){const mx=Math.max(...x.m,x.n,1);
       h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${S.prod} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}});
@@ -873,7 +883,7 @@ document.addEventListener('fullscreenchange',fsSync);
 $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclose').onclick=()=>$('wamodal').classList.remove('open');$('wamodal').onclick=e=>{if(e.target.id==='wamodal')$('wamodal').classList.remove('open')};
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
 document.addEventListener('click',e=>{const g2=e.target.closest('#obar [data-fg2]');if(g2){S.gab=g2.dataset.fg2==='1';render();return}if(e.target.closest('#obar [data-fkat]')&&window.pilihCentang){pilihCentang({judul:'Kategori outlet',opsi:['Top 20','Top 100','OSAKA','OSB','Reguler'].map(k=>[k,k]),dipilih:(S.kat||'').split(','),ok:L=>{S.kat=L.join(',');S.page=0;render()}});return}const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined){const v=b.dataset.fk;if(!v)S.kat='';else{const L=S.kat?S.kat.split(','):[];const i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);S.kat=L.join(',')}}else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
-window.eksporSemua=()=>{const K=['kec','sf','kat','pjp','q','st'],o={};K.forEach(k=>o[k]=S[k]);if(K.every(k=>!S[k]||S[k]==='all'))return null;K.forEach(k=>S[k]=k==='st'?'all':'');$('q').value='';$('st').value='all';render();return()=>{Object.assign(S,o);$('q').value=S.q;$('st').value=S.st;render()}};
+window.eksporSemua=()=>{const K=['kec','sf','kat','pjp','q','st','gab','eks'],o={};K.forEach(k=>o[k]=S[k]);const ot=S.tab==='out';if(!ot&&K.slice(0,6).every(k=>!S[k]||S[k]==='all'))return null;K.slice(0,6).forEach(k=>S[k]=k==='st'?'all':'');if(ot){S.eks=1;if(S.prod==='PV'||S.prod==='SA')S.gab=1}$('q').value='';$('st').value='all';render();return()=>{Object.assign(S,o);$('q').value=S.q;$('st').value=S.st;render()}};
 $('reset').onclick=()=>{S.kec=S.sf=S.kat=S.pjp='';S.sk='gap';S.sd=1;S.q='';$('q').value='';S.st='all';$('st').value='all';S.page=0;render()};
 const rq=dbn(()=>{S.page=0;render()},220);$('q').oninput=e=>{S.q=e.target.value;rq()};
 $('st').onchange=e=>{S.st=e.target.value;S.page=0;render()};
