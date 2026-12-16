@@ -136,7 +136,8 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
       const row=[];let c=0;
       const isi=()=>{while(tahan[ri+':'+c]!==undefined){row[c]='';c++}};
       [...tr.cells].forEach(td=>{
-        isi();{const tt=td.getAttribute('title')||'',m=tt.match(/:\s*([+\-−]?[\d.]+(?:,\d+)?%?)\s*$/);row[c]=m?m[1]:bersih(td.tagName==='TH'?td.textContent:teks(td))} // angka lengkap dari tooltip (sel tampil dibulatkan, mis. 10 rb)
+        isi();{const tt=td.getAttribute('title')||'',m=tt.match(/:\s*([+\-−]?[\d.]+(?:,\d+)?%?)\s*$/);let el=td;if(td.querySelector('.tag,.bdg,.ktg')){el=td.cloneNode(true);el.querySelectorAll('.tag,.bdg,.ktg').forEach(x=>x.remove())} // label (Top 20 dll) tidak ikut nama
+        row[c]=m?m[1]:bersih(td.tagName==='TH'?el.textContent:(el===td?teks(td):el.textContent))} // angka lengkap dari tooltip (sel tampil dibulatkan, mis. 10 rb)
         const cs=+td.colSpan||1,rs=+td.rowSpan||1;
         for(let r=1;r<rs;r++)for(let k=0;k<cs;k++)tahan[(ri+r)+':'+(c+k)]=1;
         for(let k=1;k<cs;k++)row[c+k]='';
