@@ -2,7 +2,7 @@ import sys,os,re,csv,io;sys.path.insert(0,'tools')
 import surya_robot as R
 s=R.sesi();R.login(s)
 import datetime
-c=(R.wib().date()-datetime.timedelta(days=1)).isoformat()
+c=(R.wib()-datetime.timedelta(days=1)).isoformat()
 for fam in('pv','sa'):
     r=s.get(R.BASE+f'/surya/transaksi-outlet/{fam}',timeout=60);t=r.text;print('==',fam,r.status_code,len(t))
     d=R.soup(t)
