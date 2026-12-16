@@ -336,7 +336,7 @@ const MONf=()=>[bln('Jan'),bln('Feb'),bln('Mar'),bln('Apr'),bln('Mei'),bln('Jun'
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const PJP=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const byId={};D.O.forEach(o=>byId[o.id]=o);
-const S={prod:'PV',a:1,b:99,kec:'',sf:'',kat:'',pjp:'',tab:'ring',q:'',st:'all',sk:'gap',sd:1,page:0,open:null};
+const S={gab:1,prod:'PV',a:1,b:99,kec:'',sf:'',kat:'',pjp:'',tab:'ring',q:'',st:'all',sk:'gap',sd:1,page:0,open:null};
 try{const t=localStorage.getItem('vfbbt_tab');if(t&&t!=='tem')S.tab=t}catch(e){}
 try{if(new URLSearchParams(location.search).get('prod')==='NGRS'&&TAP==='ALL')S.prod='NGRS'}catch(e){}
 const $=id=>document.getElementById(id);
@@ -479,7 +479,6 @@ function rOut(rs){
     const at=cols.findIndex(c=>c[0]==='mom')+1;
     cols.splice(at,0,['go',OT+' '+per(bln('Okt')),1],['gn',OT+' '+per(bln('Nov')),1],['gg',OT+' Gap',1],['gm',OT+' MoM',1]);
     {const d=cols.findIndex(c=>c[0]==='d6');if(d>=0)cols.splice(d+1,0,['gd',`${OT} Penjualan ${rb()} ${bln('Nov')}`,1])}
-    if(show6)cols.push(['gd',`${OT} Penjualan ${rb()} ${bln('Nov')}`,1]);
     if(['go','gn','gg','gm'].includes(S.sk))r.sort((a,b)=>(a[S.sk]-b[S.sk])*S.sd);
   }
   if(S.eks){ // mode ekspor Excel: kategori + riwayat bulanan lengkap tiap produk
@@ -494,7 +493,7 @@ function rOut(rs){
   }
   const PS=1e9,pages=1;S.page=0;LASTOUT=r;
   const sl=r.slice(S.page*PS,S.page*PS+PS);
-  let h='<tr>'+cols.map(c=>{const lab=(S.gab||S.eks)&&/^(PV|SA|NGRS) /.test(c[1])||/^kt\d/.test(c[0])?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?per(bln('Nov')):c[0]==='d6'?`Penjualan ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
+  let h='<tr>'+cols.map(c=>{const lab=(S.gab||S.eks)&&/^(PV|SA|NGRS) /.test(c[1])||/^kt\d/.test(c[0])?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?per(bln('Nov')):c[0]==='d6'?`${S.prod} Penjualan ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
   const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td>`:k==='kec'||k==='sf'||k==='pjp'||/^kt\d/.test(k)?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='gg'?g(x.gg):k==='gm'?pc(x.gn,x.go):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
   sl.forEach(x=>{h+=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
     if(S.open===x.id+'|'+x.rs){const mx=Math.max(...x.m,x.n,1);
