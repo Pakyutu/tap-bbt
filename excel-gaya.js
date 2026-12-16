@@ -59,7 +59,7 @@
           const row=ws.getRow(r),hd=i<head,tt=!hd&&(tot.has(i)||/^total\b/i.test(String(x[0]||''))),zb=!hd&&!tt&&(i-head)%2===1;
           for(let k=0;k<nk;k++){
             const c=row.getCell(k+1),v=x[k];
-            if(hd){{const L=String(v||'').length;lebar[k]=Math.max(lebar[k],Math.min(k?26:45,(L>20?Math.ceil(L/2):L)+5))} /* +5: ruang tombol filter, judul tidak tertutup */c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'middle',wrapText:true,indent:k?0:1};continue}
+            if(hd){{const L=String(v||'').length;lebar[k]=Math.max(lebar[k],Math.min(k?26:45,(L>20?Math.ceil(L/2):L)+5))} /* +5: ruang tombol filter, judul tidak tertutup */c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'center',wrapText:String(v||'').length>(lebar[k]-5),indent:0,shrinkToFit:false};continue}
             const a=(v!==''&&v!=null&&k>0)||typeof v==='number'?angka(v):null;
             c.value=a?a.v:(v==null?'':v);if(a)c.numFmt=a.z;
             const neg=a&&a.v<0;
