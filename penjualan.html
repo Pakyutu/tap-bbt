@@ -283,7 +283,7 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
 </div></div>
 <div class="tabbar"><div class="w">
   <div class="tabs" id="tabs">
-    <button data-t="ring" class="on">Ringkasan</button><button data-t="kec">Kecamatan</button><button data-t="sf">SF</button><button data-t="out">Outlet</button><button data-t="kunj">Kunjungan</button><button data-t="tren">Tren bulanan</button><button data-t="pet">Petugas</button><button data-t="stok">Stok</button>
+    <button data-t="ring" class="on">Ringkasan</button><button data-t="kec">Kecamatan</button><button data-t="sf">SF</button><button data-t="out">Outlet</button><button data-t="tj">📦 Titip Jual</button><button data-t="kunj">Kunjungan</button><button data-t="tren">Tren bulanan</button><button data-t="pet">Petugas</button><button data-t="stok">Stok</button>
   </div>
 </div></div>
 <div class="w">
@@ -298,6 +298,7 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
     <div class="pg" id="pg"></div>
   </section>
   <section class="panel" id="p-kunj"></section>
+  <section class="panel" id="p-tj"></section>
   <section class="panel" id="p-tren"></section>
   <section class="panel" id="p-pet"></section>
   <section class="panel" id="p-stok"></section>
@@ -769,6 +770,23 @@ function anomCard(){
   return `<div class="card"><h3>Deteksi anomali otomatis · ${S.prod} <span class="cnt">${tot}</span></h3>${h||'<div class="mu">Tidak ada anomali terdeteksi.</div>'}</div>`;
 }
 
+function rTj(){
+  const el=$('p-tj');if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Belum ada data</div></div>';return}
+  const sp=S.prod,sv=S.pvar;S.prod='PV';S.pvar='';let L;try{L=rows()}finally{S.prod=sp;S.pvar=sv}
+  const v=id=>TJ.v[String(id)]||null,K=['SA Simpati','SA By.U','SA Total','PV Reguler','PV By.U','PV Total'];
+  const sum=a=>{const s=[0,0,0,0,0,0];let n=0;a.forEach(o=>{const x=v(o.id);if(!x)return;n++;x.forEach((q,i)=>s[i]+=q)});return{n,s}};
+  const T=sum(L),A=L.filter(o=>v(o.id)),by={};A.forEach(o=>(by[o.sf]=by[o.sf]||[]).push(o));
+  const cell=(q,b)=>`<td${b?' style="font-weight:700"':''}>${q?f(q):'<span class="mu">–</span>'}</td>`;
+  const sfr=Object.entries(by).map(([sf,a])=>({sf,...sum(a)})).sort((a,b)=>(b.s[2]+b.s[5])-(a.s[2]+a.s[5]));
+  const key=S.tjk==null?-1:S.tjk,kv=x=>key>=0?x[key]:x[2]+x[5];
+  const LL=A.filter(o=>kv(v(o.id))>0).sort((a,b)=>kv(v(b.id))-kv(v(a.id))).slice(0,100);
+  const hd='<th>Simpati</th><th>By.U</th><th>Total</th><th>Reguler</th><th>By.U</th><th>Total</th>';
+  el.innerHTML=`<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Data s/d ${TJ.d} ${bln('Nov')}</div>
+  <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet titip jual</div><div class="v">${f(T.n)}</div><div class="s">dari ${f(L.length)} outlet terpilih</div></div>
+  <div class="k"><div class="t">SA Total</div><div class="v">${f(T.s[2])}</div><div class="s">Simpati ${f(T.s[0])} · By.U ${f(T.s[1])}</div></div>
+  <div class="k"><div class="t">PV Total</div><div class="v">${f(T.s[5])}</div><div class="s">Reguler ${f(T.s[3])} · By.U ${f(T.s[4])}</div></div></div></div>
+  <div class="card tw"><h3>Per SF</h3><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th class="l">SF</th><th>Outlet</th>${hd}</tr>${sfr.map(r=>`<tr><td class="l"><b>${esc(fst(r.sf))}</b></td><td>${r.n}</td>${r.s.map((q,i)=>cell(q,i===2||i===5)).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total</td><td>${T.n}</td>${T.s.map(q=>`<td>${f(q)}</td>`).join('')}</tr></table></div>
+  <div class="card tw"><h3>Daftar outlet</h3><div class="sub">${LL.length} outlet${LL.length>=100?' (100 teratas)':''}</div><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th>#</th><th class="l">Outlet</th>${hd}</tr>${LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${esc(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${esc(fst(o.sf))} · ${esc(o.kec||'')}</span></td>${v(o.id).map((q,j)=>cell(q,j===2||j===5)).join('')}</tr>`).join('')}</table></div>`}
 function rKunj(){
   const sfs=[...new Set(D.O.map(x=>x.sf))].sort();
   const L=kjRows(),bel=L.filter(r=>r.pvN===0&&r.saN===0).sort((a,b)=>(b.x.kat==='Top 20')-(a.x.kat==='Top 20')||b.full-a.full),sud=L.filter(r=>!(r.pvN===0&&r.saN===0)).sort((a,b)=>b.pvN-a.pvN);
@@ -839,7 +857,7 @@ function render(){
   {const w=$('pvw');w.style.display=PVK[S.prod]?'':'none';if(PVK[S.prod])$('pvar').innerHTML=[['','Semua'],['R',S.prod==='PV'?'Reguler':'Simpati'],['B','By.U']].map(([v,t])=>`<button data-v="${v}" class="${VAR()===v?'on':''}">${t}</button>`).join('')}
   if(VAR()&&!varOK()&&FU()){$('sub').textContent+=' · varian: data Fundamental s/d '+FU().c+' belum cocok dengan cutoff, ditampilkan total'}
   fillSel();const rs=rows();
-  rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();countUp();
+  rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();if(S.tab==='tj')rTj(rs);countUp();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -857,7 +875,7 @@ document.addEventListener('click',e=>{
 });
 $('fa').onchange=e=>{S.a=+e.target.value;if(S.a>S.b)S.b=S.a;S.page=0;render()};$('fb').onchange=e=>{S.b=+e.target.value;if(S.b<S.a)S.a=S.b;S.page=0;render()};
 ['fkec','fsf','fpjp'].forEach((id,i)=>$(id).onchange=e=>{S[['kec','sf','pjp'][i]]=e.target.value;S.page=0;render()});
-const TABN={kunj:'Kunjungan',ring:'Ringkasan',kec:'Kecamatan',sf:'SF',out:'Outlet',tren:'Tren bulanan',pet:'Petugas',stok:'Stok',tem:'Temuan'};
+const TABN={kunj:'Kunjungan',ring:'Ringkasan',kec:'Kecamatan',sf:'SF',out:'Outlet',tj:'Titip Jual',tren:'Tren bulanan',pet:'Petugas',stok:'Stok',tem:'Temuan'};
 function toast(m){const e=$('shotmsg');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function capture(type){
   const app=$('app');const fl=[S.kec,S.sf,S.kat,S.pjp].filter(Boolean);
@@ -923,7 +941,7 @@ rStok();render();
 if(0){const b=document.createElement("div");b.className="card";b.style.cssText="margin:10px 12px;font-size:.85em";b.innerHTML="ℹ️ <b>"+(TAP==="ALL"?"Gabungan Rohil":TAPS[TAP])+"</b> · data outlet s/d "+D.C+" Nov · riwayat tanggal lain hanya BBT";const p=document.querySelector(".panel,#P,main")||document.body.firstElementChild;p.parentNode.insertBefore(b,p)}})()</script>
 </body></html>
 
-<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script>window.ARS&&ARS.p("FUND")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','kunj']],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',kunj:'Kunjungan',stok:'Stok'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
+<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script>window.ARS&&ARS.p("FUND")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','tj','kunj'].filter(t=>t!=='tj'||!(window.ARS&&ARS.bln))],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',tj:'Titip Jual',kunj:'Kunjungan',stok:'Stok'},icons:{tj:'📦'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
 .msort{display:none}
 @media(max-width:700px){
  #app:not(.cap) .msort{display:flex;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px}

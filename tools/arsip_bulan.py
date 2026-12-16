@@ -11,8 +11,8 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 SPEC={
  'digipos':[('digipos.html',['D']),('data-tap.js',['TAPD']),('digipos-x.js',['RV','RX','RVT','RXT']),('digipos-cvm.js',['CV']),
             ('digipos-site.js',['SITE']),('digipos-xd.js',['XD']),('digipos-sso.js',['CSO']),('digipos-cuan.js',['CU']),
-            ('digipos-hq.js',['HQ']),('digipos-tj.js',['TJ'])],
- 'penjualan':[('penjualan.html',['D']),('data-tap-pj.js',['TAPJ']),('data-tap-mx.js',['TAPMX']),('penjualan-x.js',['X']),('penjualan-fund.js',['FUND']),('data-tap-tg.js',['TGD'])],
+            ('digipos-hq.js',['HQ'])],
+ 'penjualan':[('penjualan.html',['D']),('data-tap-pj.js',['TAPJ']),('data-tap-mx.js',['TAPMX']),('penjualan-x.js',['X']),('penjualan-fund.js',['FUND']),('digipos-tj.js',['TJ']),('data-tap-tg.js',['TGD'])],
  'cekst':[('cekst-data.js',['CK']),('wl-tap.js',['WLT'])],
 }
 BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
