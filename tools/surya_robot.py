@@ -272,6 +272,10 @@ def main(argv):
         pv=unduh_csv(s,f'/surya/transaksi-outlet/pv/export?cutoff={c}',f'Detail_Outlet_PV_{c}.csv')
         sa=unduh_csv(s,f'/surya/transaksi-outlet/sa/export?cutoff={c}',f'Detail_Outlet_SA_{c}.csv')
         ng=unduh_csv(s,'/surya/ngrs/export?metric=trx','NGRS_2026_TRX.csv')
+        for n_,f_ in(('PV',pv),('SA',sa)):
+            try:
+                import csv as _c;h_=next(_c.reader(open(f_,encoding='utf-8-sig')));print('HEADER',n_,len(h_),'kolom:',h_[:6],'...',h_[-6:])
+            except Exception as e_:print('HEADER gagal',n_,e_)
         pakai_ng=ngrs_terisi(ng)
         if kering:return
         a=['--pv',pv,'--sa',sa]+(['--ngrs',ng] if pakai_ng else [])
