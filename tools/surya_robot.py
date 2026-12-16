@@ -196,6 +196,38 @@ def ngrs_terisi(p):
 # ---------- status.json ----------
 LAP=[]
 BLN3={'jan':1,'feb':2,'mar':3,'apr':4,'mei':5,'jun':6,'jul':7,'agu':8,'ags':8,'sep':9,'okt':10,'nov':11,'des':12}
+# ---------- Pecahan varian penjualan per outlet (RS Fundamental, tombol Rincian ST PV/ST SA) ----------
+def ambil_fund(s,tgl):
+    """Semua halaman /surya/detail-outlet dengan rincian terbuka -> /tmp/robot/fund.json. Dicocokkan dengan export (total PV/SA harus sama)."""
+    import fund_varian as FV
+    h0=None;rows=[];total=None
+    for pg in range(1,41):
+        r=get(s,f'/surya/detail-outlet?per_page=100&page={pg}&st_pv_detail=1&st_sa_detail=1&sales_cutoff={tgl.isoformat()}')
+        d=soup(r.text);t=d.find('table')
+        if t is None:raise Gagal(f'Fundamental halaman {pg}: tabel tidak ada')
+        trs=t.find_all('tr')
+        if h0 is None:
+            h0=[tx(c) for c in trs[0].find_all(['th','td'],recursive=False)]
+            m=re.search(r'dari\s+([\d.,]+)\s+outlet',r.text);total=FV.num(m.group(1)) if m else None
+        data=[[tx(c) for c in x.find_all('td',recursive=False)] for x in trs if x.find('td')]
+        if not data:break
+        rows+=data
+        if total and len(rows)>=total:break
+    if not total or len(rows)!=total:raise Gagal(f'Fundamental: {len(rows)} baris terbaca, seharusnya {total}')
+    P=FV.kolom(h0)
+    # pembanding: export resmi pada cutoff yang sama (total PV & SA FM1/M1/MTD harus persis sama)
+    import io,openpyxl
+    x=s.get(f'{BASE}/surya/detail-outlet/export?sales_cutoff={tgl.isoformat()}',timeout=180)
+    if x.status_code!=200 or x.content[:2]!=b'PK':raise Gagal('export pembanding Fundamental tidak valid')
+    ws=openpyxl.load_workbook(io.BytesIO(x.content),read_only=True,data_only=True)['Detail Outlet'];E=list(ws.iter_rows(values_only=True));H=list(E[0])
+    for fam in('PV','SA'):
+        for k,nm in enumerate(('FM1','M1','MTD')):
+            a=sum(FV.num(r[H.index(f'ST {fam} {nm}')]) for r in E[1:] if r and r[0] and str(r[0]).isdigit())
+            b=sum(FV.num(r[P[f'ST {fam} Tutup']+k]) for r in rows if len(r)>1 and str(r[1]).isdigit())
+            if a!=b:raise Gagal(f'Fundamental tidak cocok dengan export: ST {fam} {nm} {b} vs {a} (cutoff halaman beda?)')
+    os.makedirs(OUT,exist_ok=True);p=f'{OUT}/fund.json'
+    json.dump({'tgl':tgl.isoformat(),'h0':h0,'rows':rows},open(p,'w'),ensure_ascii=False);return p
+
 def dmy(x):return f'{x.day} '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][x.month-1]
 def status(nama,d,c,label=None):
     p='status.json';S=json.load(open(p));L=S['items'] if isinstance(S,dict) and 'items' in S else S
@@ -208,7 +240,7 @@ def status(nama,d,c,label=None):
 
 def main(argv):
     kering='--kering' in argv
-    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet','stokoutlet']
+    lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet','varian','stokoutlet']
     s=sesi()
     html=None
     for k in range(3):  # gangguan sesaat (jaringan/SURYA lambat) diulang; password salah / secret kosong tidak diulang
@@ -290,13 +322,19 @@ def main(argv):
         if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
         elif ng_tahan:LAP.append('⚠️ NGRS BBT ditahan (PV/SA tetap masuk): '+ng_tahan.replace('⛔ NGRS: ','')[:160])
         else:LAP.append('NGRS BBT: kolom bulan ini masih 0, tidak ditimpa (BAA/UJT disegarkan)')
+    def varian():
+        p=ambil_fund(s,tgl_kemarin)
+        r=subprocess.run([sys.executable,'tools/fund_varian.py',p]+(['--dry'] if kering else []),capture_output=True,text=True);print(r.stdout[-900:],r.stderr[-500:])
+        if r.returncode==3:LAP.append(f'Pecahan varian: {dmy(tgl_kemarin)} (tetap, cutoff lebih lama dari data)');return
+        if r.returncode:raise Gagal('fund_varian.py: '+(r.stdout+r.stderr)[-250:])
+        if not kering:status('Pecahan varian (RS Fundamental)',iso(tgl_kemarin),iso(hr),'Pecahan varian PV/SA (Fundamental)')
     def stokoutlet():
         r=s.get(f'{BASE}/surya/product-tracking/stock-outlet/download?product=PV',timeout=180)
         if r.status_code!=200 or 'csv' not in r.headers.get('content-type','') or len(r.content)<20000:raise Gagal(f'export Stock Outlet tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
         os.makedirs(OUT,exist_ok=True);pth=f'{OUT}/stock-outlet.csv';open(pth,'wb').write(r.content)
         if kering:return
         jalan('tools/stok_outlet.py',pth,iso(hr));LAP.append(f'Stok Outlet: {dmy(hr)} (snapshot)')
-    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail),('outlet',outlet),('stokoutlet',stokoutlet)):langkah(n,f)
+    for n,f in (('st',st),('soh',soh),('gudang',gudang),('mom',mom),('tren',tren),('detail',detail),('outlet',outlet),('varian',varian),('stokoutlet',stokoutlet)):langkah(n,f)
     jam=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%H:%M')
     m=f"🤖 Robot SURYA {dmy(hr)} {jam} WIB{' (dry run)' if kering else ''}\nCutoff penjualan SURYA: {dmy(tgl_kemarin)}\n✅ "+(', '.join(ok) or '-')+('\n'+'\n'.join('• '+x for x in LAP) if LAP else '')+('\n⚠️ '+'\n⚠️ '.join(gagal) if gagal else '')
     sm=os.environ.get('GITHUB_STEP_SUMMARY')

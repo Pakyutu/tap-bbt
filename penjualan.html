@@ -362,7 +362,15 @@ function wd(y,mo,k){const r=new Set();for(let d=1;d<=k;d++)r.add(HARI[new Date(y
 
 // Top 20 resmi = tools/top20.txt (lewat kategori-outlet.js), bukan kategori lama di export SURYA
 function katOf(id,def){if(!window.KAT)return def;const v=KAT[String(id)];return v&&v[1]?'Top 20':'Reguler'}
+const FU=()=>(window.FUND&&FUND.o&&FUND.c)?FUND:null;
+const varOK=()=>{const F=FU();return !!(F&&PVK[S.prod]&&F.c===rb()&&ra()===1)};
+const VQ=()=>(S.prod==='PV'?0:6)+(VAR()==='B'?3:0);
+const FVN=[['PV','Reguler'],['PV','By.U'],['SA','Simpati'],['SA','By.U']];
 function base(){
+  if(VAR()&&varOK()){const q=VQ(),F=FU().o;
+    return D.O.map(x=>{const v=F[String(x.id)]||[0,0,0,0,0,0,0,0,0,0,0,0],m=Array(10).fill(0);m[9]=v[q];
+      return{id:x.id,nm:x.nm,rs:x.rs,kec:x.kec,sf:x.sf,pjp:x.pjp,kat:katOf(x.id,x.kat),ar:m,m,o:v[q+1],n:v[q+2],d6:0}});
+  }
   if(S.prod==='NGRS'){
     return D.N.map(r=>{const o=byId[r.id];return{id:r.id,nm:r.nm,rs:r.rs,kec:o?o.kec:'(Luar daftar outlet)',sf:o?o.sf:'(Luar PJP)',pjp:o?o.pjp:'–',kat:katOf(r.id,o?o.kat:r.kat),m:r.v.slice(0,10),o:nv(r.v,0,rb())-nv(r.v,0,ra()-1),n:nv(r.v,1,rb())-nv(r.v,1,ra()-1),d6:hasD()?nv(r.v,1,rb())-nv(r.v,1,rb()-1):null}});
   }
@@ -427,6 +435,17 @@ function olist(rs,title){
   return `<div class="card tw"><h3>${title}</h3><table><tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th>${per(bln('Okt'))}</th><th>${per(bln('Nov'))}</th><th>Gap</th></tr>${rs.map(r=>`<tr><td class="fz1">${r.id}</td><td class="l nmc fz2">${esc(r.nm)}${r.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td><td class="l">${esc(r.sf)} <span class="mu">· ${r.pjp}</span></td><td>${f(r.o)}</td><td>${f(r.n)}</td>${g(r.n-r.o)}</tr>`).join('')||'<tr><td colspan="6" class="mu">Tidak ada</td></tr>'}</table></div>`;
 }
 
+function fundCard(rs){const F=FU();if(!F)return '';const ids=new Set(rs.map(r=>String(r.id)));const T=Array(12).fill(0);const KG={};
+  const add=(g,v)=>{const a=KG[g]||(KG[g]=Array(12).fill(0));for(let i=0;i<12;i++)a[i]+=v[i]};
+  rs.forEach(r=>{const v=F.o[String(r.id)];if(!v)return;for(let i=0;i<12;i++)T[i]+=v[i]});
+  const tl=bln('Okt'),tc=bln('Nov'),c=F.c;
+  let h=`<div class="card tw"><h3>Pecahan varian · penjualan ke outlet</h3><table><tr><th></th><th>${tl} full</th><th>1–${c} ${tl}</th><th>1–${c} ${tc}</th><th>Gap</th><th>MoM</th></tr>`;
+  FVN.forEach((n,i)=>{const [a,b,d]=[T[i*3],T[i*3+1],T[i*3+2]];h+=`<tr><td>${n[0]} ${n[1]}</td><td>${f(a)}</td><td>${f(b)}</td><td>${f(d)}</td>${g(d-b)}${pc(d,b)}</tr>`});
+  h+=`</table><div class="sub">Data s/d ${c} ${tc}</div></div>`;
+  [['kec','Kecamatan'],['sf','SF']].forEach(([k,t])=>{const G={};rs.forEach(r=>{const v=F.o[String(r.id)];if(v){const a=G[r[k]]||(G[r[k]]=Array(12).fill(0));for(let i=0;i<12;i++)a[i]+=v[i]}});
+    const ks=Object.keys(G).sort((a,b)=>(G[b][2]+G[b][5]+G[b][8]+G[b][11])-(G[a][2]+G[a][5]+G[a][8]+G[a][11]));
+    h+=`<div class="card tw"><h3>Varian per ${t} · 1–${c} ${tc}</h3><table><tr><th>${t}</th>${FVN.map(n=>`<th>${n[0]} ${n[1]}</th>`).join('')}</tr>${ks.map(x=>`<tr><td class="l">${esc(x)}</td>${[2,5,8,11].map(i=>`<td>${f(G[x][i])}</td>`).join('')}</tr>`).join('')}</table></div>`});
+  return h}
 function rRing(rs){
   const a=agg(rs);const k=days();const od=wd(2026,9,k),nd=wd(2026,10,k);
   const PPt=NG()?null:((PPm())[PKY()]||{})[rb()],tp=PPt&&PPt.tap,tg=tp&&tp.m1>0?tp.mtd-tp.m1:null;  // MoM TAP resmi (hari = cutoff outlet)
@@ -459,6 +478,7 @@ function rRing(rs){
   <div class="card tw"><h3>Per hari kunjungan · outlet PJP</h3><table><tr><th>PJP</th><th>${per(bln('Okt'))}</th><th>${per(bln('Nov'))}</th><th>Gap</th></tr>${P.map(x=>`<tr class="cl" data-k="pjp" data-v="${x.k}"><td>${x.k}</td><td>${f(x.o)}</td><td>${f(x.n)}</td>${g(x.gap)}</tr>`).join('')}</table></div></div>`;
   const s=[...rs].sort((a,b)=>(a.n-a.o)-(b.n-b.o));
   h+=`<div class="grid2">${olist(s.slice(0,6).filter(r=>r.n-r.o<0),'Turun terbesar')}${olist(s.slice(-6).reverse().filter(r=>r.n-r.o>0),'Naik terbesar')}</div>`;
+  h+=fundCard(rs);
   $('p-ring').innerHTML=h;
 }
 const OC=[['id','ID Outlet',0],['nm','Outlet',0],['rs','Nomor RS',0],['o',bln('Okt').toUpperCase(),1],['n',bln('Nov').toUpperCase(),1],['gap','Gap',1],['mom','MoM',1],['d6',`6 ${bln('Nov')}`,1],['full',`${bln('Okt')} full`,1],['sep',bln('Sep'),1],['kec','Kecamatan',0],['sf','SF',0],['pjp','PJP',0]];
@@ -491,6 +511,9 @@ function rOut(rs){
       r.forEach(x=>{const m=j?(B[x.id]||{m:[]}).m:x.m;M.forEach((_,i)=>x['b'+j+'_'+i]=(m&&m[i])||0)});
       M.forEach((nm,i)=>cols.push(['b'+j+'_'+i,P+' '+nm+' full',1]))});
     cols=cols.map(c=>/^(PV|SA) /.test(c[1])?[c[0],c[1].replace(/^(PV|SA) /,'$1 total '),c[2]]:c); // data SURYA per outlet = total semua varian
+    {const F=FU();if(F){const tl=bln('Okt'),tc=bln('Nov'),c=F.c;
+      r.forEach(x=>{const v=F.o[String(x.id)]||[];for(let i=0;i<12;i++)x['v'+i]=v[i]||0});
+      FVN.forEach((n,j)=>[`${tl} full`,`1–${c} ${tl}`,`1–${c} ${tc}`].forEach((t,i)=>cols.push(['v'+(j*3+i),`${n[0]} ${n[1]} ${t}`,1])))}}
   }
   const PS=1e9,pages=1;S.page=0;LASTOUT=r;
   const sl=r.slice(S.page*PS,S.page*PS+PS);
@@ -646,6 +669,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.al[data-act],.
   S.page=0;render();window.scrollTo(0,0)});
 // (2) grafik kumulatif harian
 function dailyChart(rs){
+  if(VAR()&&varOK())return '';
   if(NG())return `<div class="card"><h3>Kumulatif harian</h3><div class="sub">NGRS hanya cutoff ${CN.join(' & ')} ${bln('Nov')}, grafik harian belum ada.</div></div>`;
   const ok=[],nv=[],dd=[];for(const d of CP){let o=0,n=0;rs.forEach(r=>{o+=cv(r.ar,OKi(d));n+=cv(r.ar,NVi(d))});ok.push(o);nv.push(n);dd.push(d)}
   if(CP.length<2)return '';
@@ -809,6 +833,7 @@ function render(){
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+S.tab));
   $('sub').textContent=`${NG()?'NGRS TRX':S.prod} · data ${per(bln('Nov'))} 2026${NG()?' (NGRS cutoff '+CN.join(', ')+` ${bln('Nov')})`:''} · MoM ${per(bln('Nov'))} vs ${per(bln('Okt'))}`;
   {const w=$('pvw');w.style.display=PVK[S.prod]?'':'none';if(PVK[S.prod])$('pvar').innerHTML=[['','Semua'],['R',S.prod==='PV'?'Reguler':'Simpati'],['B','By.U']].map(([v,t])=>`<button data-v="${v}" class="${VAR()===v?'on':''}">${t}</button>`).join('')}
+  if(VAR()&&!varOK()&&FU()){$('sub').textContent+=' · varian: data Fundamental s/d '+FU().c+' belum cocok dengan cutoff, ditampilkan total'}
   fillSel();const rs=rows();
   rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();countUp();
 }
@@ -885,7 +910,7 @@ document.addEventListener('fullscreenchange',fsSync);
 $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclose').onclick=()=>$('wamodal').classList.remove('open');$('wamodal').onclick=e=>{if(e.target.id==='wamodal')$('wamodal').classList.remove('open')};
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
 document.addEventListener('click',e=>{const g2=e.target.closest('#obar [data-fg2]');if(g2){S.gab=g2.dataset.fg2==='1';render();return}if(e.target.closest('#obar [data-fkat]')&&window.pilihCentang){pilihCentang({judul:'Kategori outlet',opsi:['Top 20','Top 100','OSAKA','OSB','Reguler'].map(k=>[k,k]),dipilih:(S.kat||'').split(','),ok:L=>{S.kat=L.join(',');S.page=0;render()}});return}const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined){const v=b.dataset.fk;if(!v)S.kat='';else{const L=S.kat?S.kat.split(','):[];const i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);S.kat=L.join(',')}}else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
-window.eksporSemua=()=>{const K=['kec','sf','kat','pjp','q','st','gab','eks'],o={};K.forEach(k=>o[k]=S[k]);const ot=S.tab==='out';if(!ot&&K.slice(0,6).every(k=>!S[k]||S[k]==='all'))return null;K.slice(0,6).forEach(k=>S[k]=k==='st'?'all':'');if(ot){S.eks=1;if(S.prod==='PV'||S.prod==='SA')S.gab=1}$('q').value='';$('st').value='all';render();return()=>{Object.assign(S,o);$('q').value=S.q;$('st').value=S.st;render()}};
+window.eksporSemua=()=>{const K=['kec','sf','kat','pjp','q','st','gab','eks','pvar'],o={};K.forEach(k=>o[k]=S[k]);const ot=S.tab==='out';if(!ot&&K.slice(0,6).every(k=>!S[k]||S[k]==='all'))return null;K.slice(0,6).forEach(k=>S[k]=k==='st'?'all':'');if(ot){S.eks=1;S.pvar='';if(S.prod==='PV'||S.prod==='SA')S.gab=1}$('q').value='';$('st').value='all';render();return()=>{Object.assign(S,o);$('q').value=S.q;$('st').value=S.st;render()}};
 $('reset').onclick=()=>{S.kec=S.sf=S.kat=S.pjp='';S.sk='gap';S.sd=1;S.q='';$('q').value='';S.st='all';$('st').value='all';S.page=0;render()};
 const rq=dbn(()=>{S.page=0;render()},220);$('q').oninput=e=>{S.q=e.target.value;rq()};
 $('st').onchange=e=>{S.st=e.target.value;S.page=0;render()};
@@ -894,7 +919,7 @@ rStok();render();
 if(0){const b=document.createElement("div");b.className="card";b.style.cssText="margin:10px 12px;font-size:.85em";b.innerHTML="ℹ️ <b>"+(TAP==="ALL"?"Gabungan Rohil":TAPS[TAP])+"</b> · data outlet s/d "+D.C+" Nov · riwayat tanggal lain hanya BBT";const p=document.querySelector(".panel,#P,main")||document.body.firstElementChild;p.parentNode.insertBefore(b,p)}})()</script>
 </body></html>
 
-<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','kunj']],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',kunj:'Kunjungan',stok:'Stok'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
+<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="penjualan-fund.js"></script><script>window.ARS&&ARS.p("FUND")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','kunj']],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',kunj:'Kunjungan',stok:'Stok'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
 .msort{display:none}
 @media(max-width:700px){
  #app:not(.cap) .msort{display:flex;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px}
