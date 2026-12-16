@@ -128,7 +128,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   const skrip=(u,cek)=>cek()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Pustaka Excel gagal dimuat (cek internet)'));document.head.appendChild(s)});
   const muat=()=>lib||(lib=Promise.all([skrip('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',()=>window.ExcelJS),skrip('excel-gaya.js',()=>window.XLGaya)]).then(()=>window.ExcelJS).catch(e=>{lib=null;throw e}));
   const teks=el=>{const t=el.innerText;if(t&&t.trim())return t;const a=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())a.push(w.currentNode.nodeValue);return a.join(' ')}; // isi <details> tertutup tidak punya innerText
-  const bersih=t=>String(t||'').replace(/[⬇↓]\s*Excel/g,'').replace(/\s+/g,' ').trim();
+  const bersih=t=>String(t||'').replace(/[⬇↓]\s*Excel/g,'').replace(/\s+/g,' ').trim().replace(/\s*[▲▼]$/,'');
   const tabel=t=>{ // baris tabel -> {rows, head: jumlah baris judul (<th>) di atas, tot: indeks baris total}
     const out=[],tahan={};let head=0,akhirHead=false;const tot=[];
     [...t.rows].forEach((tr,ri)=>{
@@ -178,7 +178,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     const lama=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='⏳ menyiapkan…'}
     try{
       const X=await muat(),pakai={},L=[];
-      boxes.forEach((b,i)=>{const {judul:jd,blok}=lembar(b);if(!blok.length)return;const jj=jd||(b.classList.contains('ocl')?'Daftar outlet':(b.classList.contains('kpi')?'Ringkasan angka':baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)));let s=jj.replace(/[\[\]:*?\/\\]/g,' ').replace(/[^\w\s%&()+,.\-À-ɏ]/g,'').replace(/\s+/g,' ').trim().slice(0,28)||('Tabel '+(i+1));let u=s,k=2;while(pakai[u.toLowerCase()])u=s.slice(0,25)+' '+(k++);pakai[u.toLowerCase()]=1;L.push({nama:u,judul:jj.replace(/[^\w\s%&()+,.\/·:\-À-ɏ]/g,'').replace(/\s+/g,' ').trim(),blok})});
+      boxes.forEach((b,i)=>{const {judul:jd,blok}=lembar(b);if(!blok.length)return;const jj=namaKotak(b,i);let s=jj.replace(/[\[\]:*?\/\\]/g,' ').replace(/[^\w\s%&()+,.\-À-ɏ]/g,'').replace(/\s+/g,' ').trim().slice(0,28)||('Tabel '+(i+1));let u=s,k=2;while(pakai[u.toLowerCase()])u=s.slice(0,25)+' '+(k++);pakai[u.toLowerCase()]=1;L.push({nama:u,judul:jj.replace(/[^\w\s%&()+,.\/·:\-À-ɏ]/g,'').replace(/\s+/g,' ').trim(),blok})});
       if(!L.length){alert('Tidak ada tabel untuk diekspor di layar ini.');return}
       let tap='';try{tap=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap')||''}catch(e){}
       const hal=document.title.split(/[·|–-]/)[0].trim(),td=tglData(boxes),now=new Date();
@@ -209,10 +209,17 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
       if(f.previousElementSibling!==w&&f.parentElement)f.parentElement.insertBefore(w,f);
     }
   };
+  const namaKotak=(b,i)=>{ // nama kartu/tabel untuk daftar & sheet Excel
+    const j=judul(b);if(j)return j;
+    if(b.classList.contains('ocl'))return 'Daftar outlet';if(b.classList.contains('kpi'))return 'Ringkasan angka';
+    const t=b.querySelector('table');
+    if(t&&t.rows[0]){const h=[...t.rows[0].cells].map(c=>bersih(c.textContent)).filter(Boolean);if(h.some(x=>/outlet/i.test(x)))return 'Daftar outlet';if(h.length)return 'Tabel '+h.slice(0,3).join(', ')}
+    return baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1);
+  };
   const pilih=a=>{
     const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b)).sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);
     const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on'),nama=tb?bersih(tb.innerText):'';
-    const nm=(b,i)=>judul(b)||(b.classList.contains('ocl')?'Daftar outlet':b.classList.contains('kpi')?'Ringkasan angka':(baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)));
+    const nm=namaKotak;
     let sh=document.getElementById('xsheet');if(sh)sh.remove();
     sh=document.createElement('div');sh.id='xsheet';
     const es=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
