@@ -119,7 +119,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   if(window.__xe)return;window.__xe=1;
   const css=document.createElement('style');
   css.textContent='.xb{float:right;white-space:nowrap;margin:-2px 0 0 8px;border:1px solid var(--bd,#E3E5EA);background:var(--card,#fff);color:var(--mu,#5B6170);border-radius:9px;font:600 11px/1 system-ui,sans-serif;padding:6px 8px;cursor:pointer}.xb:active{transform:scale(.94)}.xbar{display:flex;justify-content:flex-end;margin:4px 0}.xbar.xabs{position:absolute;top:8px;right:8px;margin:0;z-index:2}'
-   +'#xall{display:none;margin:0 0 10px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}'
+   +'#ts .tcur{flex:1 1 0!important;min-width:0;width:auto!important}#xall.xin{margin:0;align-self:stretch;flex:none;padding:0 14px;border-radius:14px}#xall{display:none;margin:0 0 10px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}'
    +'#xsheet{position:fixed;inset:0;z-index:200}#xsheet .xs-bg{position:absolute;inset:0;background:rgb(0 0 0/.45)}#xsheet .xs-p{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#111);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgb(0 0 0/.3)}@media(min-width:700px){#xsheet .xs-p{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px}}'
    +'#xsheet .xs-h{display:flex;justify-content:space-between;align-items:center;font-size:17px}#xsheet .xs-x{border:0;background:none;color:inherit;font-size:18px;cursor:pointer;padding:4px 8px}#xsheet .xs-s{color:var(--mu,#666);font-size:13px;margin-top:2px}#xsheet .xs-a{display:flex;gap:8px;margin:12px 0 6px}#xsheet .xs-a button{border:1px solid var(--bd,#ddd);background:none;color:inherit;border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}'
    +'#xsheet .xs-l{overflow:auto;display:grid;gap:2px;margin-bottom:12px}#xsheet label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--bd,#eee);font-size:14px;cursor:pointer}#xsheet input{width:18px;height:18px;accent-color:#1D6F42;flex:none}#xsheet .xs-go{border:0;background:#1D6F42;color:#fff;border-radius:12px;padding:13px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}#xsheet .xs-go:disabled{opacity:.5}@media print{.xb,.xbar,#xall{display:none}}';
@@ -203,7 +203,11 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     let a=document.getElementById('xall');
     if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel';a.title='Unduh tabel di layar ini ke Excel';a.onclick=()=>pilih(a)}
     a.style.display=boxes.size?'block':'none';
-    if(boxes.size){
+    const ts=document.getElementById('ts');
+    if(boxes.size&&ts&&ts.querySelector('.tcur')){ // ada baris sub-menu (tabgroup): taruh tombol di sebelahnya, tanpa baris tambahan
+      a.classList.add('xin');if(a.parentElement!==ts)ts.appendChild(a);const w=document.querySelector('.xallw');if(w&&!w.contains(a))w.remove();
+    }else if(boxes.size){
+      a.classList.remove('xin');
       let f=[...boxes].sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1)[0];
       while(f.parentElement&&f.parentElement!==document.body&&/grid|flex/.test(getComputedStyle(f.parentElement).display))f=f.parentElement; // jangan sisipkan ke dalam grid/flex (merusak tata letak)
       let w=a.parentElement;if(!w||!w.classList.contains('xallw')){w=document.createElement('div');w.className='xallw';w.appendChild(a)}
