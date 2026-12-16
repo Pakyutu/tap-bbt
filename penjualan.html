@@ -115,6 +115,7 @@ svg text{fill:var(--mu);font-size:10.5px}
 #app.cap .top{position:static;border-bottom:0}
 #app.cap .w{max-width:none}
 #app.cap .grid2{grid-template-columns:minmax(0,1fr)}
+#app.cap select,#app.cap .shotbtn,#app.cap #shotmenu{display:none!important}
 #app.cap .ftog{display:none!important}
 #app.cap #owrap{max-height:none;overflow:visible}
 #app.cap .tw{overflow:visible}
@@ -817,7 +818,10 @@ async function capture(type){
   let extra=0;app.querySelectorAll('.panel.on .tw table').forEach(tb=>{const c=tb.closest('.tw');extra=Math.max(extra,tb.scrollWidth-c.clientWidth+2)});
   if(extra>0){app.style.width=(app.offsetWidth+extra)+'px';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
   const bg=getComputedStyle(document.body).backgroundColor;
-  const opt={pixelRatio:2,skipFonts:true,backgroundColor:bg,width:app.scrollWidth,height:app.scrollHeight,style:{margin:'0'}};
+  // cepat: lewati panel tab lain, elemen tersembunyi & tombol; resolusi diturunkan untuk halaman panjang (maks ~12 juta piksel)
+  const W=app.scrollWidth,H=app.scrollHeight,pr=Math.max(1,Math.min(2,Math.sqrt(12e6/(W*H))));
+  const skip=n=>{if(n.nodeType!==1)return true;const c=n.classList;if(c&&((c.contains('panel')&&!c.contains('on'))||c.contains('xallw')||c.contains('tg-b')&&false))return false;if(n.id==='xsheet'||n.id==='shotmenu'||n.id==='fzov')return false;if(n.tagName==='SCRIPT'||n.tagName==='NOSCRIPT')return false;if(n.hidden||(n.offsetParent===null&&n.tagName!=='BODY'&&getComputedStyle(n).position!=='fixed'))return false;return true};
+  const opt={pixelRatio:pr,skipFonts:true,cacheBust:false,backgroundColor:bg,width:W,height:H,style:{margin:'0'},filter:skip};
   try{ if(type==='png')return await htmlToImage.toBlob(app,opt);
        const url=await htmlToImage.toJpeg(app,Object.assign({quality:.95},opt));return await (await fetch(url)).blob();
   }finally{app.classList.remove('cap');app.style.width=''}
