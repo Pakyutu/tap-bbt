@@ -513,7 +513,8 @@ function rOut(rs){
     cols=cols.map(c=>/^(PV|SA) /.test(c[1])?[c[0],c[1].replace(/^(PV|SA) /,'$1 total '),c[2]]:c); // data SURYA per outlet = total semua varian
     {const F=FU();if(F){const tl=bln('Okt'),tc=bln('Nov'),c=F.c;
       r.forEach(x=>{const v=F.o[String(x.id)]||[];for(let i=0;i<12;i++)x['v'+i]=v[i]||0});
-      FVN.forEach((n,j)=>[`${tl} full`,`1–${c} ${tl}`,`1–${c} ${tc}`].forEach((t,i)=>cols.push(['v'+(j*3+i),`${n[0]} ${n[1]} ${t}`,1])))}}
+      FVN.forEach((n,j)=>[[2,`1–${c} ${tc}`],[1,`1–${c} ${tl}`],[0,`${tl} full`]].forEach(([i,t])=>cols.push(['v'+(j*3+i),`${n[0]} ${n[1]} ${t}`,1])))}}
+    {const H=c=>/^b\d+_\d+$/.test(c[0]),hs=cols.filter(H).sort((x,y)=>{const[a,b]=x[0].slice(1).split('_').map(Number),[c,d]=y[0].slice(1).split('_').map(Number);return a-c||d-b});cols=cols.filter(c=>!H(c)).concat(hs)} // bulan berjalan dulu, lalu full bulan terbaru -> lama
   }
   const PS=1e9,pages=1;S.page=0;LASTOUT=r;
   const sl=r.slice(S.page*PS,S.page*PS+PS);
