@@ -59,7 +59,7 @@
           const row=ws.getRow(r),hd=i<head,tt=!hd&&(tot.has(i)||/^total\b/i.test(String(x[0]||''))),zb=!hd&&!tt&&(i-head)%2===1;
           for(let k=0;k<nk;k++){
             const c=row.getCell(k+1),v=x[k];
-            if(hd){ukur(k,String(v||'').length>14?String(v).slice(0,14):v);c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'middle',wrapText:true,indent:k?0:1};continue}
+            if(hd){{const L=String(v||'').length;lebar[k]=Math.max(lebar[k],Math.min(k?26:45,(L>20?Math.ceil(L/2):L)+5))} /* +5: ruang tombol filter, judul tidak tertutup */c.value=v==null?'':v;c.font={name:FONT,bold:true,color:{argb:PUTIH}};c.fill=isi(GELAP);c.border=garis('FF3A4152');c.alignment={horizontal:k?'center':'left',vertical:'middle',wrapText:true,indent:k?0:1};continue}
             const a=(v!==''&&v!=null&&k>0)||typeof v==='number'?angka(v):null;
             c.value=a?a.v:(v==null?'':v);if(a)c.numFmt=a.z;
             const neg=a&&a.v<0;
@@ -69,7 +69,7 @@
             c.border=tt?{top:{style:'medium',color:{argb:MERAH}},bottom:{style:'thin',color:{argb:GARIS}}}:{bottom:{style:'thin',color:{argb:GARIS}}};
             if(i>=head)ukur(k,a?a.v:v);
           }
-          row.height=hd?28:18;r++;
+          row.height=hd?34:18;r++;
         });
         if(head&&ntab===1&&!beku){beku=r0+head-1;{const h=(b.rows[head-1]||[]).slice(0,3).map(x=>String(x||''));const j=h.findIndex(x=>/outlet|nama|petugas|sales|^sf\b|kecamatan|site|teritor/i.test(x)&&!/^id\b/i.test(x));kunciK=j>=0?j+1:0}if(head===1&&b.rows.length>3)saring={from:{row:r0,column:1},to:{row:r-1,column:Math.max(...b.rows.map(x=>x.length))}}}
         r++;
