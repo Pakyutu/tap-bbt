@@ -26,6 +26,7 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 @media(min-width:900px){.tw{max-height:calc(100vh - 170px);overflow:auto}}
 th{position:sticky;top:0;z-index:2}th:first-child{z-index:4}
 th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--card);box-shadow:1px 0 0 var(--bd)}th:first-child{background:var(--soft)}
+tr.sr{cursor:pointer}tr.sr.op td{background:var(--soft,rgba(127,127,127,.08))}tr.sd td{background:var(--soft,rgba(127,127,127,.08));padding:10px 12px}.sdh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mpb{display:inline-block;padding:8px 12px;border-radius:10px;background:#1a73e8;color:#fff!important;text-decoration:none;font-weight:600;font-size:13px}.sol{margin-top:8px;display:grid;gap:6px}.sol div{padding:6px 0;border-bottom:1px solid var(--bd)}.sol small{display:block;color:var(--mu);font-size:12px}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
 <div class="hd"><h1>Performa Site</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select><select id="fb" aria-label="Bulan data"></select></div>
 <div class="sub" id="meta"></div>
@@ -38,7 +39,7 @@ th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--
 </div>
 <script>/* pilihan bulan: data terbaru (siteperf-data.js) atau arsip siteperf-YYYY-MM.js */
 window.SPB=[["","Terbaru"],["2026-10","Okt 2026"],["2026-09","Sep 2026"]];
-(function(){let b="";try{b=new URLSearchParams(location.search).get("sp");if(b===null)b=localStorage.getItem("spbln")||""}catch(e){}if(!SPB.some(x=>x[0]===b))b="";window.SPBL=b;document.write('<script src="'+(b?"siteperf-"+b+".js":"siteperf-data.js")+'"><\/script>')})();
+(function(){let b="";try{b=new URLSearchParams(location.search).get("sp");if(b===null)b=localStorage.getItem("spbln")||""}catch(e){}if(!SPB.some(x=>x[0]===b))b="";window.SPBL=b;document.write('<script src="siteperf-ol.js"><\/script>');document.write('<script src="'+(b?"siteperf-"+b+".js":"siteperf-data.js")+'"><\/script>')})();
 </script><script>
 const $=id=>document.getElementById(id),SP=window.SP||{S:[],M:[],R:[]};
 const ST={net:"",tap:"BBT",g:"Revenue",m:"rev",o:"big",sc:"",dir:-1,kec:"",q:"",sf:"",lim:40};
@@ -78,12 +79,12 @@ function draw(){
   const hd=(k,t)=>'<th data-sc="'+k+'" style="cursor:pointer">'+t+(sc===k?(dr<0?" ↓":" ↑"):"")+"</th>";
   const gp=(a,b)=>a==null||b==null?null:a-b;
   const nt=v=>!v?'<span class="mu">–</span>':v==="Safe"?'<span style="color:var(--ps)">Safe</span>':'<span class="ng">'+String(v).replace(/</g,"")+"</span>";
-  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+(hasP?hd("p1","Bulan lalu")+hd("gap","Selisih")+hd("mom","Selisih %"):"")+(hasY?hd("y1","Tahun lalu")+hd("yoy","YoY %"):"")+"<th>Jaringan</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s),g=gp(v[0],v[1]);return "<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td>"+(hasP?"<td>"+f(v[1])+"</td><td>"+(g==null?'<span class="mu">–</span>':'<span class="'+(g<0?"ng":"")+'">'+f(g)+"</span>")+"</td><td>"+cp(ch(v[0],v[1]))+"</td>":"")+(hasY?"<td>"+f(v[2])+"</td><td>"+cp(ch(v[0],v[2]))+"</td>":"")+"<td>"+nt(s[7])+"</td></tr>"}).join("")+"</table>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+hd("mtd","MTD")+(hasP?hd("p1","Bulan lalu")+hd("gap","Selisih")+hd("mom","Selisih %"):"")+(hasY?hd("y1","Tahun lalu")+hd("yoy","YoY %"):"")+"<th>Jaringan</th></tr>"+F.slice(0,ST.lim).map(s=>{const v=V(s),g=gp(v[0],v[1]);return '<tr class="sr" data-s="'+s[0]+'"><td>'+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+" · "+s[4]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td><td>"+f(v[0])+"</td>"+(hasP?"<td>"+f(v[1])+"</td><td>"+(g==null?'<span class="mu">–</span>':'<span class="'+(g<0?"ng":"")+'">'+f(g)+"</span>")+"</td><td>"+cp(ch(v[0],v[1]))+"</td>":"")+(hasY?"<td>"+f(v[2])+"</td><td>"+cp(ch(v[0],v[2]))+"</td>":"")+"<td>"+nt(s[7])+"</td></tr>"}).join("")+"</table>";
  }else{ // kolom apa adanya
   const cs=m[3];$("tl").innerHTML="";if(m[0]==="fc"){const sm=k=>F.reduce((a,s)=>a+(s[9][cs[k][1]]||0),0),mt=sm(0),bl=sm(1);$("tl").innerHTML=[["Site",nf(F.length)],["Revenue MTD",rp(mt)],["Bulan lalu",rp(bl)],["Minus",'<span class="ng">'+rp(mt-bl)+" ("+(bl?((mt-bl)/bl*100).toFixed(1).replace(".",","):"0")+"%)</span>"]].map(x=>"<div><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("")}
   const ci=ST.sc&&ST.sc[0]==="c"?+ST.sc.slice(1):-1;
   F=F.slice().sort((a,b)=>{if(ci<0)return String(a[1]).localeCompare(b[1]);const x=a[9][cs[ci][1]],y=b[9][cs[ci][1]];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return typeof x==="number"&&typeof y==="number"?(x-y)*ST.dir:String(x).localeCompare(String(y))*ST.dir});
-  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map((c,i)=>'<th data-sc="c'+i+'" style="cursor:pointer">'+c[0]+(ci===i?(ST.dir<0?" ↓":" ↑"):"")+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>"<tr><td>"+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td>"+cs.map(c=>"<td>"+fx(c[2],s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
+  $("ls").innerHTML="<table><tr><th>Site</th>"+cs.map((c,i)=>'<th data-sc="c'+i+'" style="cursor:pointer">'+c[0]+(ci===i?(ST.dir<0?" ↓":" ↑"):"")+"</th>").join("")+"</tr>"+F.slice(0,ST.lim).map(s=>'<tr class="sr" data-s="'+s[0]+'"><td>'+s[1].replace(/</g,"")+"<small>"+s[0]+" · "+s[2]+(/^P\d/.test(s[8])?" · <b>Focus "+s[8]+"</b>":"")+"</small></td>"+cs.map(c=>"<td>"+fx(c[2],s[9][c[1]])+"</td>").join("")+"</tr>").join("")+"</table>";
  }
  if(F.length>ST.lim)$("ls").insertAdjacentHTML("beforeend",'<button class="more" id="mr">Tampilkan lebih ('+(F.length-ST.lim)+' lagi)</button>');
  const mr=$("mr");if(mr)mr.onclick=()=>{ST.lim+=60;draw()};
@@ -94,9 +95,19 @@ $("ft").onchange=e=>{ST.tap=e.target.value;ST.kec="";ST.lim=40;try{localStorage.
 $("gr").onclick=e=>{const b=e.target.closest("button");if(b){ST.g=b.dataset.g;ST.m="";ST.sc="";ST.lim=40;if(ST.g==="Site Focus"){ST.sf="SF";ST.sc="c2";ST.dir=1}else if(ST.sf==="SF"&&ST.fc){ST.sf=""}ST.fc=ST.g==="Site Focus";draw()}};
 $("mt").onclick=e=>{const b=e.target.closest("button");if(b){ST.m=b.dataset.m;ST.sc="";ST.lim=40;draw()}};
 $("od").onclick=e=>{const b=e.target.closest("button");if(b){ST.o=b.dataset.o;ST.sc="";ST.lim=40;draw()}};
-$("ls").onclick=e=>{const t=e.target.closest("th[data-sc]");if(!t)return;const k=t.dataset.sc;if(ST.sc===k)ST.dir=-ST.dir;else{ST.sc=k;ST.dir=-1}draw()};
+$("ls").onclick=e=>{const r=e.target.closest("tr.sr");if(r&&!e.target.closest("a")){bukaSite(r);return}const t=e.target.closest("th[data-sc]");if(!t)return;const k=t.dataset.sc;if(ST.sc===k)ST.dir=-ST.dir;else{ST.sc=k;ST.dir=-1}draw()};
 $("fc").onchange=e=>{ST.kec=e.target.value;ST.lim=40;draw()};$("fn").onchange=e=>{ST.net=e.target.value;ST.lim=40;draw()};$("fq").onchange=e=>{ST.sf=e.target.value;ST.lim=40;draw()};
 $("q").oninput=e=>{ST.q=e.target.value;ST.lim=40;draw()};
+/* ketuk site: Maps + daftar outlet PJP di site itu (tanpa bolak-balik ke Digipos) */
+function bukaSite(tr){
+ const n=tr.nextElementSibling;if(n&&n.classList.contains("sd")){n.remove();tr.classList.remove("op");return}
+ document.querySelectorAll("#ls tr.sd").forEach(x=>{x.previousElementSibling&&x.previousElementSibling.classList.remove("op");x.remove()});
+ const id=tr.dataset.s,P=window.SPO||{L:{},O:{}},ll=P.L[id],ol=(P.O[id]||[]).filter(o=>ST.tap==="ALL"||o[4]===ST.tap),es=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const mp=ll?'<a class="mpb" href="https://maps.google.com/?q='+ll[0]+','+ll[1]+'" target="_blank" rel="noopener">📍 Buka di Maps</a>':'<span class="mu">Koordinat site belum ada</span>';
+ const ls=ol.length?'<div class="sol">'+ol.map(o=>'<div><b>'+es(o[0])+'</b><small>'+es(o[1])+' · '+es(o[2])+' · '+es(o[3])+(ST.tap==="ALL"?' · '+o[4]:'')+'</small></div>').join("")+'</div>':'<div class="mu" style="margin-top:6px">Tidak ada outlet PJP di site ini.</div>';
+ const d=document.createElement("tr");d.className="sd";d.innerHTML='<td colspan="'+tr.cells.length+'"><div class="sdh">'+mp+'<span class="mu">'+ol.length+' outlet PJP</span></div>'+ls+'</td>';
+ tr.after(d);tr.classList.add("op");
+}
 draw();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 </script><script src="nav.js"></script></body></html>

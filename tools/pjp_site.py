@@ -13,4 +13,6 @@ def main(argv):
         if d<=R:SITE['SI'][x[0]]=[k,x[5].upper()];print(x[1],'->',k,round(d),'m')
         else:print(x[1],'tidak ada site <=',int(R),'m (terdekat',k,round(d),'m)')
     open(p,'w').write(s[:i]+json.dumps(SITE,ensure_ascii=False,separators=(',',':'))+s[i+e:])
-if __name__=='__main__':main(sys.argv)
+if __name__=='__main__':
+    main(sys.argv)
+    import siteperf_ol;siteperf_ol.main([])  # peta & outlet per site di halaman Performa Site

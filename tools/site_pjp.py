@@ -29,4 +29,6 @@ def main(argv):
     override(SI)
     open(p,'w').write(s[:i]+json.dumps(SITE,ensure_ascii=False,separators=(',',':'))+s[i+e:])
     print('site',len(S),'outlet->site',len(SI),'site tak ada di Detail',len(miss))
-if __name__=='__main__':main(sys.argv)
+if __name__=='__main__':
+    main(sys.argv)
+    import siteperf_ol;siteperf_ol.main([])  # peta & outlet per site di halaman Performa Site
