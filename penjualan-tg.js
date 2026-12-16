@@ -35,6 +35,24 @@
       <div class="tg-w"><table class="tg-t"><tr><th>SF</th><th>Target bulan</th><th>Jual MTD</th><th>Ach</th><th>Sisa</th><th>Target/hari</th><th>Kejar/hari</th><th>Rata jual/hari</th></tr>${body}</table></div>
       </div>`}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-tgdm]');if(b){mode=b.dataset.tgdm;draw()}});
-  const oR=window.render;if(typeof oR==='function'){window.render=function(){const r=oR.apply(this,arguments);draw();return r}}
-  draw();try{if(typeof S!=='undefined'&&S.tab==='tgd')render()}catch(e){}
+  // 🏆 Ranking SF (menu Petugas): % pencapaian target bulan per SF, seperti RANK di file MOM TAP (Asman/CS/DS tidak ikut)
+  let rm='PVR';const RM=[['PVR','VF Reguler'],['PVB','VF By.U'],['SAS','SA Simpati'],['SAB','SA By.U']];
+  function rank(){
+    const p=document.getElementById('p-pet');if(!p)return;let c=document.getElementById('rkSF');
+    if(!c){c=document.createElement('div');c.id='rkSF';c.className='card';p.insertBefore(c,p.firstChild)}else if(c!==p.firstChild)p.insertBefore(c,p.firstChild);
+    const sv=mode;mode=rm;const L=tabs_().map(data).filter(Boolean);mode=sv;
+    if(!L.length){c.innerHTML='<div class="sub">Data target belum ada.</div>';return}
+    const d=Math.max(...L.map(x=>x.d)),R=[];
+    L.forEach(x=>{const P=pb(x.k),m1={};(((P||{})[rm]||{})[x.d]||{rows:[]}).rows.forEach(r=>m1[r.nm.toUpperCase()]=r.m1);
+      x.rows.forEach(r=>{if(/^(ASMAN|CS |DS)/i.test(r.sf)||!r.tg)return;R.push({...r,k:x.k,m1:m1[r.sf.toUpperCase()]||0})})});
+    R.sort((a,b)=>b.act/b.tg-a.act/a.tg||b.act-a.act);
+    const md=(a,b)=>b?Math.round((a/b-1)*100):null,col=x=>x>=0?'#0f8a52':'#c8102e';
+    const rows=R.map((r,i)=>{const ac=pc(r.act,r.tg),mm=md(r.act,r.m1);return `<tr><td class="rk-n">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${es(sn(r.sf))}${L.length>1?`<small class="mu"> · ${r.k}</small>`:''}</td><td>${nf(r.tg)}</td><td>${nf(r.act)}</td><td><b>${ac}%</b></td><td>${nf(r.act-r.tg)}</td><td style="color:${mm==null?'inherit':col(mm)}">${mm==null?'–':(mm>0?'+':'')+mm+'%'}</td></tr>`}).join('');
+    c.innerHTML=`<h3 style="margin:0 0 4px">🏆 Ranking SF</h3><div class="sub">Data s/d ${d} Des</div>
+      <div class="tg-b">${RM.map(([m,l])=>`<button data-rkm="${m}" class="${rm===m?'on':''}">${l}</button>`).join('')}</div>
+      <div class="tg-w"><table class="tg-t rk-t"><tr><th>#</th><th>SF</th><th>Target</th><th>MTD</th><th>Ach</th><th>Gap</th><th>MoM</th></tr>${rows}</table></div>`;
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-rkm]');if(b){rm=b.dataset.rkm;rank()}});
+  const oR=window.render;if(typeof oR==='function'){window.render=function(){const r=oR.apply(this,arguments);draw();try{rank()}catch(e){}return r}}
+  draw();try{rank()}catch(e){}try{if(typeof S!=='undefined'&&S.tab==='tgd')render()}catch(e){}
 })();
