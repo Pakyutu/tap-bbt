@@ -118,8 +118,11 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
 (function(){
   if(window.__xe)return;window.__xe=1;
   const css=document.createElement('style');
-  css.textContent='.xb{float:right;white-space:nowrap;margin:-2px 0 0 8px;border:1px solid var(--bd,#E3E5EA);background:var(--card,#fff);color:var(--mu,#5B6170);border-radius:9px;font:600 11px/1 system-ui,sans-serif;padding:6px 8px;cursor:pointer}.xb:active{transform:scale(.94)}.xbar{display:flex;justify-content:flex-end;margin:4px 0}'
-   +'#xall{display:none;margin:0 0 8px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 12px/1 system-ui,sans-serif;padding:8px 12px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}@media print{.xb,.xbar,#xall{display:none}}';
+  css.textContent='.xb{float:right;white-space:nowrap;margin:-2px 0 0 8px;border:1px solid var(--bd,#E3E5EA);background:var(--card,#fff);color:var(--mu,#5B6170);border-radius:9px;font:600 11px/1 system-ui,sans-serif;padding:6px 8px;cursor:pointer}.xb:active{transform:scale(.94)}.xbar{display:flex;justify-content:flex-end;margin:4px 0}.xbar.xabs{position:absolute;top:8px;right:8px;margin:0;z-index:2}'
+   +'#xall{display:none;margin:0 0 10px auto;border:0;background:#1D6F42;color:#fff;border-radius:10px;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer}#xall:active{transform:scale(.95)}.xallw{display:flex;justify-content:flex-end}'
+   +'#xsheet{position:fixed;inset:0;z-index:200}#xsheet .xs-bg{position:absolute;inset:0;background:rgb(0 0 0/.45)}#xsheet .xs-p{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#111);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgb(0 0 0/.3)}@media(min-width:700px){#xsheet .xs-p{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px}}'
+   +'#xsheet .xs-h{display:flex;justify-content:space-between;align-items:center;font-size:17px}#xsheet .xs-x{border:0;background:none;color:inherit;font-size:18px;cursor:pointer;padding:4px 8px}#xsheet .xs-s{color:var(--mu,#666);font-size:13px;margin-top:2px}#xsheet .xs-a{display:flex;gap:8px;margin:12px 0 6px}#xsheet .xs-a button{border:1px solid var(--bd,#ddd);background:none;color:inherit;border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}'
+   +'#xsheet .xs-l{overflow:auto;display:grid;gap:2px;margin-bottom:12px}#xsheet label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--bd,#eee);font-size:14px;cursor:pointer}#xsheet input{width:18px;height:18px;accent-color:#1D6F42;flex:none}#xsheet .xs-go{border:0;background:#1D6F42;color:#fff;border-radius:12px;padding:13px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}#xsheet .xs-go:disabled{opacity:.5}@media print{.xb,.xbar,#xall{display:none}}';
   document.head.appendChild(css);
   let lib=null;
   const skrip=(u,cek)=>cek()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Pustaka Excel gagal dimuat (cek internet)'));document.head.appendChild(s)});
@@ -158,7 +161,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     const out=[];[...box.children].forEach(c=>{if(!ab(c)&&!c.matches('h1,h2,h3,h4,summary'))baris(c).forEach(l=>out.push([l]))});return out;
   };
   const judul=box=>{const d=box.parentElement&&box.parentElement.tagName==='DETAILS'&&box.parentElement.querySelector(':scope>summary');const h=box.querySelector('h1,h2,h3,h4,.ttl');return bersih(h&&h.textContent.trim()?h.textContent:d?d.textContent:'')};
-  const tampak=el=>{const d=el.closest('details:not([open])'),b=d||el;return !!(b.offsetParent||b.getClientRects().length)&&!el.closest('#fzov,#bbtnav,#bbtsh')};
+  const tampak=el=>{const d=el.closest('details:not([open])'),b=d||el;return !!(b.offsetParent||b.getClientRects().length)&&!el.closest('#fzov,#bbtnav,#bbtsh,#xsheet')};
   const lembar=box=>{
     const jd=judul(box),k=kpi(box),blok=[];
     if(k.length)blok.push({jenis:'kpi',rows:k});
@@ -195,23 +198,39 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     document.querySelectorAll('.kpi').forEach(k=>{if(tampak(k)&&k.querySelector('.k'))boxes.add(k.closest('.card')||k)});
     document.querySelectorAll('.ocl').forEach(c=>{if(tampak(c)&&c.children.length)boxes.add(c)}); // daftar outlet bentuk kartu (HP)
     document.querySelectorAll('.card').forEach(c=>{if(!tampak(c)||c.closest('#bbtsh,#fzov')||[...boxes].some(b=>b!==c&&(b.contains(c)||c.contains(b))))return;const tx=(c.textContent||'').replace(/\s+/g,'');if(!LEWAT&&tx.length>25&&/\d/.test(tx))boxes.add(c)});
-    boxes.forEach(b=>{
-      if(b.parentElement&&b.parentElement.tagName==='DETAILS'&&b.parentElement.querySelector(':scope>summary .xb'))return;
-      if(b.querySelector(':scope>.xbar')||(b.previousElementSibling&&b.previousElementSibling.classList.contains('xbar'))||(jdl(b)||{querySelector:()=>0}).querySelector('.xb'))return;
-      const btn=document.createElement('button');btn.className='xb';btn.type='button';btn.textContent='⬇ Excel';btn.title='Unduh tabel ini ke Excel';
-      btn.onclick=e=>{e.stopPropagation();e.preventDefault();simpan([b],judul(b),btn)};
-      const dt=b.parentElement&&b.parentElement.tagName==='DETAILS'?b.parentElement.querySelector(':scope>summary'):null;
-      if(dt&&!dt.querySelector('.xb')){btn.classList.add('xbs');dt.appendChild(btn);return}
-      const h=jdl(b);
-      if(h)h.appendChild(btn);else{const bar=document.createElement('div');bar.className='xbar';bar.appendChild(btn);if(b.classList.contains('card'))b.insertBefore(bar,b.firstChild);else b.parentElement.insertBefore(bar,b)}
-    });
+    // satu tombol saja: "⬇ Excel" di atas isi halaman -> lembar pilihan tabel (rincian) lalu unduh
     let a=document.getElementById('xall');
-    if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel semua di layar ini';a.title='Unduh semua tabel di layar ini (satu file, satu sheet per tabel)';a.onclick=()=>{const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b));bs.sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on');simpan(bs,tb?bersih(tb.innerText):'',a)};}
+    if(!a){a=document.createElement('button');a.id='xall';a.type='button';a.textContent='⬇ Excel';a.title='Unduh tabel di layar ini ke Excel';a.onclick=()=>pilih(a)}
     a.style.display=boxes.size?'block':'none';
-    if(boxes.size){const f=[...boxes].sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1)[0];let w=a.parentElement;if(!w||!w.classList.contains('xallw')){w=document.createElement('div');w.className='xallw';w.appendChild(a)}const tgt=f.previousElementSibling&&f.previousElementSibling.classList.contains('xbar')?f.previousElementSibling:f;if(tgt.previousElementSibling!==w&&tgt.parentElement)tgt.parentElement.insertBefore(w,tgt)}
+    if(boxes.size){
+      let f=[...boxes].sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1)[0];
+      while(f.parentElement&&f.parentElement!==document.body&&/grid|flex/.test(getComputedStyle(f.parentElement).display))f=f.parentElement; // jangan sisipkan ke dalam grid/flex (merusak tata letak)
+      let w=a.parentElement;if(!w||!w.classList.contains('xallw')){w=document.createElement('div');w.className='xallw';w.appendChild(a)}
+      if(f.previousElementSibling!==w&&f.parentElement)f.parentElement.insertBefore(w,f);
+    }
+  };
+  const pilih=a=>{
+    const bs=[...KOTAK].filter(b=>b.isConnected&&tampak(b)).sort((x,y)=>x.compareDocumentPosition(y)&2?1:-1);
+    const tb=document.querySelector('#tabs .on,#tabs .act,#tabs button.cur,.tabs .on'),nama=tb?bersih(tb.innerText):'';
+    const nm=(b,i)=>judul(b)||(b.classList.contains('ocl')?'Daftar outlet':b.classList.contains('kpi')?'Ringkasan angka':(baris(b).find(l=>/[A-Za-z]{4}/.test(l))||'Tabel '+(i+1)));
+    let sh=document.getElementById('xsheet');if(sh)sh.remove();
+    sh=document.createElement('div');sh.id='xsheet';
+    const es=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    sh.innerHTML='<div class="xs-bg"></div><div class="xs-p" role="dialog" aria-label="Unduh Excel"><div class="xs-h"><b>Unduh Excel</b><button type="button" class="xs-x" aria-label="Tutup">✕</button></div>'
+      +(nama?'<div class="xs-s">'+es(nama)+'</div>':'')
+      +'<div class="xs-a"><button type="button" data-a="1">Pilih semua</button><button type="button" data-a="0">Kosongkan</button></div>'
+      +'<div class="xs-l">'+bs.map((b,i)=>'<label><input type="checkbox" checked data-i="'+i+'"><span>'+es(nm(b,i).replace(/[⬇]\s*Excel/g,''))+'</span></label>').join('')+'</div>'
+      +'<button type="button" class="xs-go">⬇ Unduh</button></div>';
+    document.body.appendChild(sh);
+    const tutup=()=>sh.remove(),cb=[...sh.querySelectorAll('input[type=checkbox]')],go=sh.querySelector('.xs-go');
+    const hit=()=>{const n=cb.filter(c=>c.checked).length;go.textContent=n?'⬇ Unduh '+n+' tabel':'Pilih minimal 1 tabel';go.disabled=!n};hit();
+    sh.querySelector('.xs-bg').onclick=tutup;sh.querySelector('.xs-x').onclick=tutup;
+    sh.querySelectorAll('.xs-a button').forEach(x=>x.onclick=()=>{cb.forEach(c=>c.checked=x.dataset.a==='1');hit()});
+    cb.forEach(c=>c.onchange=hit);
+    go.onclick=async()=>{const sel=cb.filter(c=>c.checked).map(c=>bs[+c.dataset.i]);if(!sel.length)return;await simpan(sel,sel.length===1?nm(sel[0],0):nama,go);tutup()};
   };
   let tm=0;const jadwal=()=>{clearTimeout(tm);tm=setTimeout(pasang,250)};
-  new MutationObserver(m=>{if(m.some(x=>![...x.addedNodes,...x.removedNodes].every(n=>n.nodeType===1&&(n.classList&&(n.classList.contains('xb')||n.classList.contains('xbar'))||n.id==='xall'||n.id==='fzov'||(n.classList&&n.classList.contains('xallw'))))))jadwal()}).observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(m=>{if(m.some(x=>![...x.addedNodes,...x.removedNodes].every(n=>n.nodeType===1&&(n.classList&&(n.classList.contains('xb')||n.classList.contains('xbar'))||n.id==='xall'||n.id==='xsheet'||n.id==='fzov'||(n.classList&&n.classList.contains('xallw'))))))jadwal()}).observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();
   window.addEventListener('hashchange',jadwal);
 })();
