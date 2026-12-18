@@ -42,11 +42,12 @@ RT=[('performansi_so','performa_so.py',['Performa SO']),('st_digipos','st_digipo
     ('obor','obor.py',[]),('roulet','roulet.py',[]),('st_nota','st_nota.py',[]),('rollover','roulet.py',[]),('7_5day','redeem75.py',[]),('7.5day','redeem75.py',[]),
     ('monitoring_performance','monitoring_perf.py',['Site ID & performa site','Performa Site (semua metrik)']),('site','site_rev.py',['Site ID & performa site'])]
 CSV=[('detail_outlet_cvm','CVM',['CVM']),('detail_outlet_pv','--pv',['Outlet PV / SA']),('detail_outlet_sa','--sa',['Outlet PV / SA']),('ngrs','--ngrs',['NGRS'])]
+def jam_utc():return datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S')
 def stat(names,iso,cut=None):
     p=R/'status.json';j=json.loads(p.read_text())
     for i in j['items']:
         if i['n'] in names:
-            i['d']=iso;i.pop('c',None)
+            i['d']=iso;i.pop('c',None);i['j']=jam_utc()  # jam file diproses (tampil WIB di Status data)
             if cut:i['c']=cut
             if i['n']=='Outlet PV / SA':
                 s=(R/'penjualan.html').read_text();k=s.index('const D=')+8;c=json.JSONDecoder().raw_decode(s[k:])[0].get('C')
@@ -173,8 +174,8 @@ def stat_tambah(name,iso,g='DIGIPOS'):
     """Perbarui tanggal status; tambahkan item baru bila belum ada (program baru)."""
     p=R/'status.json';j=json.loads(p.read_text())
     it=next((i for i in j['items'] if i['n']==name),None)
-    if it:it['d']=iso;it.pop('c',None)
-    else:j['items'].append({'g':g,'n':name,'d':iso})
+    if it:it['d']=iso;it.pop('c',None);it['j']=jam_utc()
+    else:j['items'].append({'g':g,'n':name,'d':iso,'j':jam_utc()})
     p.write_text(json.dumps(j,ensure_ascii=False,indent=0).replace('\n ','\n'))
 def proses_hq(nm,dst):
     """File Program HQ Regional Sumbagteng: Klik Misi (klik_misi.py) + Banjir Cuan/Sultan Sahabat/Cuan Renewal (program_hq.py).

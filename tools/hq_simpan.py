@@ -12,7 +12,8 @@ def simpan(key,nm,lab,v,status):
     open(P,'w').write(t[:i]+'const HQ='+json.dumps(HQ,ensure_ascii=False,separators=(',',':'))+';\n')
     sp=os.path.join(os.path.dirname(P) or '.','status.json');iso=iso_dari(lab)
     j=json.load(open(sp));it=next((x for x in j['items'] if x['n']==status),None)
-    if it:it['d']=iso;it.pop('c',None)
+    jam=__import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%H:%M:%S')
+    if it:it['d']=iso;it.pop('c',None);it['j']=jam
     else:
-        k=max((q for q,x in enumerate(j['items']) if x['g']=='DIGIPOS'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':status,'d':iso})
+        k=max((q for q,x in enumerate(j['items']) if x['g']=='DIGIPOS'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'DIGIPOS','n':status,'d':iso,'j':jam})
     json.dump(j,open(sp,'w'),ensure_ascii=False,indent=0)
