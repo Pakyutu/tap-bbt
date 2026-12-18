@@ -33,4 +33,7 @@ def main(argv):
             out[k]['N']=[{'id':i,'nm':RW[i][nm],'rs':RW[i][rs],'kat':kat(x[1]),'v':x[0]} for i,x in M.items() if x[2]==t and sum(x[0][:10])>0];out[k]['NC']=c
     open(R0+'/data-tap-pj.js','w').write('window.TAPJ='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
     print({k:(len(v['O']),len(v['N']),v['C'],v.get('NC')) for k,v in out.items()})
+    try:  # tab NGRS di Digipos: sinkronkan ngrs-data.js dari penjualan.html + data-tap-pj.js
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import ngrs_data;ngrs_data.main(['ngrs_data'])
+    except Exception as e:print('ngrs_data dilewati:',e)
 if __name__=='__main__':main(sys.argv)

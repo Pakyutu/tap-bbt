@@ -97,4 +97,8 @@ def main(argv):
     print('M0',D.get('M0'),'CM',D.get('CM'),'CP',D['CP'],'CN',D['CN'],'C',D['C'])
     if not a.dry:
         s=s[:i]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[i+e:];open(p,'w').write(s)
+    if not a.dry:
+      try:  # tab NGRS di Digipos: sinkronkan ngrs-data.js dari penjualan.html + data-tap-pj.js
+          sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import ngrs_data;ngrs_data.main(['ngrs_data'])
+      except Exception as e:print('ngrs_data dilewati:',e)
 if __name__=='__main__':main(sys.argv)

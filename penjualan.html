@@ -272,7 +272,7 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
   <div class="row" style="justify-content:space-between">
     <div><h1>Dashboard Cluster Rohil<br><select id="ftap" aria-label="TAP" style="font-weight:600;font-size:.72em;margin-top:2px"><option value="BBT">TAP Bagan Batu</option><option value="BAA">TAP Bagan Siapi-api</option><option value="UJT">TAP Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></h1><div class="sub" id="sub"></div><div id="capinfo"></div></div>
     <div class="row">
-      <span class="lbl">Produk</span><div class="seg" id="prod"><button data-v="PV" class="on">PV</button><button data-v="SA">SA</button><button data-v="NGRS">NGRS<span class="shtx"> TRX</span></button></div><span id="pvw" style="display:none"><span class="lbl">Varian</span><div class="seg" id="pvar"></div></span>
+      <span class="lbl">Produk</span><div class="seg" id="prod"><button data-v="PV" class="on">PV</button><button data-v="SA">SA</button></div><span id="pvw" style="display:none"><span class="lbl">Varian</span><div class="seg" id="pvar"></div></span>
       <span class="lbl">Tanggal</span><select id="fa" title="Dari tanggal"></select><span class="mu" style="font-size:12px">s.d.</span><select id="fb" title="Sampai tanggal"></select><div class="gsearch"><input id="gq" type="search" placeholder="Cari outlet, ID, SF…" autocomplete="off" aria-label="Pencarian cepat"><div id="gres" hidden></div></div><button class="btn ftog" id="ftog">Filter</button><button class="btn" id="fsbtn" title="Layar penuh">⛶<span class="shtx"> Layar penuh</span></button><button class="btn" id="wabtn" title="Salin teks laporan untuk WhatsApp">📝<span class="shtx"> Teks WA</span></button><span class="shotw"><button class="btn" id="shot" title="Simpan sebagai gambar">📷<span class="shtx"> Gambar</span></button><div id="shotmenu"><button data-a="share">Bagikan ke WhatsApp…</button><button data-a="copy">Salin gambar</button><button data-a="dl">Unduh JPG</button></div></span>
     </div>
   </div>
@@ -339,7 +339,6 @@ const PJP=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const byId={};D.O.forEach(o=>byId[o.id]=o);
 const S={gab:1,prod:'PV',a:1,b:99,kec:'',sf:'',kat:'',pjp:'',tab:'ring',q:'',st:'all',sk:'gap',sd:1,page:0,open:null};
 try{const t=localStorage.getItem('vfbbt_tab');if(t&&t!=='tem')S.tab=t}catch(e){}
-try{if(new URLSearchParams(location.search).get('prod')==='NGRS'&&TAP==='ALL')S.prod='NGRS'}catch(e){}
 const $=id=>document.getElementById(id);
 const f=v=>v==null?'–':Math.round(v).toLocaleString('id-ID');
 const cls=v=>v>0?'up':(v<0?'dn':'');
@@ -862,11 +861,7 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(b&&b.parentElement.id==='pvar'){S.pvar=b.dataset.v;render();return}
-  if(b&&b.parentElement.id==='prod'){ // NGRS dihitung se-Rohil (satu kesatuan, tanpa pilah TAP): pindah ke tampilan Cluster tanpa mengubah pilihan TAP tersimpan
-    const v=b.dataset.v,u=new URL(location.href);
-    if(v==='NGRS'&&TAP!=='ALL'){u.searchParams.set('tap','ALL');u.searchParams.set('prod','NGRS');location.href=u.toString();return}
-    if(v!=='NGRS'&&u.searchParams.get('prod')==='NGRS'){u.searchParams.delete('prod');u.searchParams.delete('tap');location.href=u.toString();return}
-    S.prod=v;S.page=0;S.open=null;render();return}
+  if(b&&b.parentElement.id==='prod'){const v=b.dataset.v;S.prod=v;S.page=0;S.open=null;render();return}
   if(b&&b.parentElement.id==='tabs'){S.tab=b.dataset.t;try{localStorage.setItem('vfbbt_tab',S.tab)}catch(e){};render();window.scrollTo(0,0);return}
   const th=e.target.closest('th.s');if(th){const k=th.dataset.s;if(S.sk===k)S.sd*=-1;else{S.sk=k;S.sd=['id','nm','rs','kec','sf','pjp'].includes(k)?1:(k==='gap'||k==='mom'?1:-1)}S.page=0;render();return}
   const tr=e.target.closest('tr.cl');
