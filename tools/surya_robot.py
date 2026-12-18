@@ -92,6 +92,8 @@ def ambil_st(s):
         hal+=1
     m=re.search(r'Update terakhir:\s*(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})',d.get_text(' '))
     if m and m.group(2).lower() in BLN3:ctx_st['d']=datetime.date(int(m.group(3)),BLN3[m.group(2).lower()],int(m.group(1)))
+    mj=re.search(r'Update terakhir:[^\n]*?jam\s*(\d{1,2})[.:](\d{2})',d.get_text(' '))
+    if mj:ctx_st['j']=f'{(int(mj.group(1))-7)%24:02d}:{mj.group(2)}:00'  # jam update SURYA (WIB) disimpan sebagai UTC, sama seperti item status lain
     if tot<800:raise Gagal(f'outlet ST terlalu sedikit ({tot}) - dicurigai anomali')
     a=tulis('st.txt',';'.join(ST));b=tulis('unl.txt',';'.join(UN))
     print('ST outlet',tot,'ber-ST',len(ST),'unlimited',len(UN));return a,b,tot
@@ -229,11 +231,11 @@ def ambil_fund(s,tgl):
     json.dump({'tgl':tgl.isoformat(),'h0':h0,'rows':rows},open(p,'w'),ensure_ascii=False);return p
 
 def dmy(x):return f'{x.day} '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][x.month-1]
-def status(nama,d,c,label=None):
+def status(nama,d,c,label=None,jam=None):
     p='status.json';S=json.load(open(p));L=S['items'] if isinstance(S,dict) and 'items' in S else S
     for g in L:
         if isinstance(g,dict) and g.get('n')==nama:
-            lama=g.get('d');g['d']=d;g['c']=c;g['j']=datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S')  # jam data diambil dari SURYA (UTC)
+            lama=g.get('d');g['d']=d;g['c']=c;g['j']=jam or datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S')  # jam data diambil dari SURYA (UTC)
             LAP.append(f"{label or nama}: {dmy(datetime.date.fromisoformat(d))} "+('(tetap, belum ada data baru)' if lama==d else '(baru)'));break
     else:print('item status tidak ada:',nama)
     json.dump(S,open(p,'w'),ensure_ascii=False,indent=0)
@@ -265,7 +267,7 @@ def main(argv):
     def st():
         a,b,t=ambil_st(s)
         if not kering:
-            jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)')
+            jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)',jam=ctx_st.get('j'))
     def soh():
         o,sisa=ambil_soh(s)
         for fam in('PV','SA'):
