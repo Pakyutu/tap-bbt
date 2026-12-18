@@ -33,9 +33,11 @@ def baca(path):
         R={'VF':[],'SA':[]}
         for i,r in enumerate(wb[sh].iter_rows(values_only=True)):
             if i==0 or not r or r[0] is None:continue
+            r=tuple(r)+(None,)*max(0,9-len(r))  # baris pendek (kolom kosong di ujung) dilengkapi
             sn=str(r[0]).strip();sn=sn[:-2] if sn.endswith('.0') else sn
             if not re.fullmatch(r'\d{8,}',sn):continue
             prod=str(r[2]).strip().upper();tg=str(r[6])[:10]
+            if not re.match(r'\d{4}-\d{2}-\d{2}',tg):continue  # tanpa tanggal order: dilewati (bukan dimasukkan dengan tanggal 'None')
             pk,dw=_den(prod,r[4],r[3]);sf=str(r[7] or '').strip()
             R['SA' if prod=='SA' else 'VF'].append((tg,sn,pk,dw,sfb(sf) if tp=='BBT' else (sf.title() if sf else '(tanpa SF)')))
         out[tp]=R

@@ -62,3 +62,17 @@ def test_klik_numv():
     assert klik_misi.numv(2.5) == 2.5
     assert klik_misi.numv('x') == 0
     assert klik_misi.numv(True) == 0
+
+
+def test_rekap_sn_baris_pendek(tmp_path):
+    import sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+    import openpyxl, rekap_sn
+    p = tmp_path / 'r.xlsx'; wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'BAGAN BATU'
+    ws.append(['sn', 'm', 'p', 'd', 'v', 'a', 't', 's', 'tap'])
+    ws.append(['400126240525', None, 'VF', '7GB 3 hari', 'Reguler', None, '2026-12-17', 'Teguh Ariwibowo', 'BBT'])
+    ws.append(['400126240526', None, 'VF', '7GB 3 hari'])
+    wb.create_sheet('BAGAN SIAPI API').append(['x']); wb.create_sheet('UJUNG TANJUNG').append(['x'])
+    wb.save(p)
+    o = rekap_sn.baca(str(p))
+    assert len(o['BBT']['VF']) == 1
