@@ -20,7 +20,9 @@ def say(t):
     if t.startswith(('❌','Error')):GAGAL.append(t)
     return call('sendMessage',chat_id=CH,text=t[:3500])['result']['message_id']
 PG=[None]
+LAST=['']
 def pg(t):
+    LAST[0]=t
     if t.startswith('❌'):GAGAL.append(t)
     try:
         if PG[0]:call('editMessageText',chat_id=CH,message_id=PG[0],text=t[:3500])
@@ -200,7 +202,7 @@ def run_p(cmd,label,a=30,b=92):
         p=a
         while not st.wait(2.5):
             if p<b:p+=1
-            pg(f'⏳ {p}% · {label}')
+            if not st.is_set():pg(f'⏳ {p}% · {label}')
     th=threading.Thread(target=tick,daemon=True);th.start()
     try:return run(cmd)
     finally:st.set();th.join(timeout=5)
@@ -409,6 +411,9 @@ def proses(msg):
     ok,_=run(['git','diff','--quiet'])
     if ok==0:pg(f'➖ {nm}: tidak ada perubahan data (file sama?).');return False
     pg(f'✅ 100% · {nm} masuk · {lab}{note} (tayang ±1 mnt)');return True
+def tutup(ubah):  # pesan kemajuan (⏳ x%) tidak boleh tersisa setelah proses selesai
+    if LAST[0].startswith('⏳') and PG[0]:
+        pg('✅ Selesai diproses' if ubah else '➖ Selesai, tidak ada perubahan data')
 ACK=int(os.environ.get('TG_ACK') or 0) or None
 def bump():
     s=(R/'sw.js').read_text()
@@ -421,6 +426,7 @@ def main():
             PG[0]=None
             try:ubah=proses(m)
             except Exception as e:galat(e);ubah=False
+            tutup(ubah)
             if ubah:bump()
         return
 
@@ -433,6 +439,7 @@ def main():
         PG[0]=None
         try:ubah|=proses(m)
         except Exception as e:galat(e)
+        tutup(ubah)
     OFF.write_text(str(o))
     if ubah:bump()
 if __name__=='__main__':
