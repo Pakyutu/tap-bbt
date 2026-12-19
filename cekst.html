@@ -27,7 +27,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:12.5px;margin-top:6px}
 .pk{margin-top:6px;font-size:13px}.pk b{font-weight:600}.rg{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mu);margin-top:2px;line-height:1.5}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right}th{color:var(--mu);font-size:11.5px;font-weight:600}td:first-child,th:first-child{text-align:left}
 .ag{font-size:12.5px;margin-top:8px}.ag.a3{color:var(--ac)}.ag.a2{color:var(--wn)}.ag.a4{color:var(--mu)}td.ag{font-size:13px;margin:0}
-.bk{margin:2px 0 3px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cpb{border:1px solid var(--bd);background:var(--soft);color:var(--tx);border-radius:999px;padding:7px 13px;min-height:34px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,.btn{touch-action:manipulation}.tabs{flex-wrap:wrap}.tabs button{min-width:0}</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
+.bk{margin:2px 0 3px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cpb{border:1px solid var(--bd);background:var(--soft);color:var(--tx);border-radius:999px;padding:7px 13px;min-height:34px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,.btn{touch-action:manipulation}.tabs{flex-wrap:wrap}.tabs button{min-width:0}</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><script src="tap-aktif.js"></script>
+</head><body><div class="w">
 <h1>Cek WL vs ST</h1><div class="sub" id="sub"></div><div class="tabs" id="tapb"></div>
 <div class="tabs" id="pt"></div>
 <div class="card" id="c1"><h2>Cek SN</h2><textarea id="c1i" rows="2" inputmode="numeric" placeholder="Tempel 1 atau beberapa SN" style="width:100%;font:600 15px ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--soft);color:var(--tx);resize:vertical"></textarea><div class="row"><button class="btn" id="c1b" style="flex:1">Cek</button><button class="btn s" id="c1x">Hapus</button></div><div id="c1r"></div></div>
@@ -104,7 +105,7 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};if(d.cp){
   if(d.cs!=null)copy(sfTxt(CT().G[P].sf[+d.cs]),t);if(t.id==='cpr')copy(rekap(),t);if(t.id==='cpb')copy(belum(),t)});
 
 // ---- Filter TAP: BBT = Cek WL vs ST (tab di bawah); BAA/UJT = dropingan SN per SF (pembanding ST menyusul)
-const TN={BBT:'BBT',BAA:'BAA',UJT:'UJT',ALL:'Cluster'};try{const t=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap');if(TN[t])TP=t}catch(e){}
+const TN={BBT:'BBT',BAA:'BAA',UJT:'UJT',ALL:'Cluster'};try{const t=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap');if(TN[t]&&TAPOK(t))TP=t}catch(e){}
 let DP='VF';const MNm=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],fdd=s=>{const[y,m,d]=s.split('-');return +d+' '+MNm[+m-1]};
 function anoCard(){const W=(typeof WLT!=='undefined')&&WLT[TP]; if(!W)return '';const X=(W.X||[]).filter(r=>r[0]===(P.startsWith('SA')?'SA':'VF')),xt=X.reduce((a,r)=>a+r[6],0);return X.length?`<div class="card"><h2>⚠️ Anomali dipisah (${X.length} baris · ${nf(xt)} pcs)</h2><div style="overflow-x:auto"><table><tr><th>Tgl</th><th>SF</th><th>Paket</th><th>SN</th><th>Pcs</th></tr>${[...X].sort((a,b)=>a[4]<b[4]?-1:1).map(r=>`<tr><td>${fdd(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${r[4]}–${r[5]}</td><td>${nf(r[6])}</td></tr>`).join('')}</table></div></div>`:''}
 function drawD(){const W=(typeof WLT!=='undefined')&&WLT[TP];const R0=$('res');
@@ -123,7 +124,7 @@ function setTap(t){TP=t;try{localStorage.setItem('tap',t)}catch(e){}
   const ok=TP==='BBT'||TP==='ALL'||(CK.TAP&&CK.TAP[TP]&&Object.keys(CK.TAP[TP].G).length);
   $('pt').style.display=ok?'':'none';$('sub').style.display=ok?'':'none';
   if(ok){ptabs();draw()}else drawD()}
-$('tapb').innerHTML=Object.keys(TN).map(k=>`<button data-tp="${k}" class="${k===TP?'on':''}">${TN[k]}</button>`).join('');
+$('tapb').innerHTML=Object.keys(TN).filter(TAPOK).map(k=>`<button data-tp="${k}" class="${k===TP?'on':''}">${TN[k]}</button>`).join('');
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.tp)setTap(t.dataset.tp);if(t.dataset.dp){DP=t.dataset.dp;drawD()}});
 setTap(TP);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));

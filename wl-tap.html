@@ -15,7 +15,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 5px;b
 td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 .wn{color:var(--wn);font-size:12.5px;margin:4px 0}.tw{overflow-x:auto}.mono{font:12px ui-monospace,Menlo,monospace}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpi div{background:var(--soft);border-radius:10px;padding:9px 10px;font-size:11.5px;color:var(--mu)}.kpi b{display:block;font-size:17px;color:var(--tx)}
-</style></head><body><div class="w">
+</style><script src="tap-aktif.js"></script>
+</head><body><div class="w">
 <h1 id="h1">Dropingan WL</h1><div class="sub" id="sub"></div>
 <div class="tabs" id="tt"></div><div class="tabs" id="tp"></div><div id="o"></div>
 <div class="sub" id="ft"></div>
@@ -28,9 +29,9 @@ const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des
 // nama paket diseragamkan antar sumber (Cek WL BBT vs dropingan BAA/UJT) supaya bisa dijumlah se-Cluster
 const np=(p,P)=>{let s=String(p).replace(/(\d)\s+GB/i,'$1GB').replace(/(\d+)\s*(?:hari|H)\b/i,'$1H').replace(/^BYU\b/i,'ByU').replace(/^SA BYU\b/i,'SA ByU');
  if(P==='SA')s=s.replace(/\s\d+H$/,'');return s.replace(/^Unl\b/i,'ByU Unl')};
-const TK=['BBT','BAA','UJT','ALL'].filter(k=>k==='ALL'||(k==='BBT'?typeof CK!=='undefined'&&CK.G:WLT[k]));
+const TK=['BBT','BAA','UJT','ALL'].filter(k=>TAPOK(k)&&(k==='ALL'||(k==='BBT'?typeof CK!=='undefined'&&CK.G:WLT[k])));
 let T='ALL';try{T=new URLSearchParams(location.search).get('tap')||localStorage.getItem('tap')||'ALL'}catch(e){}
-if(!TK.includes(T))T='ALL';let P='VF';
+if(!TK.includes(T))T=TK[0];let P='VF';
 function one(k,P){ // -> {M:{sf:{paket:pcs}},dd:{tgl:pcs},X:[],upd}
  const M={},dd={},add=(sf,p,v)=>{const q=np(p,P);(M[sf]=M[sf]||{})[q]=(M[sf][q]||0)+v};
  if(k==='BBT'){const Gs=Object.keys(CK.G).filter(g=>g.startsWith(P+' ')).map(g=>CK.G[g]);if(!Gs.length)return{M,dd,X:[],upd:''};

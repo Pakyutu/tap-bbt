@@ -19,7 +19,8 @@ th,td{padding:9px 11px;text-align:right;white-space:nowrap;border-top:1px solid 
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:600;z-index:1;min-width:112px;border-right:1px solid var(--bd);background-clip:padding-box}th:first-child{background:var(--soft)}
 tr.me td{background:color-mix(in srgb,var(--ac) 8%,var(--card))}tr.me td:first-child{background:color-mix(in srgb,var(--ac) 14%,var(--card))}
 .ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
-</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script></head><body><div class="w">
+</style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><script src="tap-aktif.js"></script>
+</head><body><div class="w">
 <div class="hd"><h1>Report Harian</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta"></div>
 <div class="ch" id="tabs"></div><div class="ch g" id="grp"></div>
@@ -47,7 +48,7 @@ function draw(){
  let h="<table><tr><th>"+(t.judul||t.nama).replace(/</g,"")+"</th>"+g.i.map(i=>"<th>"+t.cols[i][1]+"</th>").join("")+"</tr>";
  const cell=v=>'<td class="'+(/^-\s*\d|^\(/.test(v||"")?"ng":"")+'">'+(v||'<span class="mu">–</span>')+"</td>";
  if(t.list){t.list.filter(r=>ST.tap==="ALL"||r.t===ST.tap||r.t==="ALL").forEach(r=>{h+='<tr class="'+(r.k?"":"me")+'"><td>'+(r.k?"&nbsp;&nbsp;":"")+r.n+"</td>"+g.i.map(i=>cell(r.v[i])).join("")+"</tr>"})}
- else{["BBT","BAA","UJT","ALL","BR"].filter(k=>t.rows[k]).forEach(k=>{h+='<tr class="'+(k===ST.tap?"me":"")+'"><td>'+NM[k]+"</td>"+g.i.map(i=>cell(t.rows[k][i])).join("")+"</tr>"})}
+ else{["BBT","BAA","UJT","ALL","BR"].filter(k=>t.rows[k]&&(k==="BR"||TAPOK(k))).forEach(k=>{h+='<tr class="'+(k===ST.tap?"me":"")+'"><td>'+NM[k]+"</td>"+g.i.map(i=>cell(t.rows[k][i])).join("")+"</tr>"})}
  $("tb").innerHTML=h+"</table>";
 }
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){ST.tab=b.dataset.t;ST.g=0;draw()}};
