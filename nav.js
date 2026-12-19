@@ -95,7 +95,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  }
  function upd(){
   raf=0;var o=off(),found=null,ts=document.querySelectorAll("table");
-  for(var i=0;i<ts.length;i++){var t=ts[i];if(!t.offsetParent||t.closest("#fzov")||t.closest(".tsh"))continue;
+  for(var i=0;i<ts.length;i++){var t=ts[i];if(!t.offsetParent||t.closest("#fzov")||t.closest(".tsh")||(t.classList.contains("mcard")&&innerWidth<=700))continue;
    var h=t.tHead?t.tHead.rows[0]:t.rows[0];if(!h||h.cells.length<3||!h.cells[0]||h.cells[0].tagName!=="TH")continue;
    var r=t.getBoundingClientRect(),hr=h.getBoundingClientRect();
    if(r.top<o-1&&r.bottom>o+hr.height+20){found=[t,h,r];break}}
