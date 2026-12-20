@@ -12,7 +12,7 @@
   const keys=()=>TAP==='ALL'?['BBT','BAA','UJT']:[TAP];
   function data(){
     const by={};(O||[]).forEach(o=>by[String(o.id)]=o);
-    let L=[];keys().forEach(k=>(NGRS.T[k]||[]).forEach(r=>{const o=by[r[0]];L.push({id:r[0],nm:r[1],kat:r[2],o:r[3],n:r[4],f:r[14],sf:o?o.sf:'(Luar PJP)',kec:o?o.kec:'(Luar PJP)'})}));
+    let L=[];keys().forEach(k=>(NGRS.T[k]||[]).forEach(r=>{const o=by[r[0]];L.push({id:r[0],nm:r[1],kat:r[2],o:r[3],n:r[4],f:r[14],sf:o?o.sf:'Luar PJP',kec:o?o.kec:'Luar PJP'})}));
     return L.filter(x=>(!st.kec||x.kec===st.kec)&&(!st.sf||x.sf===st.sf))}
   const sum=a=>a.reduce((s,x)=>(s.o+=x.o,s.n+=x.n,s.f+=x.f,s.c++,x.n>0&&s.a++,s),{o:0,n:0,f:0,c:0,a:0});
   R.ngrs=function(){
