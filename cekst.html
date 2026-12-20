@@ -150,13 +150,13 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
     if(w){const m=Math.min(e,w[1])-n+1,k=w[2]+'|'+w[3]+'|'+w[4]+'|'+w[5];const o=G.get(k)||{w,c:0};o.c+=m;G.set(k,o);n=Math.min(e,w[1])+1}
     else{const i=lb(T.W,n),nx=i<T.W.length?T.W[i][0]:Infinity,m=Math.min(e,nx-1)-n+1;luar+=m;n+=m}}}
   const L=[...G.values()].sort((a,b)=>b.c-a.c),ot=T.O[s[4]],dt=tg(T.D[s[2]]);
-  const li=L.slice(0,40).map(o=>'<div>'+esc(T.K[o.w[5]])+' · '+esc(T.F[o.w[4]])+' · '+esc(T.G[o.w[2]])+(T.D[o.w[3]]?' · drop '+tg(T.D[o.w[3]]):'')+' — <b>'+o.c+'</b> SN</div>').join('')+(L.length>40?'<div class="mu">+'+(L.length-40)+' kelompok lain</div>':'')+(luar?'<div class="mu">Tidak ada di WL: '+luar+' SN</div>':'');
+  const li=L.slice(0,40).map(o=>'<div>'+esc(T.K[o.w[5]])+' · '+esc(T.F[o.w[4]])+' · '+esc(T.G[o.w[2]])+(T.D[o.w[3]]?' · drop '+tg(T.D[o.w[3]])+(T.D[o.w[3]]>T.D[s[2]]?' (WL gudang)':''):'')+' — <b>'+o.c+'</b> SN</div>').join('')+(L.length>40?'<div class="mu">+'+(L.length-40)+' kelompok lain</div>':'')+(luar?'<div class="mu">Tidak ada di WL: '+luar+' SN</div>':'');
   return '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ac)">Semua ST '+esc(ot||'-')+' · '+dt+': '+tot+' SN dari '+L.length+' WL</summary><div style="margin-top:6px;font-size:13px;line-height:1.5">'+li+'</div></details>'}
  function cek2(sn,T){const n=+sn,w=fnd(T.W,n),s=fnd(T.S,n),C=CT();
   const g=w?T.G[w[2]]:'',c=g?(g.startsWith('VF')?C.cutVF:C.cutSA):'',dd=w?T.D[w[3]]:'';
   let st,cl,l=[];
   if(w)l.push('<b>Dari WL</b>: '+esc(T.F[w[4]])+' · '+esc(T.K[w[5]])+' · '+esc(g)+(dd?' · drop '+tg(dd)+umur(g,dd):''));
-  if(s){const ot=T.O[s[4]],tp=T.P[s[3]];l.push('<b>Di-ST</b>: '+tg(T.D[s[2]])+' · outlet '+esc(ot||'-')+(tp?' · TAP '+esc(tp):''));st='✅ Sudah ST';cl='var(--ok)';if(!w)l.push('SN tidak ada di WL '+TP);l.push(semua(T,s))}
+  if(s){const ot=T.O[s[4]],tp=T.P[s[3]];l.push('<b>Di-ST</b>: '+tg(T.D[s[2]])+' · outlet '+esc(ot||'-')+(tp?' · TAP '+esc(tp):'')+(dd&&T.D[s[2]]<dd?' <span style="color:var(--mu)">(sebelum drop ke SF, WL gudang)</span>':''));st='✅ Sudah ST';cl='var(--ok)';if(!w)l.push('SN tidak ada di WL '+TP);l.push(semua(T,s))}
   else if(w){st='⏳ Belum ST';cl='var(--ac)';if(c)l.push('<span style="color:var(--mu)">Data ST s/d '+tg(c)+'. ST sesudah itu belum terbaca.</span>')}
   else{st='❔ Tidak ditemukan';cl='var(--mu)';l.push('SN tidak ditemukan di WL TAP ini')}
   return [st,cl,l.join('<br>')]}
