@@ -1,5 +1,5 @@
 """NGRS per TAP untuk tab Digipos (Trx): baca D.N (BBT, penjualan.html) + TAPJ[BAA|UJT].N (data-tap-pj.js) -> ngrs-data.js.
-Baris: [id, nama, kat, M-1 periode sama, M berjalan, 10 bulan penuh...]. Jalankan setelah surya_outlet.py/pj_tap.py (otomatis dipanggil robot & bot)."""
+Baris: [id, nama, kat, M-1 periode sama, M berjalan, 10 bulan penuh..., no RS]. Jalankan setelah surya_outlet.py/pj_tap.py (otomatis dipanggil robot & bot)."""
 import json,os,re,sys,datetime
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -8,7 +8,7 @@ def baris(N,cps):
     for r in N:
         v=r['v']
         if len(v)<10+2*n:continue
-        out.append([str(r['id']),r['nm'],r.get('kat') or 'Reguler',v[10+n-1],v[10+2*n-1]]+v[:10])
+        out.append([str(r['id']),r['nm'],r.get('kat') or 'Reguler',v[10+n-1],v[10+2*n-1]]+v[:10]+[str(r.get('rs') or '')])
     return out
 
 def hitung(html,tapjs):
