@@ -1,7 +1,7 @@
 /* TAP yang ditampilkan di aplikasi. BAA/UJT disembunyikan dulu (belum bayar).
    Mau dinyalakan lagi: tambahkan 'BAA' / 'UJT' ke daftar ini. Pilihan Cluster otomatis muncul kalau TAP aktif > 1.
    Data BAA/UJT tidak dihapus, robot & bot tetap jalan seperti biasa. */
-window.TAPAKTIF=['BBT'];
+window.TAPAKTIF=['BBT','BAA','UJT'];
 window.TAPOK=function(k){return k==='ALL'?window.TAPAKTIF.length>1:window.TAPAKTIF.indexOf(k)>=0};
 (function(){
   var A=window.TAPAKTIF,F=A[0]||'BBT';
