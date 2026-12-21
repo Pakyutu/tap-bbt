@@ -1,0 +1,12 @@
+File: in_Propose_List_City_Program_Area_1.xlsx (0.0 MB)
+== Sheet "List": 32 baris × 3 kolom
+  1:  | SUMBAGUT
+  2: Program | Ceklist | Selected
+  3: ● Pasti Pelanggan Suka | All
+  4: ● Cuan DigiSTAR Sellout Perdana | All
+  5: ● Cuan DigiSTAR by.U | All
+  6: ● Cuan DigiSTAR Hyper 5G | All
+== Sheet "Program List City": 41 baris × 18 kolom
+  4: REGION | BRANCH | CLUSTER | KABUPATEN | Program Exisiting
+  5:  |  |  |  | ● Pasti Pelanggan Suka | ● Cuan DigiSTAR Sellout Perdana | ● Cuan DigiSTAR by.U | ● Cuan DigiSTAR Hyper 5G | ● Cuan DigiSTAR Digital (PRODI) | ● Cuan DigiSTAR Orbit & Orbit 5G | ● Cuan DigiSTAR VF Redeem | ● Cuan DigiSTAR SIMPATI+ | ● Dealing Misi Retail SIMPATI | ● Dealing Misi Extra SIMPATI | ● Dealing Misi Pareto SIMPATI | ● Dealing Misi Sultan | ● Dealing Misi Sultan Extra | ● Dealing Misi Isi Ulang by.U
+  6: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18
