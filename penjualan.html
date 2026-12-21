@@ -790,7 +790,7 @@ function rTj(){
   <div class="card tw"><h3>Daftar outlet</h3><div class="sub">${LL.length} outlet${LL.length>=100?' (100 teratas)':''}</div><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th>#</th><th class="l">Outlet</th>${hd}</tr>${LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${esc(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${esc(fst(o.sf))} · ${esc(o.kec||'')}</span></td>${v(o.id).map((q,j)=>cell(q,j===2||j===5)).join('')}</tr>`).join('')}</table></div>`}
 
 const AK={sf:'',k:'t20'};
-const AKK={t20:['Top 20','TOP 20'],t100:['Top 100','TOP 100'],osb:['OSB','OSB'],osk:['OSAKA','OSAKA']};
+const AKK={all:['Semua outlet','TOTAL'],t20:['Top 20','TOP 20'],t100:['Top 100','TOP 100'],osb:['OSB','OSB'],osk:['OSAKA','OSAKA']};
 function akPlan(P,rowNm,seg,judul){
   if(!P||!P.rows[rowNm])return '';
   const r=P.rows[rowNm],ix={},ord=[];
@@ -803,8 +803,8 @@ function akPlan(P,rowNm,seg,judul){
 function rAksi(){
   const el=$('p-aksi');
   if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>🎯 Report Action</h3><div class="sub">Belum ada data titip jual</div></div>';return}
-  const R=typeof RA!=='undefined'?RA:null,set=k=>k==='t20'?null:new Set(R?R[k]:[]);
-  const inK=x=>AK.k==='t20'?katOf(x.id,x.kat)==='Top 20':set(AK.k).has(String(x.id));
+  const R=typeof RA!=='undefined'?RA:null,set=k=>k==='t20'||k==='all'?null:new Set(R?R[k]:[]);const SS={t100:new Set(R?R.t100:[]),osb:new Set(R?R.osb:[]),osk:new Set(R?R.osk:[])};const tag=x=>[katOf(x.id,x.kat)==='Top 20'?'Top 20':'',SS.t100.has(String(x.id))?'Top 100':'',SS.osb.has(String(x.id))?'OSB':'',SS.osk.has(String(x.id))?'OSAKA':''].filter(Boolean).join(' · ')||'–';
+  const inK=x=>AK.k==='all'?true:AK.k==='t20'?katOf(x.id,x.kat)==='Top 20':set(AK.k).has(String(x.id));
   const base=D.O.filter(inK),sfs=[...new Set(base.map(x=>x.sf))].sort();
   if(AK.sf&&!sfs.includes(AK.sf))AK.sf='';
   const F=FU(),fvv=id=>F&&F.c===DC?(F.o[String(id)]||[]):[];
@@ -813,9 +813,9 @@ function rAksi(){
   const bySf={};L.forEach(r=>{const o=bySf[r.x.sf]=bySf[r.x.sf]||{n:0,a:0,b:0,c:0};o.n++;if(!r.bel&&!r.kon)o.a++;else if(!r.bel)o.b++;else if(!r.kon)o.c++});
   const sfr=Object.entries(bySf).sort((a,b)=>b[1].a-a[1].a||b[1].n-a[1].n);
   const ks=AKK[AK.k][0],z=v=>v?f(v):'<span class="mu">–</span>';
-  const hd=`<tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th>Beli PV Reguler</th><th>Beli PV By.U</th><th>Beli SA Simpati</th><th>Beli SA By.U</th><th>Titip SA Simpati</th><th>Titip SA By.U</th><th>Titip SA total</th><th>Titip VF Reg</th><th>Titip VF By.U</th><th>Titip VF total</th></tr>`;
-  const row=r=>`<tr><td class="fz1">${r.x.id}</td><td class="l nmc fz2">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||'')}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td></tr>`;
-  const tbl=a=>`<div class="tw"><table>${hd}${a.slice().sort((x,y)=>y.full-x.full).map(row).join('')||'<tr><td colspan="14" class="mu">Tidak ada</td></tr>'}</table></div>`;
+  const hd=`<tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th class="l">Kelompok</th><th>Beli PV Reguler</th><th>Beli PV By.U</th><th>Beli SA Simpati</th><th>Beli SA By.U</th><th>Titip SA Simpati</th><th>Titip SA By.U</th><th>Titip SA total</th><th>Titip VF Reg</th><th>Titip VF By.U</th><th>Titip VF total</th></tr>`;
+  const row=r=>`<tr><td class="fz1">${r.x.id}</td><td class="l nmc fz2">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||'')}</td><td class="l">${tag(r.x)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td></tr>`;
+  const tbl=a=>`<div class="tw"><table>${hd}${a.slice().sort((x,y)=>y.full-x.full).map(row).join('')||'<tr><td colspan="15" class="mu">Tidak ada</td></tr>'}</table></div>`;
   const nSA=L.filter(r=>!r.sa).length,nVF=L.filter(r=>!r.vf).length;
   const TN={BBT:'BAGAN BATU',BAA:'BAGAN SIAPI-API',UJT:'UJUNG TANJUNG',ALL:'CLUSTER ROKAN HILIR'}[TAP]||'CLUSTER ROKAN HILIR';
   const seg=AKK[AK.k][1],spOk=R&&R.sp;
