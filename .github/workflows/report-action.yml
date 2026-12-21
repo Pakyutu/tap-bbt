@@ -1,0 +1,33 @@
+name: Report Action (Google Sheet)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1,6 * * *'
+permissions: {contents: write}
+concurrency: {group: report-action, cancel-in-progress: false}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q openpyxl
+      - name: Unduh sheet
+        run: |
+          i=$(grep -v '^#' tools/report_action_id.txt | head -1 | tr -d '[:space:]')
+          for k in 1 2 3; do curl -sfL -A 'Mozilla/5.0' -o /tmp/ra.xlsx "https://docs.google.com/spreadsheets/d/$i/export?format=xlsx" && break; sleep 20; done
+          ls -l /tmp/ra.xlsx
+      - name: Olah
+        run: |
+          python3 tools/report_action.py /tmp/ra.xlsx || echo "kode $?"
+      - name: Simpan
+        run: |
+          git config user.name "tap-bot"; git config user.email "bot@users.noreply.github.com"
+          git add report-action-data.js status.json
+          git diff --cached --quiet && exit 0
+          v=$(grep -o 'tap-bbt-v[0-9]*' sw.js | head -1 | grep -o '[0-9]*$'); sed -i "s/tap-bbt-v[0-9]*/tap-bbt-v$((v+1))/" sw.js; git add sw.js
+          git commit -qm "Report Action: data sheet"
+          for i in 1 2 3; do git pull -q --rebase && git push && break; sleep 5; done
