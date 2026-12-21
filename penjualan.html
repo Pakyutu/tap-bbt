@@ -804,7 +804,7 @@ function rAksi(){
   const el=$('p-aksi');
   if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>🎯 Report Action</h3><div class="sub">Belum ada data titip jual</div></div>';return}
   const R=typeof RA!=='undefined'?RA:null,set=k=>k==='t20'?null:new Set(R?R[k]:[]);
-  const inK=x=>AK.k==='t20'?x.kat==='Top 20':set(AK.k).has(String(x.id));
+  const inK=x=>AK.k==='t20'?katOf(x.id,x.kat)==='Top 20':set(AK.k).has(String(x.id));
   const base=D.O.filter(inK),sfs=[...new Set(base.map(x=>x.sf))].sort();
   if(AK.sf&&!sfs.includes(AK.sf))AK.sf='';
   const F=FU(),fvv=id=>F&&F.c===DC?(F.o[String(id)]||[]):[];
