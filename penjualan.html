@@ -328,6 +328,7 @@ const bln=w=>{let i=MSH.indexOf(w),A=MSH;if(i<0){i=MLG.indexOf(w);A=MLG}if(i<0)r
 const TAPS={BBT:"Bagan Batu",BAA:"Bagan Siapi-api",UJT:"Ujung Tanjung",ALL:"Cluster Rohil"};
 let TAP="BBT";try{TAP=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!TAPS[TAP]||(TAP!=="BBT"&&!window.TAPJ))TAP="BBT";window.TAPSEL=TAP;
+window.BBT0={O:D.O,CP:D.CP};
 if(TAP!=="BBT"){const ks=TAP==="ALL"?["BAA","UJT"]:[TAP];let O2=[],N2=[];
  if(TAP==="ALL"){const n=D.CP.length,j=D.CP.indexOf(D.C),m=D.CN.length,jn=D.CN.length-1,sl=(a,k,q)=>a.slice(0,10).concat([a[10+q],a[10+k+q]]);
   O2=D.O.map(o=>Object.assign({},o,{pv:sl(o.pv,n,j),sa:sl(o.sa,n,j)}));N2=D.N.map(r=>Object.assign({},r,{v:sl(r.v,m,jn)}))}
@@ -818,19 +819,24 @@ async function akExcel(btn){
     const R=typeof RA!=='undefined'?RA:null,F=FU(),SS={t100:new Set(R?R.t100:[]),osb:new Set(R?R.osb:[]),osk:new Set(R?R.osk:[])};
     const fvv=id=>F&&F.c===DC?(F.o[String(id)]||[]):[];
     const ya=b=>b?'Ya':'';
-    const head=['ID Outlet','Outlet','No RS','SF','Kecamatan','Hari PJP','Top 20','Top 100','OSB','OSAKA','Status','Beli PV Reguler','Beli PV By.U','Beli SA Simpati','Beli SA By.U','Beli PV total','Beli SA total','Titip SA Simpati','Titip SA By.U','Titip SA total','Titip VF Reg','Titip VF By.U','Titip VF total','Titip SA By.U Unlimited','Titip VF By.U Unlimited'];
+    const head=['ID Outlet','Outlet','No RS','TAP','SF','Kecamatan','Hari PJP','Top 20','Top 100','OSB','OSAKA','Status','Beli PV Reguler','Beli PV By.U','Beli SA Simpati','Beli SA By.U','Beli PV total','Beli SA total','Titip SA Simpati','Titip SA By.U','Titip SA total','Titip VF Reg','Titip VF By.U','Titip VF total','Titip SA By.U Unlimited','Titip VF By.U Unlimited'];
     const rows=[head],bySf={};
-    D.O.slice().sort((a,b)=>String(a.sf).localeCompare(String(b.sf))||String(a.nm).localeCompare(String(b.nm))).forEach(x=>{
-      const id=String(x.id),tj=TJ.v[id]||[0,0,0,0,0,0],fv=fvv(id),ku=(R&&R.ku&&R.ku[id])||[0,0],pvN=cv(x.pv,NVi(DC)),saN=cv(x.sa,NVi(DC)),bel=pvN+saN,kon=tj[2]+tj[5];
+    const nB=BBT0.CP.length,iB=10+nB+(nB-1),src=[['BBT',BBT0.O,o=>cv(o.pv,iB),o=>cv(o.sa,iB)]];
+    if(window.TAPJ)['BAA','UJT'].forEach(k=>{if(TAPJ[k])src.push([k,TAPJ[k].O,o=>o.pv[11],o=>o.sa[11]])});
+    const all=[];src.forEach(([tp,O,fp,fs])=>O.forEach(x=>all.push([tp,x,fp(x)||0,fs(x)||0])));
+    all.sort((a,b)=>a[0].localeCompare(b[0])||String(a[1].sf).localeCompare(String(b[1].sf))||String(a[1].nm).localeCompare(String(b[1].nm)));
+    all.forEach(([tp,x,pvN,saN])=>{
+      const id=String(x.id),tj=TJ.v[id]||[0,0,0,0,0,0],fv=fvv(id),ku=(R&&R.ku&&R.ku[id])||[0,0],bel=pvN+saN,kon=tj[2]+tj[5];
       const t20=katOf(x.id,x.kat)==='Top 20';
       const st=!bel&&!kon?'Belum belanja & belum titip':!bel?'Belum belanja':!kon?'Belum titip':'Sudah belanja & titip';
-      rows.push([id,x.nm,x.rs||'',tcase(x.sf),x.kec||'',x.pjp||'',ya(t20),ya(SS.t100.has(id)),ya(SS.osb.has(id)),ya(SS.osk.has(id)),st,fv[2]||0,fv[5]||0,fv[8]||0,fv[11]||0,pvN,saN,tj[0],tj[1],tj[2],tj[3],tj[4],tj[5],ku[0],ku[1]]);
-      const o=bySf[x.sf]=bySf[x.sf]||{n:0,a:0,b:0,c:0,d:0};o.n++;if(!bel&&!kon)o.a++;else if(!bel)o.b++;else if(!kon)o.c++;else o.d++;
+      rows.push([id,x.nm,x.rs||'',tp,tcase(x.sf),x.kec||'',x.pjp||'',ya(t20),ya(SS.t100.has(id)),ya(SS.osb.has(id)),ya(SS.osk.has(id)),st,fv[2]||0,fv[5]||0,fv[8]||0,fv[11]||0,pvN,saN,tj[0],tj[1],tj[2],tj[3],tj[4],tj[5],ku[0],ku[1]]);
+      const o=bySf[tp+'|'+x.sf]=bySf[tp+'|'+x.sf]||{n:0,a:0,b:0,c:0,d:0,tp,sf:x.sf};o.n++;if(!bel&&!kon)o.a++;else if(!bel)o.b++;else if(!kon)o.c++;else o.d++;
     });
-    const sfRows=[['SF','Jumlah outlet','Belum belanja & belum titip','Belum belanja saja','Belum titip saja','Sudah belanja & titip']].concat(Object.entries(bySf).sort((a,b)=>a[0].localeCompare(b[0])).map(([sf,o])=>[tcase(sf),o.n,o.a,o.b,o.c,o.d]));
+    const sfRows=[['TAP','SF','Jumlah outlet','Belum belanja & belum titip','Belum belanja saja','Belum titip saja','Sudah belanja & titip']].concat(Object.values(bySf).sort((a,b)=>a.tp.localeCompare(b.tp)||a.sf.localeCompare(b.sf)).map(o=>[o.tp,tcase(o.sf),o.n,o.a,o.b,o.c,o.d]));
     const TN={BBT:'BAGAN BATU',BAA:'BAGAN SIAPI-API',UJT:'UJUNG TANJUNG',ALL:'CLUSTER ROKAN HILIR'}[TAP]||'CLUSTER ROKAN HILIR';
     const lembar=[{nama:'Semua outlet',judul:'Semua outlet',blok:[{jenis:'tabel',head:1,rows}]},{nama:'Per SF',judul:'Per SF',blok:[{jenis:'tabel',head:1,rows:sfRows}]}];
-    if(R){const a=akPlanRows(R.sp,TN),b=akPlanRows(R.vf,TN);if(a.length>1)lembar.push({nama:'Sales Plan SP',judul:'Sales Plan Perdana (SP)',blok:[{jenis:'tabel',head:1,rows:a}]});if(b.length>1)lembar.push({nama:'Sales Plan Voucher',judul:'Sales Plan Voucher',blok:[{jenis:'tabel',head:1,rows:b}]})}
+    const gab=P=>{const o=[['Wilayah','Produk','Kelompok','Target','Actual','Ach','Gap']];[['Cluster Rohil','CLUSTER ROKAN HILIR'],['TAP Bagan Batu','BAGAN BATU'],['TAP Bagan Siapi-api','BAGAN SIAPI-API'],['TAP Ujung Tanjung','UJUNG TANJUNG']].forEach(([n,k])=>akPlanRows(P,k).slice(1).forEach(r=>o.push([n].concat(r))));return o};
+    if(R){const a=gab(R.sp),b=gab(R.vf);if(a.length>1)lembar.push({nama:'Sales Plan SP',judul:'Sales Plan Perdana (SP)',blok:[{jenis:'tabel',head:1,rows:a}]});if(b.length>1)lembar.push({nama:'Sales Plan Voucher',judul:'Sales Plan Voucher',blok:[{jenis:'tabel',head:1,rows:b}]})}
     const TNM={BBT:'TAP Bagan Batu',BAA:'TAP Bagan Siapi-api',UJT:'TAP Ujung Tanjung',ALL:'Cluster Rohil'}[TAP]||'Cluster Rohil',now=new Date();
     const doc={judul:'Report Action',sub:[TNM+' · Report Action',`Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}${R?' · Sales Plan s/d '+(+R.d.slice(8))+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+R.d.slice(5,7)-1]:''} · Diunduh ${now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} ${now.toTimeString().slice(0,5)}`],lembar};
     const buf=await XLGaya.buat(window.ExcelJS,doc);
