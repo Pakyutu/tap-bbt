@@ -284,7 +284,7 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
 </div></div>
 <div class="tabbar"><div class="w">
   <div class="tabs" id="tabs">
-    <button data-t="ring" class="on">Ringkasan</button><button data-t="kec">Kecamatan</button><button data-t="sf">SF</button><button data-t="out">Outlet</button><button data-t="tj">📦 Titip Jual</button><button data-t="kunj">Kunjungan</button><button data-t="tren">Tren bulanan</button><button data-t="pet">Petugas</button><button data-t="stok">Stok</button>
+    <button data-t="ring" class="on">Ringkasan</button><button data-t="kec">Kecamatan</button><button data-t="sf">SF</button><button data-t="out">Outlet</button><button data-t="tj">📦 Titip Jual</button><button data-t="aksi">🎯 Aksi Top 20</button><button data-t="kunj">Kunjungan</button><button data-t="tren">Tren bulanan</button><button data-t="pet">Petugas</button><button data-t="stok">Stok</button>
   </div>
 </div></div>
 <div class="w">
@@ -300,6 +300,7 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
   </section>
   <section class="panel" id="p-kunj"></section>
   <section class="panel" id="p-tj"></section>
+  <section class="panel" id="p-aksi"></section>
   <section class="panel" id="p-tren"></section>
   <section class="panel" id="p-pet"></section>
   <section class="panel" id="p-stok"></section>
@@ -787,6 +788,31 @@ function rTj(){
   <div class="k"><div class="t">PV Total</div><div class="v">${f(T.s[5])}</div><div class="s">Reguler ${f(T.s[3])} · By.U ${f(T.s[4])}</div></div></div></div>
   <div class="card tw"><h3>Per SF</h3><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th class="l">SF</th><th>Outlet</th>${hd}</tr>${sfr.map(r=>`<tr><td class="l"><b>${esc(fst(r.sf))}</b></td><td>${r.n}</td>${r.s.map((q,i)=>cell(q,i===2||i===5)).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total</td><td>${T.n}</td>${T.s.map(q=>`<td>${f(q)}</td>`).join('')}</tr></table></div>
   <div class="card tw"><h3>Daftar outlet</h3><div class="sub">${LL.length} outlet${LL.length>=100?' (100 teratas)':''}</div><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th>#</th><th class="l">Outlet</th>${hd}</tr>${LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${esc(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${esc(fst(o.sf))} · ${esc(o.kec||'')}</span></td>${v(o.id).map((q,j)=>cell(q,j===2||j===5)).join('')}</tr>`).join('')}</table></div>`}
+
+const AK={sf:''};
+function rAksi(){
+  const el=$('p-aksi');
+  if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>🎯 Aksi Top 20</h3><div class="sub">Belum ada data titip jual</div></div>';return}
+  const T=D.O.filter(x=>x.kat==='Top 20'),sfs=[...new Set(T.map(x=>x.sf))].sort();
+  if(AK.sf&&!sfs.includes(AK.sf))AK.sf='';
+  const L=T.filter(x=>!AK.sf||x.sf===AK.sf).map(x=>{const tj=TJ.v[String(x.id)]||[0,0,0,0,0,0],kon=tj[2]+tj[5],pvN=cv(x.pv,NVi(DC)),saN=cv(x.sa,NVi(DC));return{x,kon,pvN,saN,bel:pvN+saN,full:cv(x.pv,9)}});
+  const A=L.filter(r=>!r.bel&&!r.kon),B=L.filter(r=>!r.bel&&r.kon),C=L.filter(r=>r.bel&&!r.kon),Dn=L.filter(r=>r.bel&&r.kon);
+  const bySf={};L.forEach(r=>{const o=bySf[r.x.sf]=bySf[r.x.sf]||{n:0,a:0,b:0,c:0};o.n++;if(!r.bel&&!r.kon)o.a++;else if(!r.bel)o.b++;else if(!r.kon)o.c++});
+  const sfr=Object.entries(bySf).sort((a,b)=>b[1].a-a[1].a||b[1].n-a[1].n);
+  const hd=`<tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th>PV ${bln('Okt')} full</th><th>Belanja ${bln('Nov')}</th><th>Titip jual</th></tr>`;
+  const row=r=>`<tr><td class="fz1">${r.x.id}</td><td class="l nmc fz2">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||'')}</td><td>${f(r.full)}</td><td>${r.bel?f(r.bel):'<span class="mu">–</span>'}</td><td>${r.kon?f(r.kon):'<span class="mu">–</span>'}</td></tr>`;
+  const tbl=a=>`<div class="tw"><table>${hd}${a.sort((x,y)=>y.full-x.full).map(row).join('')||'<tr><td colspan="7" class="mu">Tidak ada</td></tr>'}</table></div>`;
+  el.innerHTML=`<div class="row nocap"><select id="aksf"><option value="">Semua SF</option>${sfs.map(s=>`<option value="${esc(s)}"${s===AK.sf?' selected':''}>${esc(tcase(s))}</option>`).join('')}</select></div>
+  <div class="card"><h3>🎯 Aksi Top 20</h3><div class="sub">Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}</div>
+  <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Top 20</div><div class="v">${L.length}</div></div><div class="k"><div class="t">Belum belanja & belum titip jual</div><div class="v ${A.length?'dn':''}">${A.length}</div></div><div class="k"><div class="t">Belum belanja</div><div class="v">${A.length+B.length}</div></div><div class="k"><div class="t">Belum titip jual</div><div class="v">${A.length+C.length}</div></div></div></div>
+  <div class="card tw"><h3>Per SF</h3><table><tr><th class="l">SF</th><th>Top 20</th><th>Belum keduanya</th><th>Belum belanja saja</th><th>Belum titip jual saja</th></tr>${sfr.map(([sf,o])=>`<tr><td class="l"><b>${esc(tcase(sf))}</b></td><td>${o.n}</td><td>${o.a?`<b class="dn">${o.a}</b>`:'<span class="mu">–</span>'}</td><td>${o.b||'<span class="mu">–</span>'}</td><td>${o.c||'<span class="mu">–</span>'}</td></tr>`).join('')}</table></div>
+  <div class="card" style="padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Belum belanja & belum titip jual (${A.length})</h3>${A.length?'<button id="akwa" class="btn">Salin WA</button>':''}</div>${tbl(A)}</div>
+  <details class="card"><summary style="cursor:pointer;font-weight:600">Belum belanja, sudah titip jual (${B.length})</summary><div style="margin-top:8px">${tbl(B)}</div></details>
+  <details class="card"><summary style="cursor:pointer;font-weight:600">Sudah belanja, belum titip jual (${C.length})</summary><div style="margin-top:8px">${tbl(C)}</div></details>
+  <details class="card"><summary style="cursor:pointer;font-weight:600">Sudah belanja & titip jual (${Dn.length})</summary><div style="margin-top:8px">${tbl(Dn)}</div></details>`;
+  $('aksf').onchange=e=>{AK.sf=e.target.value;rAksi()};
+  if($('akwa'))$('akwa').onclick=()=>showText([`🎯 *Top 20 belum belanja & belum titip jual*`,`${AK.sf?tcase(AK.sf)+' · ':''}Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}`,''].concat(A.sort((x,y)=>y.full-x.full).map((r,i)=>`${i+1}. *${r.x.nm}* (${r.x.id}) – ${tcase(fst(r.x.sf))}`)).join('\n'),'Teks laporan WA');
+}
 function rKunj(){
   const sfs=[...new Set(D.O.map(x=>x.sf))].sort();
   const L=kjRows(),bel=L.filter(r=>r.pvN===0&&r.saN===0).sort((a,b)=>(b.x.kat==='Top 20')-(a.x.kat==='Top 20')||b.full-a.full),sud=L.filter(r=>!(r.pvN===0&&r.saN===0)).sort((a,b)=>b.pvN-a.pvN);
@@ -857,7 +883,7 @@ function render(){
   {const w=$('pvw');w.style.display=PVK[S.prod]?'':'none';if(PVK[S.prod])$('pvar').innerHTML=[['','Semua'],['R',S.prod==='PV'?'Reguler':'Simpati'],['B','By.U']].map(([v,t])=>`<button data-v="${v}" class="${VAR()===v?'on':''}">${t}</button>`).join('')}
   if(VAR()&&!varOK()&&FU()){$('sub').textContent+=' · varian: data Fundamental s/d '+FU().c+' belum cocok dengan cutoff, ditampilkan total'}
   fillSel();const rs=rows();
-  rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();if(S.tab==='tj')rTj(rs);countUp();
+  rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();if(S.tab==='tj')rTj(rs);if(S.tab==='aksi')rAksi();countUp();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -871,7 +897,7 @@ document.addEventListener('click',e=>{
 });
 $('fa').onchange=e=>{S.a=+e.target.value;if(S.a>S.b)S.b=S.a;S.page=0;render()};$('fb').onchange=e=>{S.b=+e.target.value;if(S.b<S.a)S.a=S.b;S.page=0;render()};
 ['fkec','fsf','fpjp'].forEach((id,i)=>$(id).onchange=e=>{S[['kec','sf','pjp'][i]]=e.target.value;S.page=0;render()});
-const TABN={kunj:'Kunjungan',ring:'Ringkasan',kec:'Kecamatan',sf:'SF',out:'Outlet',tj:'Titip Jual',tren:'Tren bulanan',pet:'Petugas',stok:'Stok',tem:'Temuan'};
+const TABN={kunj:'Kunjungan',ring:'Ringkasan',kec:'Kecamatan',sf:'SF',out:'Outlet',tj:'Titip Jual',aksi:'Aksi Top 20',tren:'Tren bulanan',pet:'Petugas',stok:'Stok',tem:'Temuan'};
 function toast(m){const e=$('shotmsg');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function capture(type){
   const app=$('app');const fl=[S.kec,S.sf,S.kat,S.pjp].filter(Boolean);
@@ -937,7 +963,7 @@ rStok();render();
 if(0){const b=document.createElement("div");b.className="card";b.style.cssText="margin:10px 12px;font-size:.85em";b.innerHTML="ℹ️ <b>"+(TAP==="ALL"?"Gabungan Rohil":TAPS[TAP])+"</b> · data outlet s/d "+D.C+" Nov · riwayat tanggal lain hanya BBT";const p=document.querySelector(".panel,#P,main")||document.body.firstElementChild;p.parentNode.insertBefore(b,p)}})()</script>
 </body></html>
 
-<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script>window.ARS&&ARS.p("FUND")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','tj','kunj'].filter(t=>t!=='tj'||!(window.ARS&&ARS.bln))],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',tj:'Titip Jual',kunj:'Kunjungan',stok:'Stok'},icons:{tj:'📦'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
+<script src="digipos-x.js"></script><script src="penjualan-x.js"></script><script>window.ARS&&ARS.p("X")</script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script>window.ARS&&ARS.p("FUND")</script><script src="data-tap-tg.js"></script><script>window.ARS&&ARS.p("TGD")</script><script src="penjualan-tgt.js"></script><script src="penjualan-tg.js"></script><script>window.TABG={key:'pj',groups:[['ring','📊 Ringkasan',['ring','tren']],['wil','🗺️ Wilayah',['kec','sf']],['pet','👥 Petugas',['pet','tgt','tgd']],['out','🏪 Outlet',['out','tj','aksi','kunj'].filter(t=>(t!=='tj'&&t!=='aksi')||!(window.ARS&&ARS.bln))],['stok','📦 Stok',['stok']]],names:{ring:'Ringkasan',tren:'Tren bulanan',tem:'Temuan',kec:'Kecamatan',sf:'SF',pet:'Petugas',tgt:'Target SURYA',tgd:'Target',out:'Outlet',tj:'Titip Jual',aksi:'Aksi Top 20',kunj:'Kunjungan',stok:'Stok'},icons:{tj:'📦',aksi:'🎯'}};</script><script src="tabgroup.js"></script><script src="nav.js"></script><script src="fold.js"></script><style>
 .msort{display:none}
 @media(max-width:700px){
  #app:not(.cap) .msort{display:flex;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px}
