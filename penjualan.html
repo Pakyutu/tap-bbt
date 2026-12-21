@@ -800,6 +800,44 @@ function akPlan(P,rowNm,seg,judul){
   const rows=ord.filter(pr=>['TARGET','ACTUAL','ACH','GAP'].some(k=>g(pr,k)!=null)).map(pr=>{const t=g(pr,'TARGET'),a=g(pr,'ACTUAL'),h=g(pr,'ACH'),gp=g(pr,'GAP');const ac=h==null?'':h>=1?'up':h<.5?'dn':'';return `<tr><td class="l">${esc(nm(pr))}</td><td>${t==null?'–':f(Math.round(t))}</td><td>${a==null?'–':f(Math.round(a))}</td><td class="${ac}">${h==null?'–':Math.round(h*100)+'%'}</td><td>${gp==null?'–':f(Math.round(gp))}</td></tr>`}).join('');
   return `<div class="card tw"><h3>${judul}</h3><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows||'<tr><td colspan="5" class="mu">Tidak ada data untuk kelompok ini</td></tr>'}</table></div>`;
 }
+function akPlanRows(P,rowNm){
+  if(!P||!P.rows[rowNm])return [];
+  const r=P.rows[rowNm],ix={},ord=[],segs=[];
+  P.cols.forEach((c,i)=>{const pr=c[1].replace(/^(TARGET|ACTUAL|ACH|GAP) /,'').replace('UNLIMIITED','UNLIMITED');ix[pr+'|'+c[0]+'|'+c[2]]=r[i];if(c[0]==='TARGET'){if(!ord.includes(pr))ord.push(pr);if(!segs.includes(c[2]))segs.push(c[2])}});
+  const nm=pr=>pr.replace(/BYU/g,'By.U').replace(/ALL$/,'Semua').replace('PRABAYAR','Prabayar').replace('VOUCHER REGULER','Voucher Reguler').replace('VOUCHER','Voucher').replace('KONSINYASI','Konsinyasi').replace('UNLIMITED','Unlimited').replace('REGULER','Reguler');
+  const out=[['Produk','Kelompok','Target','Actual','Ach','Gap']];
+  ord.forEach(pr=>segs.forEach(sg=>{const t=ix[pr+'|TARGET|'+sg],a=ix[pr+'|ACTUAL|'+sg],h=ix[pr+'|ACH|'+sg],g=ix[pr+'|GAP|'+sg];if(t==null&&a==null&&h==null&&g==null)return;out.push([nm(pr),sg,t==null?'':Math.round(t),a==null?'':Math.round(a),h==null?'':Math.round(h*100)+'%',g==null?'':Math.round(g)])}));
+  return out;
+}
+const akLoad=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('Pustaka Excel gagal dimuat (cek internet)'));document.head.appendChild(e)});
+async function akExcel(btn){
+  const lama=btn.textContent;btn.disabled=true;btn.textContent='⏳ menyiapkan…';
+  try{
+    if(!window.ExcelJS)await akLoad('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+    if(!window.XLGaya)await akLoad('excel-gaya.js');
+    const R=typeof RA!=='undefined'?RA:null,F=FU(),SS={t100:new Set(R?R.t100:[]),osb:new Set(R?R.osb:[]),osk:new Set(R?R.osk:[])};
+    const fvv=id=>F&&F.c===DC?(F.o[String(id)]||[]):[];
+    const ya=b=>b?'Ya':'';
+    const head=['ID Outlet','Outlet','No RS','SF','Kecamatan','Hari PJP','Top 20','Top 100','OSB','OSAKA','Status','Beli PV Reguler','Beli PV By.U','Beli SA Simpati','Beli SA By.U','Beli PV total','Beli SA total','Titip SA Simpati','Titip SA By.U','Titip SA total','Titip VF Reg','Titip VF By.U','Titip VF total','Titip SA By.U Unlimited','Titip VF By.U Unlimited'];
+    const rows=[head],bySf={};
+    D.O.slice().sort((a,b)=>String(a.sf).localeCompare(String(b.sf))||String(a.nm).localeCompare(String(b.nm))).forEach(x=>{
+      const id=String(x.id),tj=TJ.v[id]||[0,0,0,0,0,0],fv=fvv(id),ku=(R&&R.ku&&R.ku[id])||[0,0],pvN=cv(x.pv,NVi(DC)),saN=cv(x.sa,NVi(DC)),bel=pvN+saN,kon=tj[2]+tj[5];
+      const t20=katOf(x.id,x.kat)==='Top 20';
+      const st=!bel&&!kon?'Belum belanja & belum titip':!bel?'Belum belanja':!kon?'Belum titip':'Sudah belanja & titip';
+      rows.push([id,x.nm,x.rs||'',tcase(x.sf),x.kec||'',x.pjp||'',ya(t20),ya(SS.t100.has(id)),ya(SS.osb.has(id)),ya(SS.osk.has(id)),st,fv[2]||0,fv[5]||0,fv[8]||0,fv[11]||0,pvN,saN,tj[0],tj[1],tj[2],tj[3],tj[4],tj[5],ku[0],ku[1]]);
+      const o=bySf[x.sf]=bySf[x.sf]||{n:0,a:0,b:0,c:0,d:0};o.n++;if(!bel&&!kon)o.a++;else if(!bel)o.b++;else if(!kon)o.c++;else o.d++;
+    });
+    const sfRows=[['SF','Jumlah outlet','Belum belanja & belum titip','Belum belanja saja','Belum titip saja','Sudah belanja & titip']].concat(Object.entries(bySf).sort((a,b)=>a[0].localeCompare(b[0])).map(([sf,o])=>[tcase(sf),o.n,o.a,o.b,o.c,o.d]));
+    const TN={BBT:'BAGAN BATU',BAA:'BAGAN SIAPI-API',UJT:'UJUNG TANJUNG',ALL:'CLUSTER ROKAN HILIR'}[TAP]||'CLUSTER ROKAN HILIR';
+    const lembar=[{nama:'Semua outlet',judul:'Semua outlet',blok:[{jenis:'tabel',head:1,rows}]},{nama:'Per SF',judul:'Per SF',blok:[{jenis:'tabel',head:1,rows:sfRows}]}];
+    if(R){const a=akPlanRows(R.sp,TN),b=akPlanRows(R.vf,TN);if(a.length>1)lembar.push({nama:'Sales Plan SP',judul:'Sales Plan Perdana (SP)',blok:[{jenis:'tabel',head:1,rows:a}]});if(b.length>1)lembar.push({nama:'Sales Plan Voucher',judul:'Sales Plan Voucher',blok:[{jenis:'tabel',head:1,rows:b}]})}
+    const TNM={BBT:'TAP Bagan Batu',BAA:'TAP Bagan Siapi-api',UJT:'TAP Ujung Tanjung',ALL:'Cluster Rohil'}[TAP]||'Cluster Rohil',now=new Date();
+    const doc={judul:'Report Action',sub:[TNM+' · Report Action',`Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}${R?' · Sales Plan s/d '+(+R.d.slice(8))+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+R.d.slice(5,7)-1]:''} · Diunduh ${now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} ${now.toTimeString().slice(0,5)}`],lembar};
+    const buf=await XLGaya.buat(window.ExcelJS,doc);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Report Action '+TAP+' '+now.toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  }catch(e){alert(e.message||String(e))}
+  finally{btn.disabled=false;btn.textContent=lama}
+}
 function rAksi(){
   const el=$('p-aksi');
   if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>🎯 Report Action</h3><div class="sub">Belum ada data titip jual</div></div>';return}
@@ -823,10 +861,11 @@ function rAksi(){
   el.innerHTML=`<div class="akc">${Object.entries(AKK).map(([k,v])=>`<button data-k="${k}" class="${k===AK.k?'on':''}">${v[0]}</button>`).join('')}</div><div class="row nocap" style="margin-top:6px"><select id="aksf"><option value="">Semua SF</option>${sfs.map(s=>`<option value="${esc(s)}"${s===AK.sf?' selected':''}>${esc(tcase(s))}</option>`).join('')}</select></div>
   <div class="card"><h3>🎯 Report Action · ${ks}</h3><div class="sub">Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}${R?` · Sales Plan s/d ${+R.d.slice(8)} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+R.d.slice(5,7)-1]}`:''}</div>
   <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet ${ks}</div><div class="v">${L.length}</div></div><div class="k"><div class="t">Belum belanja & belum titip</div><div class="v ${A.length?'dn':''}">${A.length}</div></div><div class="k"><div class="t">Belum belanja</div><div class="v">${A.length+B.length}</div></div><div class="k"><div class="t">Belum titip SA</div><div class="v">${nSA}</div></div><div class="k"><div class="t">Belum titip VF</div><div class="v">${nVF}</div></div></div></div>
-  <div class="card" style="padding-top:12px"><div class="akc">${Object.entries(ST).map(([k,v])=>`<button data-s="${k}" class="${k===AK.st?'on':''}">${v[0]} <b>${v[1].length}</b></button>`).join('')}</div><div style="display:flex;justify-content:flex-end;margin:6px 0">${cur.length?'<button id="akwa" class="btn">Salin WA</button>':''}</div>${tbl(cur)}</div>
+  <div class="card" style="padding-top:12px"><div class="akc">${Object.entries(ST).map(([k,v])=>`<button data-s="${k}" class="${k===AK.st?'on':''}">${v[0]} <b>${v[1].length}</b></button>`).join('')}</div><div style="display:flex;justify-content:flex-end;margin:6px 0"><button id="akx" class="btn" style="margin-right:6px">⬇ Excel lengkap</button>${cur.length?'<button id="akwa" class="btn">Salin WA</button>':''}</div>${tbl(cur)}</div>
   <div class="card tw"><h3>Per SF</h3><table><tr><th class="l">SF</th><th>${ks}</th><th>Belum keduanya</th><th>Belum belanja saja</th><th>Belum titip saja</th></tr>${sfr.map(([sf,o])=>`<tr><td class="l"><b>${esc(tcase(sf))}</b></td><td>${o.n}</td><td>${o.a?`<b class="dn">${o.a}</b>`:'<span class="mu">–</span>'}</td><td>${o.b||'<span class="mu">–</span>'}</td><td>${o.c||'<span class="mu">–</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">Tidak ada outlet</td></tr>'}</table></div>
   ${spOk?akPlan(R.sp,TN,seg,`Sales Plan Perdana (SP) · ${ks}`)+akPlan(R.vf,TN,seg,`Sales Plan Voucher · ${ks}`):''}`;
   $('aksf').onchange=e=>{AK.sf=e.target.value;rAksi()};el.querySelectorAll('.akc button[data-k]').forEach(b=>b.onclick=()=>{AK.k=b.dataset.k;AK.sf='';rAksi()});el.querySelectorAll('.akc button[data-s]').forEach(b=>b.onclick=()=>{AK.st=b.dataset.s;rAksi()});
+  $('akx').onclick=e=>akExcel(e.currentTarget);
   if($('akwa'))$('akwa').onclick=()=>showText([`🎯 *${ks} · ${ST[AK.st][0]}*`,`${AK.sf?tcase(AK.sf)+' · ':''}Belanja s/d ${DC} ${bln('Nov')} · Titip jual s/d ${TJ.d} ${bln('Nov')}`,''].concat(cur.slice().sort((x,y)=>y.full-x.full).map((r,i)=>`${i+1}. *${r.x.nm}* (${r.x.id}) – ${tcase(fst(r.x.sf))}`)).join('\n'),'Teks laporan WA');
 }
 function rKunj(){
