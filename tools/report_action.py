@@ -25,22 +25,34 @@ def plan(ws):
         if st and nm in BARIS and nm not in out:out[nm]=[n2(r[j]) if j<len(r) else None for j,_,_,_ in cols]
     return {'tgl':tgl.strftime('%Y-%m-%d') if hasattr(tgl,'strftime') else None,'hari':hari,'cols':[[g,p,s] for _,g,p,s in cols],'rows':out}
 def flags(ws):
-    t100=[];osb=[];osk=[]
-    for k,r in enumerate(ws.iter_rows(min_row=7,max_col=13,values_only=True)):
+    t100=[];osb=[];osk=[];ku={}
+    h4=h5=None
+    for n,r in enumerate(ws.iter_rows(min_row=4,max_row=5,values_only=True)):
+        if n==0:h4=r
+        else:h5=r
+    st=next((j for j,v in enumerate(h4) if str(v).strip().upper()=='MTD'),None)
+    ci=[]
+    if st is not None:
+        for nm in ('KONSINYASI BYU 3GB UNLIMITED','KONSINYASI PV BYU UNLIMITED'):
+            ci.append(next((j for j in range(st,len(h5)) if h5[j] and ' '.join(str(h5[j]).upper().split())==nm),None))
+    for k,r in enumerate(ws.iter_rows(min_row=7,values_only=True)):
         if not isinstance(r[0],(int,float)):continue
         i=str(int(r[0]))
+        if ci and all(c is not None for c in ci):
+            v=[(r[c] if c<len(r) and isinstance(r[c],(int,float)) else 0) for c in ci]
+            if any(v):ku[i]=[int(x) for x in v]
         if str(r[10]).upper()=='YES':t100.append(i)
         if str(r[11]).upper()=='YES':osb.append(i)
         if str(r[12]).upper()=='YES':osk.append(i)
-    return t100,osb,osk
+    return t100,osb,osk,ku
 def main(argv):
     import openpyxl
     wb=openpyxl.load_workbook(argv[1],read_only=True,data_only=True)
     sp=plan(wb['SALES PLAN SP']);vf=plan(wb['SALES PLAN VOUCHER'])
-    t100,osb,osk=flags(wb['Detail Outlet'])
+    t100,osb,osk,ku=flags(wb['Detail Outlet'])
     if not sp['rows'] or not t100:print('TIDAK ADA DATA Rohil/flag, tidak diubah');return 3
     d=datetime.datetime.strptime(sp['tgl'],'%Y-%m-%d')
-    RA={'d':sp['tgl'],'hari':sp['hari'],'sp':sp,'vf':vf,'t100':t100,'osb':osb,'osk':osk}
+    RA={'d':sp['tgl'],'hari':sp['hari'],'sp':sp,'vf':vf,'t100':t100,'osb':osb,'osk':osk,'ku':ku}
     open(os.path.join(R,'report-action-data.js'),'w').write('const RA='+json.dumps(RA,ensure_ascii=False,separators=(',',':'))+';\n')
     sj=os.path.join(R,'status.json');raw=open(sj).read();j=json.loads(raw)
     jam=datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S');nm='Report Action (Sales Plan, Top 100, OSB, OSAKA)'
@@ -49,5 +61,5 @@ def main(argv):
     else:
         k=max((q for q,x in enumerate(j['items']) if x['g']=='Penjualan'),default=len(j['items'])-1);j['items'].insert(k+1,{'g':'Penjualan','n':nm,'d':sp['tgl'],'j':jam})
     open(sj,'w').write(json.dumps(j,ensure_ascii=False,indent=0)+('\n' if raw.endswith('\n') else ''))
-    print('OK',sp['tgl'],{k:len(v['rows']) for k,v in (('sp',sp),('vf',vf))},len(t100),len(osb),len(osk));return 0
+    print('OK',sp['tgl'],{k:len(v['rows']) for k,v in (('sp',sp),('vf',vf))},len(t100),len(osb),len(osk),len(ku));return 0
 if __name__=='__main__':sys.exit(main(sys.argv))
