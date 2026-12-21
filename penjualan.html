@@ -797,7 +797,7 @@ function akPlan(P,rowNm,seg,judul){
   P.cols.forEach((c,i)=>{const pr=c[1].replace(/^(TARGET|ACTUAL|ACH|GAP) /,'').replace('UNLIMIITED','UNLIMITED');ix[pr+'|'+c[0]+'|'+c[2]]=r[i];if(c[0]==='TARGET'&&!ord.includes(pr))ord.push(pr)});
   const nm=pr=>pr.replace(/BYU/g,'By.U').replace(/^ALL$/,'Semua').replace(/ALL$/,'Semua').replace('PRABAYAR','Prabayar').replace('VOUCHER REGULER','Voucher Reguler').replace('VOUCHER','Voucher').replace('KONSINYASI','Konsinyasi').replace('UNLIMITED','Unlimited').replace('REGULER','Reguler');
   const g=(pr,k)=>ix[pr+'|'+k+'|'+seg];
-  const rows=ord.filter(pr=>g(pr,'TARGET')!=null&&g(pr,'TARGET')!==0||g(pr,'ACTUAL')).map(pr=>{const t=g(pr,'TARGET'),a=g(pr,'ACTUAL'),h=g(pr,'ACH'),gp=g(pr,'GAP');const ac=h==null?'':h>=1?'up':h<.5?'dn':'';return `<tr><td class="l">${esc(nm(pr))}</td><td>${t==null?'–':f(Math.round(t))}</td><td>${a==null?'–':f(Math.round(a))}</td><td class="${ac}">${h==null?'–':Math.round(h*100)+'%'}</td><td>${gp==null?'–':f(Math.round(gp))}</td></tr>`}).join('');
+  const rows=ord.filter(pr=>['TARGET','ACTUAL','ACH','GAP'].some(k=>g(pr,k)!=null)).map(pr=>{const t=g(pr,'TARGET'),a=g(pr,'ACTUAL'),h=g(pr,'ACH'),gp=g(pr,'GAP');const ac=h==null?'':h>=1?'up':h<.5?'dn':'';return `<tr><td class="l">${esc(nm(pr))}</td><td>${t==null?'–':f(Math.round(t))}</td><td>${a==null?'–':f(Math.round(a))}</td><td class="${ac}">${h==null?'–':Math.round(h*100)+'%'}</td><td>${gp==null?'–':f(Math.round(gp))}</td></tr>`}).join('');
   return `<div class="card tw"><h3>${judul}</h3><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows||'<tr><td colspan="5" class="mu">Tidak ada data untuk kelompok ini</td></tr>'}</table></div>`;
 }
 function rAksi(){
@@ -808,14 +808,14 @@ function rAksi(){
   const base=D.O.filter(inK),sfs=[...new Set(base.map(x=>x.sf))].sort();
   if(AK.sf&&!sfs.includes(AK.sf))AK.sf='';
   const F=FU(),fvv=id=>F&&F.c===DC?(F.o[String(id)]||[]):[];
-  const L=base.filter(x=>!AK.sf||x.sf===AK.sf).map(x=>{const tj=TJ.v[String(x.id)]||[0,0,0,0,0,0],pvN=cv(x.pv,NVi(DC)),saN=cv(x.sa,NVi(DC));return{x,tj,sa:tj[2],vf:tj[5],kon:tj[2]+tj[5],pvN,saN,bel:pvN+saN,fv:fvv(x.id),full:cv(x.pv,9)}});
+  const L=base.filter(x=>!AK.sf||x.sf===AK.sf).map(x=>{const tj=TJ.v[String(x.id)]||[0,0,0,0,0,0],pvN=cv(x.pv,NVi(DC)),saN=cv(x.sa,NVi(DC));return{x,tj,sa:tj[2],vf:tj[5],kon:tj[2]+tj[5],pvN,saN,bel:pvN+saN,fv:fvv(x.id),ku:(R&&R.ku&&R.ku[String(x.id)])||[0,0],full:cv(x.pv,9)}});
   const A=L.filter(r=>!r.bel&&!r.kon),B=L.filter(r=>!r.bel&&r.kon),C=L.filter(r=>r.bel&&!r.kon),Dn=L.filter(r=>r.bel&&r.kon);
   const bySf={};L.forEach(r=>{const o=bySf[r.x.sf]=bySf[r.x.sf]||{n:0,a:0,b:0,c:0};o.n++;if(!r.bel&&!r.kon)o.a++;else if(!r.bel)o.b++;else if(!r.kon)o.c++});
   const sfr=Object.entries(bySf).sort((a,b)=>b[1].a-a[1].a||b[1].n-a[1].n);
   const ks=AKK[AK.k][0],z=v=>v?f(v):'<span class="mu">–</span>';
-  const hd=`<tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th class="l">Kelompok</th><th>Beli PV Reguler</th><th>Beli PV By.U</th><th>Beli SA Simpati</th><th>Beli SA By.U</th><th>Titip SA Simpati</th><th>Titip SA By.U</th><th>Titip SA total</th><th>Titip VF Reg</th><th>Titip VF By.U</th><th>Titip VF total</th></tr>`;
-  const row=r=>`<tr><td class="fz1">${r.x.id}</td><td class="l nmc fz2">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||'')}</td><td class="l">${tag(r.x)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td></tr>`;
-  const tbl=a=>`<div class="tw"><table>${hd}${a.slice().sort((x,y)=>y.full-x.full).map(row).join('')||'<tr><td colspan="15" class="mu">Tidak ada</td></tr>'}</table></div>`;
+  const hd=`<tr><th class="fz1">ID Outlet</th><th class="l fz2">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th class="l">Kelompok</th><th>Beli PV Reguler</th><th>Beli PV By.U</th><th>Beli SA Simpati</th><th>Beli SA By.U</th><th>Titip SA Simpati</th><th>Titip SA By.U</th><th>Titip SA total</th><th>Titip VF Reg</th><th>Titip VF By.U</th><th>Titip VF total</th><th>Titip SA By.U Unlimited</th><th>Titip VF By.U Unlimited</th></tr>`;
+  const row=r=>`<tr><td class="fz1">${r.x.id}</td><td class="l nmc fz2">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||'')}</td><td class="l">${tag(r.x)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td><td>${z(r.ku[0])}</td><td>${z(r.ku[1])}</td></tr>`;
+  const tbl=a=>`<div class="tw"><table>${hd}${a.slice().sort((x,y)=>y.full-x.full).map(row).join('')||'<tr><td colspan="17" class="mu">Tidak ada</td></tr>'}</table></div>`;
   const ST={all:['Semua',L],a:['Belum belanja & belum titip',A],b:['Belum belanja',A.concat(B)],c:['Belum titip',A.concat(C)],d:['Sudah belanja & titip',Dn]};if(!ST[AK.st])AK.st='all';const cur=ST[AK.st][1];
   const nSA=L.filter(r=>!r.sa).length,nVF=L.filter(r=>!r.vf).length;
   const TN={BBT:'BAGAN BATU',BAA:'BAGAN SIAPI-API',UJT:'UJUNG TANJUNG',ALL:'CLUSTER ROKAN HILIR'}[TAP]||'CLUSTER ROKAN HILIR';
