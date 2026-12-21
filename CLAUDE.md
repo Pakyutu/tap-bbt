@@ -52,4 +52,4 @@
 
 - NGRS (tab 🧾 NGRS di DIGIPOS, grup Trx; sudah tidak ada di Penjualan): `digipos-ngrs.js` membaca `ngrs-data.js` (window.NGRS, per TAP BBT/BAA/UJT, ALL = gabungan), dibuat `tools/ngrs_data.py` dari D.N (penjualan.html) + data-tap-pj.js; otomatis dipanggil di akhir `surya_outlet.py` dan `pj_tap.py` (kode 3 = tidak berubah). Status item NGRS ada di grup DIGIPOS. Angka Nov penuh yang direvisi SURYA ditahan robot sampai disetujui pengguna (`tools/ngrs_setuju.txt`).
 
-- Tab 🎯 Aksi Top 20 (PENJUALAN, grup Outlet, `rAksi()` di penjualan.html): outlet Top 20 (ikut pilihan TAP) yang belum belanja bulan ini (PV+SA s/d cutoff) dan/atau belum titip jual (TJ.v, digipos-tj.js); ringkasan per SF + daftar + tombol Salin WA. Tanpa data baru, jadi tidak ada item status; tersembunyi di mode arsip.
+- Tab 🎯 Report Action (PENJUALAN, grup Outlet, `rAksi()` di penjualan.html): outlet Top 20 (ikut pilihan TAP) yang belum belanja bulan ini (PV+SA s/d cutoff) dan/atau belum titip jual (TJ.v, digipos-tj.js); ringkasan per SF + daftar + tombol Salin WA. Tanpa data baru, jadi tidak ada item status; tersembunyi di mode arsip.
