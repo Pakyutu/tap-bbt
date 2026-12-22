@@ -21,6 +21,7 @@ th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-top:1px solid 
 th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:150px}td small{display:block;color:var(--mu);font-size:11.5px}
 .ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
 .more{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:600;cursor:pointer;font-family:inherit}
+th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-style:normal;color:var(--ac)}.fl input{flex:1 1 200px;min-width:0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><script src="tap-aktif.js"></script>
 
 <style>.nm{white-space:normal;min-width:150px;text-align:left}.tl.k5{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.bt{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.bt:disabled{opacity:.6}.ac{display:flex;gap:6px;justify-content:flex-end;margin:0 0 8px}.w{max-width:1100px}#xall,.xb,.xallw{display:none!important}.up{color:var(--ps);font-weight:700}.dn{color:var(--ng);font-weight:700}td.l,th.l{text-align:left}</style>
@@ -28,7 +29,7 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 <div class="hd"><h1>🎯 Report Action</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta">Memuat data…</div>
 <div class="ch" id="kk"></div>
-<div class="fl"><select id="fs"></select></div>
+<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select></div>
 <div class="tl k5" id="tl"></div>
 <div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
@@ -40,7 +41,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const f=v=>v==null?"–":Math.round(v).toLocaleString("id-ID"),z=v=>v?f(v):'<span class="mu">–</span>';
 const tcase=s=>String(s).toLowerCase().replace(/(^|[\s(-])(\w)/g,(m,p,c)=>p+c.toUpperCase()),fst=s=>String(s).split(" ")[0];
 const AKK={all:["Semua outlet","TOTAL"],t20:["Top 20","TOP 20"],t100:["Top 100","TOP 100"],osb:["OSB","OSB"],osk:["OSAKA","OSAKA"]};
-const AK={tap:"BBT",k:"t20",sf:"",st:"all"};
+const AK={tap:"BBT",k:"t20",sf:"",st:"all",q:"",sc:"",sd:-1};
+const COLS=[["id","ID Outlet","",r=>+r.id],["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kelompok","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["t6","Titip VF total","",r=>r.tj[5]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0]];
 try{AK.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(AK.tap))AK.tap="BBT";
 let D=null,ROWS=[];
@@ -82,10 +84,10 @@ function draw(){
   if(!D)return;
   const mon=MSH[+D.CM.slice(5)-1],base=ROWS.filter(r=>inT(r)&&inK(r)),sfs=[...new Set(base.map(r=>r.x.sf))].sort();
   if(AK.sf&&!sfs.includes(AK.sf))AK.sf="";
-  const L=base.filter(r=>!AK.sf||r.x.sf===AK.sf);
+  const qq=AK.q.trim().toLowerCase(),L=base.filter(r=>(!AK.sf||r.x.sf===AK.sf)&&(!qq||(r.id+" "+(r.x.nm||"")+" "+(r.x.kec||"")+" "+(r.x.sf||"")).toLowerCase().includes(qq)));
   const A=L.filter(r=>stat(r)==="a"),B=L.filter(r=>stat(r)==="b"),C=L.filter(r=>stat(r)==="c"),Dn=L.filter(r=>stat(r)==="d");
   const ST={all:["Semua",L],a:["Belum belanja & belum titip",A],b:["Belum belanja",A.concat(B)],c:["Belum titip",A.concat(C)],d:["Sudah belanja & titip",Dn]};
-  if(!ST[AK.st])AK.st="all";CUR=ST[AK.st][1].slice().sort((x,y)=>y.full-x.full);
+  if(!ST[AK.st])AK.st="all";{const c=COLS.find(c=>c[0]===AK.sc);CUR=ST[AK.st][1].slice().sort(c?(x,y)=>{const a=c[3](x),b=c[3](y);return (a<b?-1:a>b?1:0)*AK.sd||y.full-x.full}:(x,y)=>y.full-x.full)}
   const ks=AKK[AK.k][0],TJd=TJok?TJ.d:0;
   $("meta").textContent=`Belanja s/d ${D.C} ${mon}`+(TJd?` · Titip jual s/d ${TJd} ${mon}`:"")+(R?` · Sales Plan s/d ${+R.d.slice(8)} ${MSH[+R.d.slice(5,7)-1]}`:"");
   $("kk").innerHTML=Object.entries(AKK).map(([k,v])=>`<button data-k="${k}" class="${k===AK.k?"on":""}">${v[0]}</button>`).join("");
@@ -93,7 +95,7 @@ function draw(){
   const nSA=L.filter(r=>!r.tj[2]).length,nVF=L.filter(r=>!r.tj[5]).length;
   $("tl").innerHTML=[["Outlet "+ks,L.length],["Belum belanja & titip",A.length],["Belum belanja",A.length+B.length],["Belum titip SA",nSA],["Belum titip VF",nVF]].map(([t,v])=>`<div><b>${v}</b><span>${t}</span></div>`).join("");
   $("ss").innerHTML=Object.entries(ST).map(([k,v])=>`<button data-s="${k}" class="${k===AK.st?"on":""}">${v[0]} ${v[1].length}</button>`).join("");
-  const hd=`<tr><th>ID Outlet</th><th class="nm">Outlet</th><th class="l">SF</th><th class="l">Kecamatan</th><th class="l">Kelompok</th><th>Beli PV Reguler</th><th>Beli PV By.U</th><th>Beli SA Simpati</th><th>Beli SA By.U</th><th>Titip SA Simpati</th><th>Titip SA By.U</th><th>Titip SA total</th><th>Titip VF Reg</th><th>Titip VF By.U</th><th>Titip VF total</th><th>Titip SA By.U Unlimited</th><th>Titip VF By.U Unlimited</th></tr>`;
+  const hd="<tr>"+COLS.map(c=>`<th class="${c[2]} so" data-c="${c[0]}">${c[1]}<i>${AK.sc===c[0]?(AK.sd>0?" ▲":" ▼"):""}</i></th>`).join("")+"</tr>";
   const row=r=>`<tr><td>${r.id}</td><td class="nm">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||"")}</td><td class="l">${tag(r)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td><td>${z(r.ku[0])}</td><td>${z(r.ku[1])}</td></tr>`;
   const lim=AK.lim||80;
   $("ls").innerHTML=CUR.length?`<table>${hd}${CUR.slice(0,lim).map(row).join("")}</table>`+(CUR.length>lim?`<button class="more" id="more">Tampilkan lebih banyak (${CUR.length-lim})</button>`:""):'<div class="em">Tidak ada outlet</div>';
@@ -129,6 +131,8 @@ async function excel(btn){
   }catch(e){alert(e.message||String(e))}
   finally{btn.disabled=false;btn.textContent=lama}
 }
+$("q").oninput=e=>{AK.q=e.target.value;AK.lim=0;draw()};
+$("ls").addEventListener("click",e=>{const h=e.target.closest("th[data-c]");if(!h)return;const c=h.dataset.c,tx=COLS.find(x=>x[0]===c)[2]==="l"||c==="nm";if(AK.sc===c)AK.sd=-AK.sd;else{AK.sc=c;AK.sd=tx?1:-1}AK.lim=0;draw()});
 $("ft").onchange=e=>{AK.tap=e.target.value;AK.sf="";AK.lim=0;try{localStorage.setItem("tap",AK.tap)}catch(x){}draw()};
 $("fs").onchange=e=>{AK.sf=e.target.value;AK.lim=0;draw()};
 document.addEventListener("click",e=>{const k=e.target.closest("#kk [data-k]");if(k){AK.k=k.dataset.k;AK.sf="";AK.lim=0;draw();return}const s=e.target.closest("#ss [data-s]");if(s){AK.st=s.dataset.s;AK.lim=0;draw()}});
