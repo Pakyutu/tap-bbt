@@ -30,11 +30,10 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 <div class="hd"><h1>🎯 Report Action</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta">Memuat data…</div>
 <div class="ch" id="kk"></div>
-<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
+<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select></div>
 <div class="tl k5" id="tl"></div>
 <div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
-<div id="sp"></div>
 </div>
 <script src="kategori-outlet.js"></script><script src="data-tap-pj.js"></script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script src="report-action-data.js"></script><script>
 const $=id=>document.getElementById(id),MSH=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -112,7 +111,7 @@ function draw(){
   $("sf").innerHTML=`<table><tr><th class="l">SF</th><th>${ks}</th><th>Belum keduanya</th><th>Belum belanja saja</th><th>Belum titip saja</th></tr>${sfr.map(o=>`<tr><td class="nm"><b>${esc(tcase(o.sf))}</b>${AK.tap==="ALL"?` <span class="mu">${o.tp}</span>`:""}</td><td>${o.n}</td><td>${o.a?`<b class="dn">${o.a}</b>`:'<span class="mu">–</span>'}</td><td>${z(o.b)}</td><td>${z(o.c)}</td></tr>`).join("")||'<tr><td colspan="5" class="mu">Tidak ada outlet</td></tr>'}</table>`;
   const TN={BBT:"BAGAN BATU",BAA:"BAGAN SIAPI-API",UJT:"UJUNG TANJUNG",ALL:"CLUSTER ROKAN HILIR"}[AK.tap],seg=AKK[AK.k][1];
   const Fok=FU()&&FU().c===D.C,dS=D.C+" "+mon,dR=R&&R.sp?(+R.sp.tgl.slice(8))+" "+mon:"";
-  $("sp").innerHTML=R?`<h3 class="sph">Sales Plan by SURYA <span class="mu">· penjualan PV/SA s/d ${dS}</span></h3>`+planS(base,R.sp,TN,seg,"Perdana (SP) · "+ks,[["Prabayar (Simpati)","PRABAYAR",x=>Fok?x.fv[8]:0],["By.U","BYU",x=>Fok?x.fv[11]:0],["Semua SP","ALL",x=>x.saN]])+planS(base,R.vf,TN,seg,"Voucher · "+ks,[["Voucher Reguler","VOUCHER REGULER",x=>Fok?x.fv[2]:0],["Voucher By.U","VOUCHER BYU",x=>Fok?x.fv[5]:0],["Semua Voucher","ALL",x=>x.pvN]])+`<h3 class="sph">Sales Plan by Sheet <span class="mu">· data s/d ${dR}</span></h3>`+plan(R.sp,TN,seg,"Perdana (SP) · "+ks)+plan(R.vf,TN,seg,"Voucher · "+ks):"";
+  
   $("ft").value=AK.tap;$("akwa").style.display=CUR.length?"":"none";
 }
 async function excel(btn){
@@ -139,7 +138,6 @@ async function excel(btn){
   }catch(e){alert(e.message||String(e))}
   finally{btn.disabled=false;btn.textContent=lama}
 }
-$("gsp").onclick=()=>$("sp").scrollIntoView({behavior:"smooth",block:"start"});
 $("q").oninput=e=>{AK.q=e.target.value;AK.lim=0;draw()};
 $("ls").addEventListener("click",e=>{const h=e.target.closest("th[data-c]");if(!h)return;const c=h.dataset.c,tx=COLS.find(x=>x[0]===c)[2]==="l"||c==="nm";if(AK.sc===c)AK.sd=-AK.sd;else{AK.sc=c;AK.sd=tx?1:-1}AK.lim=0;draw()});
 $("ft").onchange=e=>{AK.tap=e.target.value;AK.sf="";AK.lim=0;try{localStorage.setItem("tap",AK.tap)}catch(x){}draw()};
