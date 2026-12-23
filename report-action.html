@@ -30,7 +30,7 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 <div class="hd"><h1>🎯 Report Action</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta">Memuat data…</div>
 <div class="ch" id="kk"></div>
-<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
+<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><select id="fh"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
 <div class="tl k5" id="tl"></div>
 <div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
@@ -42,8 +42,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const f=v=>v==null?"–":Math.round(v).toLocaleString("id-ID"),z=v=>v?f(v):'<span class="mu">–</span>';
 const tcase=s=>String(s).toLowerCase().replace(/(^|[\s(-])(\w)/g,(m,p,c)=>p+c.toUpperCase()),fst=s=>String(s).split(" ")[0];
 const AKK={all:["Semua outlet","TOTAL"],t20:["Top 20","TOP 20"],t100:["Top 100","TOP 100"],osb:["OSB","OSB"],osk:["OSAKA","OSAKA"]};
-const AK={tap:"BBT",k:"t20",sf:"",st:"all",q:"",sc:"",sd:-1};
-const COLS=[["id","ID Outlet","",r=>+r.id],["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kelompok","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["t6","Titip VF total","",r=>r.tj[5]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0]];
+const AK={tap:"BBT",k:"t20",sf:"",hr:"",st:"all",q:"",sc:"",sd:-1};
+const HARI=["senin","selasa","rabu","kamis","jumat","sabtu","minggu"];
+const COLS=[["id","ID Outlet","",r=>+r.id],["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["hr","Hari PJP","l",r=>{const i=HARI.indexOf(String(r.x.pjp||"").trim().toLowerCase());return i<0?9:i}],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kelompok","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["t6","Titip VF total","",r=>r.tj[5]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0]];
 try{AK.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(AK.tap))AK.tap="BBT";
 let D=null,ROWS=[];
@@ -91,19 +92,20 @@ function draw(){
   if(!D)return;
   const mon=MSH[+D.CM.slice(5)-1],base=ROWS.filter(r=>inT(r)&&inK(r)),sfs=[...new Set(base.map(r=>r.x.sf))].sort();
   if(AK.sf&&!sfs.includes(AK.sf))AK.sf="";
-  const qq=AK.q.trim().toLowerCase(),L=base.filter(r=>(!AK.sf||r.x.sf===AK.sf)&&(!qq||(r.id+" "+(r.x.nm||"")+" "+(r.x.kec||"")+" "+(r.x.sf||"")).toLowerCase().includes(qq)));
+  const qq=AK.q.trim().toLowerCase(),L=base.filter(r=>(!AK.sf||r.x.sf===AK.sf)&&(!AK.hr||String(r.x.pjp||"").trim().toLowerCase()===AK.hr)&&(!qq||(r.id+" "+(r.x.nm||"")+" "+(r.x.kec||"")+" "+(r.x.sf||"")).toLowerCase().includes(qq)));
   const A=L.filter(r=>stat(r)==="a"),B=L.filter(r=>stat(r)==="b"),C=L.filter(r=>stat(r)==="c"),Dn=L.filter(r=>stat(r)==="d");
   const ST={all:["Semua",L],a:["Belum belanja & belum titip",A],b:["Belum belanja",A.concat(B)],c:["Belum titip",A.concat(C)],d:["Sudah belanja & titip",Dn]};
   if(!ST[AK.st])AK.st="all";{const c=COLS.find(c=>c[0]===AK.sc);CUR=ST[AK.st][1].slice().sort(c?(x,y)=>{const a=c[3](x),b=c[3](y);return (a<b?-1:a>b?1:0)*AK.sd||y.full-x.full}:(x,y)=>y.full-x.full)}
   const ks=AKK[AK.k][0],TJd=TJok?TJ.d:0;
   $("meta").textContent=`Belanja s/d ${D.C} ${mon}`+(TJd?` · Titip jual s/d ${TJd} ${mon}`:"");
   $("kk").innerHTML=Object.entries(AKK).map(([k,v])=>`<button data-k="${k}" class="${k===AK.k?"on":""}">${v[0]}</button>`).join("");
+  $("fh").innerHTML='<option value="">Semua hari</option>'+HARI.map(h=>`<option value="${h}"${h===AK.hr?" selected":""}>${h[0].toUpperCase()+h.slice(1)}</option>`).join("");
   $("fs").innerHTML='<option value="">Semua SF</option>'+sfs.map(s=>`<option value="${esc(s)}"${s===AK.sf?" selected":""}>${esc(tcase(s))}</option>`).join("");
   const nSA=L.filter(r=>!r.tj[2]).length,nVF=L.filter(r=>!r.tj[5]).length;
   $("tl").innerHTML=[["Outlet "+ks,L.length],["Belum belanja & titip",A.length],["Belum belanja",A.length+B.length],["Belum titip SA",nSA],["Belum titip VF",nVF]].map(([t,v])=>`<div><b>${v}</b><span>${t}</span></div>`).join("");
   $("ss").innerHTML=Object.entries(ST).map(([k,v])=>`<button data-s="${k}" class="${k===AK.st?"on":""}">${v[0]} ${v[1].length}</button>`).join("");
   const hd="<tr>"+COLS.map(c=>`<th class="${c[2]} so" data-c="${c[0]}">${c[1]}<i>${AK.sc===c[0]?(AK.sd>0?" ▲":" ▼"):""}</i></th>`).join("")+"</tr>";
-  const row=r=>`<tr><td>${r.id}</td><td class="nm">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.kec||"")}</td><td class="l">${tag(r)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td><td>${z(r.ku[0])}</td><td>${z(r.ku[1])}</td></tr>`;
+  const row=r=>`<tr><td>${r.id}</td><td class="nm">${esc(r.x.nm)}</td><td class="l">${esc(fst(r.x.sf))}</td><td class="l">${esc(r.x.pjp||"–")}</td><td class="l">${esc(r.x.kec||"")}</td><td class="l">${tag(r)}</td><td>${z(r.fv[2])}</td><td>${z(r.fv[5])}</td><td>${z(r.fv[8])}</td><td>${z(r.fv[11])}</td><td>${z(r.tj[0])}</td><td>${z(r.tj[1])}</td><td>${z(r.tj[2])}</td><td>${z(r.tj[3])}</td><td>${z(r.tj[4])}</td><td>${z(r.tj[5])}</td><td>${z(r.ku[0])}</td><td>${z(r.ku[1])}</td></tr>`;
   const lim=AK.lim||80;
   $("ls").innerHTML=CUR.length?`<table>${hd}${CUR.slice(0,lim).map(row).join("")}</table>`+(CUR.length>lim?`<button class="more" id="more">Tampilkan lebih banyak (${CUR.length-lim})</button>`:""):'<div class="em">Tidak ada outlet</div>';
   if($("more"))$("more").onclick=()=>{AK.lim=lim+120;draw()};
@@ -142,10 +144,11 @@ $("gsp").onclick=()=>$("sp").scrollIntoView({behavior:"smooth",block:"start"});
 $("q").oninput=e=>{AK.q=e.target.value;AK.lim=0;draw()};
 $("ls").addEventListener("click",e=>{const h=e.target.closest("th[data-c]");if(!h)return;const c=h.dataset.c,tx=COLS.find(x=>x[0]===c)[2]==="l"||c==="nm";if(AK.sc===c)AK.sd=-AK.sd;else{AK.sc=c;AK.sd=tx?1:-1}AK.lim=0;draw()});
 $("ft").onchange=e=>{AK.tap=e.target.value;AK.sf="";AK.lim=0;try{localStorage.setItem("tap",AK.tap)}catch(x){}draw()};
+$("fh").onchange=e=>{AK.hr=e.target.value;AK.lim=0;draw()};
 $("fs").onchange=e=>{AK.sf=e.target.value;AK.lim=0;draw()};
 document.addEventListener("click",e=>{const k=e.target.closest("#kk [data-k]");if(k){AK.k=k.dataset.k;AK.sf="";AK.lim=0;draw();return}const s=e.target.closest("#ss [data-s]");if(s){AK.st=s.dataset.s;AK.lim=0;draw()}});
 $("akx").onclick=e=>excel(e.currentTarget);
-$("akwa").onclick=async e=>{const b=e.currentTarget,t=[`🎯 *${AKK[AK.k][0]} · ${$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")}*`,$("meta").textContent,""].concat(CUR.map((r,i)=>`${i+1}. *${r.x.nm}* (${r.id}) – ${tcase(fst(r.x.sf))}`)).join("\n");
+$("akwa").onclick=async e=>{const b=e.currentTarget,t=[`🎯 *${AKK[AK.k][0]} · ${$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")}*`,$("meta").textContent,""].concat(CUR.map((r,i)=>`${i+1}. *${r.x.nm}* (${r.id}) – ${tcase(fst(r.x.sf))}${r.x.pjp?" · "+r.x.pjp:""}`)).join("\n");
   try{await navigator.clipboard.writeText(t);const l=b.textContent;b.textContent="✓ Tersalin";setTimeout(()=>b.textContent=l,1500)}catch(x){prompt("Salin teks:",t)}};
 fetch("penjualan.html").then(r=>r.text()).then(t=>{
   const i=t.indexOf("\nconst D={");if(i<0)throw new Error("Data penjualan tidak ditemukan");
