@@ -42,7 +42,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const f=v=>v==null?"–":Math.round(v).toLocaleString("id-ID"),z=v=>v?f(v):'<span class="mu">–</span>';
 const tcase=s=>String(s).toLowerCase().replace(/(^|[\s(-])(\w)/g,(m,p,c)=>p+c.toUpperCase()),fst=s=>String(s).split(" ")[0];
 const AKK={all:["Semua outlet","TOTAL"],t20:["Top 20","TOP 20"],t100:["Top 100","TOP 100"],osb:["OSB","OSB"],osk:["OSAKA","OSAKA"]};
-const AK={tap:"BBT",k:"t20",src:"all",sf:"",st:"all",q:"",sc:"",sd:-1};
+const AK={tap:"BBT",k:"t20",sf:"",st:"all",q:"",sc:"",sd:-1};
 const COLS=[["id","ID Outlet","",r=>+r.id],["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kelompok","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["t6","Titip VF total","",r=>r.tj[5]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0]];
 try{AK.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(AK.tap))AK.tap="BBT";
@@ -96,7 +96,7 @@ function draw(){
   const ST={all:["Semua",L],a:["Belum belanja & belum titip",A],b:["Belum belanja",A.concat(B)],c:["Belum titip",A.concat(C)],d:["Sudah belanja & titip",Dn]};
   if(!ST[AK.st])AK.st="all";{const c=COLS.find(c=>c[0]===AK.sc);CUR=ST[AK.st][1].slice().sort(c?(x,y)=>{const a=c[3](x),b=c[3](y);return (a<b?-1:a>b?1:0)*AK.sd||y.full-x.full}:(x,y)=>y.full-x.full)}
   const ks=AKK[AK.k][0],TJd=TJok?TJ.d:0;
-  $("meta").textContent=`Belanja s/d ${D.C} ${mon}`+(TJd?` · Titip jual s/d ${TJd} ${mon}`:"")+(R?` · Sales Plan s/d ${+R.d.slice(8)} ${MSH[+R.d.slice(5,7)-1]}`:"");
+  $("meta").textContent=`Belanja s/d ${D.C} ${mon}`+(TJd?` · Titip jual s/d ${TJd} ${mon}`:"");
   $("kk").innerHTML=Object.entries(AKK).map(([k,v])=>`<button data-k="${k}" class="${k===AK.k?"on":""}">${v[0]}</button>`).join("");
   $("fs").innerHTML='<option value="">Semua SF</option>'+sfs.map(s=>`<option value="${esc(s)}"${s===AK.sf?" selected":""}>${esc(tcase(s))}</option>`).join("");
   const nSA=L.filter(r=>!r.tj[2]).length,nVF=L.filter(r=>!r.tj[5]).length;
@@ -112,7 +112,7 @@ function draw(){
   $("sf").innerHTML=`<table><tr><th class="l">SF</th><th>${ks}</th><th>Belum keduanya</th><th>Belum belanja saja</th><th>Belum titip saja</th></tr>${sfr.map(o=>`<tr><td class="nm"><b>${esc(tcase(o.sf))}</b>${AK.tap==="ALL"?` <span class="mu">${o.tp}</span>`:""}</td><td>${o.n}</td><td>${o.a?`<b class="dn">${o.a}</b>`:'<span class="mu">–</span>'}</td><td>${z(o.b)}</td><td>${z(o.c)}</td></tr>`).join("")||'<tr><td colspan="5" class="mu">Tidak ada outlet</td></tr>'}</table>`;
   const TN={BBT:"BAGAN BATU",BAA:"BAGAN SIAPI-API",UJT:"UJUNG TANJUNG",ALL:"CLUSTER ROKAN HILIR"}[AK.tap],seg=AKK[AK.k][1];
   const Fok=FU()&&FU().c===D.C,dS=D.C+" "+mon,dR=R&&R.sp?(+R.sp.tgl.slice(8))+" "+mon:"";
-  {const A=()=>`<h3 class="sph">by SURYA <span class="mu">· penjualan PV/SA s/d ${dS}</span></h3>`+planS(base,R.sp,TN,seg,"Perdana (SP) · "+ks,[["Prabayar (Simpati)","PRABAYAR",x=>Fok?x.fv[8]:0],["By.U","BYU",x=>Fok?x.fv[11]:0],["Semua SP","ALL",x=>x.saN]])+planS(base,R.vf,TN,seg,"Voucher · "+ks,[["Voucher Reguler","VOUCHER REGULER",x=>Fok?x.fv[2]:0],["Voucher By.U","VOUCHER BYU",x=>Fok?x.fv[5]:0],["Semua Voucher","ALL",x=>x.pvN]]),B=()=>`<h3 class="sph">by Sheet <span class="mu">· data s/d ${dR}</span></h3>`+plan(R.sp,TN,seg,"Perdana (SP) · "+ks)+plan(R.vf,TN,seg,"Voucher · "+ks);const sc=`<h3 class="sph" id="sph">Sales Plan</h3><div class="ch" id="spsrc">${[["all","SURYA + Sheet"],["surya","SURYA"],["sheet","Sheet"]].map(([k,t])=>`<button data-s="${k}" class="${k===AK.src?"on":""}">${t}</button>`).join("")}</div>`;$("sp").innerHTML=R?sc+(AK.src!=="sheet"?A():"")+(AK.src!=="surya"?B():""):""}
+  $("sp").innerHTML=R?`<h3 class="sph" id="sph">Sales Plan <span class="mu">· penjualan SURYA s/d ${dS}</span></h3>`+planS(base,R.sp,TN,seg,"Perdana (SP) · "+ks,[["Prabayar (Simpati)","PRABAYAR",x=>Fok?x.fv[8]:0],["By.U","BYU",x=>Fok?x.fv[11]:0],["Semua SP","ALL",x=>x.saN]])+planS(base,R.vf,TN,seg,"Voucher · "+ks,[["Voucher Reguler","VOUCHER REGULER",x=>Fok?x.fv[2]:0],["Voucher By.U","VOUCHER BYU",x=>Fok?x.fv[5]:0],["Semua Voucher","ALL",x=>x.pvN]]):"";
   $("ft").value=AK.tap;$("akwa").style.display=CUR.length?"":"none";
 }
 async function excel(btn){
@@ -130,16 +130,14 @@ async function excel(btn){
     });
     const sfRows=[["TAP","SF","Jumlah outlet","Belum belanja & belum titip","Belum belanja saja","Belum titip saja","Sudah belanja & titip"]].concat(Object.values(by).sort((a,b)=>a.tp.localeCompare(b.tp)||a.sf.localeCompare(b.sf)).map(o=>[o.tp,tcase(o.sf),o.n,o.a,o.b,o.c,o.d]));
     const lembar=[{nama:"Semua outlet",judul:"Semua outlet",blok:[{jenis:"tabel",head:1,rows}]},{nama:"Per SF",judul:"Per SF",blok:[{jenis:"tabel",head:1,rows:sfRows}]}];
-    const gab=P=>{const o=[["Wilayah","Produk","Kelompok","Target","Actual","Ach","Gap"]];[["Cluster Rohil","CLUSTER ROKAN HILIR"],["TAP Bagan Batu","BAGAN BATU"],["TAP Bagan Siapi-api","BAGAN SIAPI-API"],["TAP Ujung Tanjung","UJUNG TANJUNG"]].forEach(([n,k])=>planRows(P,k).slice(1).forEach(r=>o.push([n].concat(r))));return o};
-    if(R){const a=gab(R.sp),b=gab(R.vf);if(a.length>1)lembar.push({nama:"Sales Plan SP",judul:"Sales Plan Perdana (SP)",blok:[{jenis:"tabel",head:1,rows:a}]});if(b.length>1)lembar.push({nama:"Sales Plan Voucher",judul:"Sales Plan Voucher",blok:[{jenis:"tabel",head:1,rows:b}]})}
+
     const now=new Date(),mon=MSH[+D.CM.slice(5)-1];
-    const doc={judul:"Report Action",sub:["Cluster Rohil · Report Action",`Belanja s/d ${D.C} ${mon} · Titip jual s/d ${TJok?TJ.d:"-"} ${mon}${R?" · Sales Plan s/d "+(+R.d.slice(8))+" "+MSH[+R.d.slice(5,7)-1]:""} · Diunduh ${now.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} ${now.toTimeString().slice(0,5)}`],lembar};
+    const doc={judul:"Report Action",sub:["Cluster Rohil · Report Action",`Belanja s/d ${D.C} ${mon} · Titip jual s/d ${TJok?TJ.d:"-"} ${mon} · Diunduh ${now.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} ${now.toTimeString().slice(0,5)}`],lembar};
     const buf=await XLGaya.buat(window.ExcelJS,doc);
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="Report Action "+now.toISOString().slice(0,10)+".xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
   }catch(e){alert(e.message||String(e))}
   finally{btn.disabled=false;btn.textContent=lama}
 }
-$("sp").addEventListener("click",e=>{const b=e.target.closest("#spsrc button");if(!b)return;AK.src=b.dataset.s;draw()});
 $("gsp").onclick=()=>$("sp").scrollIntoView({behavior:"smooth",block:"start"});
 $("q").oninput=e=>{AK.q=e.target.value;AK.lim=0;draw()};
 $("ls").addEventListener("click",e=>{const h=e.target.closest("th[data-c]");if(!h)return;const c=h.dataset.c,tx=COLS.find(x=>x[0]===c)[2]==="l"||c==="nm";if(AK.sc===c)AK.sd=-AK.sd;else{AK.sc=c;AK.sd=tx?1:-1}AK.lim=0;draw()});
