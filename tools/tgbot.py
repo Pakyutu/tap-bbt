@@ -400,8 +400,8 @@ def proses(msg):
         hm=re.search(r'data lama dipertahankan: (.+)',out)
         if hm:held=[x.strip() for x in hm.group(1).split(',')];st=[x for x in st if x not in held];note=' · ⚠️ kosong di file, tetap data lama: '+', '.join(held)
     if sc.endswith('sultan_so.py'):
-        if '"per":""' in (R/'digipos-sso.js').read_text():
-            run(['git','checkout','digipos-sso.js']);pg('❌ Sultan SO: kolom periode kosong, butuh dicek Claude. Tidak diubah.');return False
+        if 'peserta 0 ' in (out or ''):
+            run(['git','checkout','digipos-sso.js']);pg('❌ Sultan SO: tidak ada outlet Rohil di file, butuh dicek Claude. Tidak diubah.');return False
     if kind=='st':
         dm=[(BLN.index(b.title()),int(x)) for x,b in re.findall(r'(\d{1,2}) (Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des) 2026',out,re.I)]
         bl=BLN[mo-1]

@@ -130,6 +130,7 @@ def main(argv):
         S[f['id']]={'nama':f['nama'],'ubah':f['ubah'],'sha':h}
         if baseline or not baru:continue
         tg=tanggal_isi(p,f['nama']) or tanggal_nama(f['nama']) or tanggal_ubah(f['ubah'])
+        if 'sultan' in f['nama'].lower():tg=tanggal_ubah(f['ubah']) or tg  # tanggal di nama file Sultan tidak diperbarui (selalu 12122026)
         if terlalu_lama(f['nama'],tg,now):
             print(f"LEWATI {f['nama']}: tanggal file {tg} lebih lama dari data di aplikasi (tidak menimpa)");lewat.append(f"{f['nama']} ({tg})");continue
         ok=kirim_bot(f['id'],tg)
