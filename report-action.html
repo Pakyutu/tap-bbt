@@ -22,6 +22,7 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 .ng{color:var(--ng)}.mu{color:var(--mu);font-size:12.5px}.em{padding:24px;text-align:center;color:var(--mu)}
 .more{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:600;cursor:pointer;font-family:inherit}
 th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-style:normal;color:var(--ac)}.fl input{flex:1 1 200px;min-width:0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit}
+.sph{margin:14px 2px 6px;font-size:15px}.sph .mu{font-weight:400;font-size:12px}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><script src="tap-aktif.js"></script>
 
 <style>.nm{white-space:normal;min-width:150px;text-align:left}.tl.k5{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.bt{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.bt:disabled{opacity:.6}.ac{display:flex;gap:6px;justify-content:flex-end;margin:0 0 8px}.w{max-width:1100px}#xall,.xb,.xallw{display:none!important}.up{color:var(--ps);font-weight:700}.dn{color:var(--ng);font-weight:700}td.l,th.l{text-align:left}</style>
@@ -71,6 +72,12 @@ function plan(P,rowNm,seg,judul){
   const rows=ord.filter(pr=>["TARGET","ACTUAL","ACH","GAP"].some(k=>g(pr,k)!=null)).map(pr=>{const t=g(pr,"TARGET"),a=g(pr,"ACTUAL"),h=g(pr,"ACH"),gp=g(pr,"GAP"),ac=h==null?"":h>=1?"up":h<.5?"dn":"";return `<tr><td class="l">${esc(nm(pr))}</td><td>${t==null?"–":f(t)}</td><td>${a==null?"–":f(a)}</td><td class="${ac}">${h==null?"–":Math.round(h*100)+"%"}</td><td>${gp==null?"–":f(gp)}</td></tr>`}).join("");
   return `<div class="card"><h2>${judul}</h2><div class="tw"><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows||'<tr><td colspan="5" class="mu">Tidak ada data untuk kelompok ini</td></tr>'}</table></div></div>`;
 }
+function planS(B,P,rowNm,seg,judul,it){
+  if(!P||!P.rows[rowNm])return "";
+  const r=P.rows[rowNm],tg={};P.cols.forEach((c,i)=>{if(c[0]==="TARGET"&&c[2]===seg)tg[c[1].replace("TARGET ","")]=r[i]});
+  const rows=it.map(([nm,key,g])=>{const t=tg[key],a=B.reduce((q,x)=>q+(g(x)||0),0),h=t?a/t:null,ac=h==null?"":h>=1?"up":h<.5?"dn":"";return `<tr><td class="l">${nm}</td><td>${t==null?"–":f(t)}</td><td>${f(a)}</td><td class="${ac}">${h==null?"–":Math.round(h*100)+"%"}</td><td>${t==null?"–":f(a-t)}</td></tr>`}).join("");
+  return `<div class="card"><h2>${judul}</h2><div class="tw"><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows}</table></div></div>`;
+}
 function planRows(P,rowNm){
   if(!P||!P.rows[rowNm])return [];
   const r=P.rows[rowNm],ix={},ord=[],segs=[];
@@ -104,7 +111,8 @@ function draw(){
   const sfr=Object.values(by).sort((a,b)=>b.a-a.a||b.n-a.n);
   $("sf").innerHTML=`<table><tr><th class="l">SF</th><th>${ks}</th><th>Belum keduanya</th><th>Belum belanja saja</th><th>Belum titip saja</th></tr>${sfr.map(o=>`<tr><td class="nm"><b>${esc(tcase(o.sf))}</b>${AK.tap==="ALL"?` <span class="mu">${o.tp}</span>`:""}</td><td>${o.n}</td><td>${o.a?`<b class="dn">${o.a}</b>`:'<span class="mu">–</span>'}</td><td>${z(o.b)}</td><td>${z(o.c)}</td></tr>`).join("")||'<tr><td colspan="5" class="mu">Tidak ada outlet</td></tr>'}</table>`;
   const TN={BBT:"BAGAN BATU",BAA:"BAGAN SIAPI-API",UJT:"UJUNG TANJUNG",ALL:"CLUSTER ROKAN HILIR"}[AK.tap],seg=AKK[AK.k][1];
-  $("sp").innerHTML=R?plan(R.sp,TN,seg,"Sales Plan Perdana (SP) · "+ks)+plan(R.vf,TN,seg,"Sales Plan Voucher · "+ks):"";
+  const Fok=FU()&&FU().c===D.C,dS=D.C+" "+mon,dR=R&&R.sp?(+R.sp.tgl.slice(8))+" "+mon:"";
+  $("sp").innerHTML=R?`<h3 class="sph">Sales Plan by SURYA <span class="mu">· penjualan PV/SA s/d ${dS}</span></h3>`+planS(base,R.sp,TN,seg,"Perdana (SP) · "+ks,[["Prabayar (Simpati)","PRABAYAR",x=>Fok?x.fv[8]:0],["By.U","BYU",x=>Fok?x.fv[11]:0],["Semua SP","ALL",x=>x.saN]])+planS(base,R.vf,TN,seg,"Voucher · "+ks,[["Voucher Reguler","VOUCHER REGULER",x=>Fok?x.fv[2]:0],["Voucher By.U","VOUCHER BYU",x=>Fok?x.fv[5]:0],["Semua Voucher","ALL",x=>x.pvN]])+`<h3 class="sph">Sales Plan by Sheet <span class="mu">· data s/d ${dR}</span></h3>`+plan(R.sp,TN,seg,"Perdana (SP) · "+ks)+plan(R.vf,TN,seg,"Voucher · "+ks):"";
   $("ft").value=AK.tap;$("akwa").style.display=CUR.length?"":"none";
 }
 async function excel(btn){
