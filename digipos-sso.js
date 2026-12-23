@@ -7,8 +7,8 @@ const CSO={"d":"2 Des","per":"16-21 Nov 2026","o":{"1201117195":[100,3000000,1,0
   const pc=(a,b)=>b?Math.round(a/b*100):0,col=p=>p>=100?'var(--ok)':p>=50?'var(--wr)':'var(--dn)';
   let mode='nol';document.addEventListener('dgp-reset',()=>{mode='nol'});
   const tb=document.getElementById('tabs');
-  if(tb&&!tb.querySelector('[data-t="sso"]')){const b=document.createElement('button');b.dataset.t='sso';b.textContent='👑 Sultan SO';b.onclick=()=>{st.tab='sso';draw()};const k=tb.querySelector('[data-t="cuan"]');k?tb.insertBefore(b,k):tb.appendChild(b)}
-  if(typeof TABN!=='undefined')TABN.sso='Sultan Spesial SO';
+  if(tb&&!tb.querySelector('[data-t="sso"]')){const b=document.createElement('button');b.dataset.t='sso';b.textContent='👑 Dealing Misi Sultan';b.onclick=()=>{st.tab='sso';draw()};const k=tb.querySelector('[data-t="cuan"]');k?tb.insertBefore(b,k):tb.appendChild(b)}
+  if(typeof TABN!=='undefined')TABN.sso='Dealing Misi Sultan';
   const css=document.createElement('style');css.textContent='.so-t{width:100%;border-collapse:collapse;font-size:12.5px}.so-t th{font-size:11px;color:var(--mu);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid var(--bd)}.so-t td{padding:6px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}.so-t .l{text-align:left}.so-t tr.t td{font-weight:700;border-top:2px solid var(--bd)}.so-t .mu{color:var(--mu)}.so-ch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.so-ch button{border:1px solid var(--bd);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}.so-ch button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.so-bar{display:block;height:4px;border-radius:2px;background:var(--soft);margin-top:4px;overflow:hidden}.so-bar i{display:block;height:100%}';document.head.appendChild(css);
   const v=id=>CSO.o&&CSO.o[id];
   const list=()=>sel().filter(o=>v(o.id));
@@ -32,7 +32,7 @@ const CSO={"d":"2 Des","per":"16-21 Nov 2026","o":{"1201117195":[100,3000000,1,0
       <div class="so-ch"><button data-som="nol" class="${mode==='nol'?'on':''}">Belum ada SO (${T.nol})</button><button data-som="ada" class="${mode==='ada'?'on':''}">Sudah ada SO (${T.n-T.nol})</button><button data-soc="1" style="margin-left:auto">📋 Salin belum SO</button></div>
       <table class="so-t"><tr><th>#</th><th class="l">Outlet</th><th>Target</th><th>Capai</th><th>Runrate</th></tr>${ol||'<tr><td colspan="5" class="mu l">Tidak ada.</td></tr>'}</table></div>`};
   if(R.tem){const oT=R.tem;R.tem=function(){const h=oT.apply(this,arguments);try{const L=list();if(!L.length)return h;const T=sum(L);
-    return h+`<div class="card" style="margin-top:12px"><h3>Temuan Sultan Spesial SO · ${es(CSO.d)}</h3><ul class="f"><li>Capaian SO <b>${nf(T.ac)} dari ${nf(T.tg)} pcs</b> (${pc(T.ac,T.tg)}%). <b class="dn">${T.nol}</b> dari ${T.n} outlet peserta belum ada SO sama sekali — daftar di tab 👑 Sultan SO.</li></ul></div>`}catch(e){return h}}}
+    return h+`<div class="card" style="margin-top:12px"><h3>Temuan Sultan Spesial SO · ${es(CSO.d)}</h3><ul class="f"><li>Capaian SO <b>${nf(T.ac)} dari ${nf(T.tg)} pcs</b> (${pc(T.ac,T.tg)}%). <b class="dn">${T.nol}</b> dari ${T.n} outlet peserta belum ada SO sama sekali — daftar di tab 👑 Dealing Misi Sultan.</li></ul></div>`}catch(e){return h}}}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-som]');if(b){mode=b.dataset.som;draw();return}
     const c=e.target.closest('[data-soc]');if(c){const t=txt(list());(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{c.textContent='✓ Tersalin';setTimeout(()=>c.textContent='📋 Salin belum SO',1500)}).catch(()=>{prompt('Salin teks:',t)})}});
   try{if(st.tab==='sso')draw()}catch(e){}
