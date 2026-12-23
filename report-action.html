@@ -30,7 +30,7 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 <div class="hd"><h1>🎯 Report Action</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta">Memuat data…</div>
 <div class="ch" id="kk"></div>
-<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select></div>
+<div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
 <div class="tl k5" id="tl"></div>
 <div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
@@ -139,6 +139,7 @@ async function excel(btn){
   }catch(e){alert(e.message||String(e))}
   finally{btn.disabled=false;btn.textContent=lama}
 }
+$("gsp").onclick=()=>$("sp").scrollIntoView({behavior:"smooth",block:"start"});
 $("q").oninput=e=>{AK.q=e.target.value;AK.lim=0;draw()};
 $("ls").addEventListener("click",e=>{const h=e.target.closest("th[data-c]");if(!h)return;const c=h.dataset.c,tx=COLS.find(x=>x[0]===c)[2]==="l"||c==="nm";if(AK.sc===c)AK.sd=-AK.sd;else{AK.sc=c;AK.sd=tx?1:-1}AK.lim=0;draw()});
 $("ft").onchange=e=>{AK.tap=e.target.value;AK.sf="";AK.lim=0;try{localStorage.setItem("tap",AK.tap)}catch(x){}draw()};
