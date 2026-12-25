@@ -48,6 +48,8 @@
  hd.addEventListener("click",function(){buka(false)});bk.addEventListener("click",function(){buka(true)});
  document.addEventListener("click",function(e){if(!bk.contains(e.target)&&(!w.contains(e.target)||e.target.closest("#bbttl")))buka(false)},true);
  addEventListener("keydown",function(e){if(e.key==="Escape")buka(false)});
+ // HP: ☰ sembunyi saat gulir ke bawah, muncul saat digeser ke atas
+ var y0=scrollY;addEventListener("scroll",function(){var y=Math.max(0,scrollY);if(y<60)document.documentElement.classList.remove("ngumpet");else if(Math.abs(y-y0)<8)return;else document.documentElement.classList.toggle("ngumpet",y>y0);y0=y},{passive:true});
  var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
  sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Alat kerja</h2>'
  +tools.map(function(t){return '<a class="'+(here===t[0]?"cur":"")+'" href="'+t[0]+'"><i>'+svg(t[3])+'</i><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div></a>'}).join("")+'</div>';
