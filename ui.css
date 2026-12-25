@@ -270,3 +270,16 @@ html[data-skin="w95"] body .k5>div{background:#fff!important;border:0!important;
 html body #bbtsh .pn{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto}
 @media (min-width:700px){html body #bbtsh .pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-content:start;max-width:760px;margin:0 auto}
   html body #bbtsh .pn>*:not(a){grid-column:1/-1}}
+
+/* ===== Animasi masuk (CSS saja; kelas .masuk dipasang nav.js hanya saat buka halaman / ganti tab) ===== */
+@keyframes mskNaik{from{opacity:0;transform:translateY(14px)}}
+@keyframes mskWin{from{opacity:0;transform:scale(.55)}}
+@keyframes mskNeo{0%{opacity:0;transform:translate(-8px,-10px) rotate(-1.5deg)}70%{transform:translate(2px,2px)}}
+html.masuk body :is(.card,.k,.k5>div,a.mc,.ban){animation:mskNaik .32s ease-out backwards}
+html.masuk[data-skin="w95"] body :is(.card,.k,.k5>div,a.mc,.ban){animation:mskWin .26s steps(6,end) backwards}
+html.masuk[data-skin="neo"] body :is(.card,.k,.k5>div,a.mc,.ban){animation:mskNeo .34s ease-out backwards}
+html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(2){animation-delay:.06s}
+html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(3){animation-delay:.12s}
+html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(4){animation-delay:.18s}
+html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(n+5){animation-delay:.22s}
+@media (prefers-reduced-motion:reduce){html.masuk body *{animation:none!important}}

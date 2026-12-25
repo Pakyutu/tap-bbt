@@ -60,6 +60,19 @@
  function net(){off.style.display=navigator.onLine?"none":"block"}
  addEventListener("online",net);addEventListener("offline",net);net();
 
+ /* ---------- ANIMASI ---------- */
+ try{
+  var diam=matchMedia("(prefers-reduced-motion:reduce)").matches,root=document.documentElement,tm;
+  var masuk=function(){if(diam)return;root.classList.add("masuk");clearTimeout(tm);tm=setTimeout(function(){root.classList.remove("masuk")},700)};
+  // angka kartu menghitung naik (sekali saat halaman dibuka); teks akhir selalu dikembalikan persis
+  var hitung=function(){if(diam)return;[].forEach.call(document.querySelectorAll(".k b,.k5 b"),function(el){
+    var asli=el.textContent;if(el.children.length||!/^\d{1,3}(\.\d{3})*$/.test(asli))return;var v=+asli.replace(/\./g,""),t0=0,akhir=false;if(v<2)return;
+    var selesai=function(){if(!akhir){akhir=true;el.textContent=asli}};setTimeout(selesai,900);
+    requestAnimationFrame(function f(t){if(akhir)return;t0=t0||t;var p=Math.min(1,(t-t0)/600);if(p>=1)return selesai();el.textContent=Math.round(v*(1-Math.pow(1-p,3))).toLocaleString("id-ID");requestAnimationFrame(f)})})};
+  masuk();setTimeout(hitung,60);
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-t],[data-g]"))masuk()},true);
+ }catch(_){}
+
  /* ---------- FITUR ---------- */
  try{
   // tema otomatis 18.00-06.00 kalau belum pernah pilih manual
