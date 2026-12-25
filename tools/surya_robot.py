@@ -267,7 +267,7 @@ def main(argv):
     def st():
         a,b,t=ambil_st(s)
         if not kering:
-            jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)',jam=ctx_st.get('j'))
+            os.environ['ST_TGL']=iso(ctx_st.get('d',tgl_kemarin));jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)',jam=ctx_st.get('j'))
     def soh():
         o,sisa=ambil_soh(s)
         for fam in('PV','SA'):

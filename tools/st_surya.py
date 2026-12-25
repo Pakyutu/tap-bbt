@@ -3,7 +3,11 @@
 # Argumen ke-2 (opsional) = teks Unlimited "id,pcs;..." (bagian dari PV By.U) -> kolom ke-11 baris outlet (o[10]).
 # Outlet baru di tools/pjp_tambahan.txt ditambahkan ke master kalau belum ada.
 # Pakai: python3 tools/st_surya.py <data.txt> [unlimited.txt] -> kolom vr/vb/ss/sb D.O (BBT, digipos.html) + BAA/UJT (data-tap.js)
-import sys,json
+import sys,json,os,re
+def label_tgl(s,iso):
+    """Ganti tanggal di judul 'ST ... update DD Mmm YYYY' supaya sama dengan data."""
+    y,m,d=iso.split('-');t=f"{int(d)} {'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split()[int(m)-1]} {y}"
+    return re.sub(r'(sub:"ST [^"]*?update )\d{1,2} [A-Za-z]{3} \d{4}',lambda g:g[1]+t,s)
 def main(argv):
     M={}
     for r in open(argv[1]).read().strip().split(';'):
@@ -25,7 +29,9 @@ def main(argv):
         if lg:(D if t=='BBT' else TD[t]).setdefault('U',{})[i]=lg
     old=[sum(o[k] for o in D['O']) for k in (6,7,8,9)]
     for o in D['O']:o[6:10]=M.get(o[0],[0,0,0,0]);o[10:]=[U[o[0]]] if U.get(o[0]) else []
-    open(f,'w').write(s[:a]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[a+e:])
+    s=s[:a]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+s[a+e:]
+    if os.environ.get('ST_TGL'):s=label_tgl(s,os.environ['ST_TGL'])
+    open(f,'w').write(s)
     print('BBT lama',old,'baru',[sum(o[k] for o in D['O']) for k in (6,7,8,9)])
     hit=set(o[0] for o in D['O'])
     for k,x in TD.items():
