@@ -195,15 +195,11 @@ html[data-skin="neo"] #upd .bar{border:2.5px solid #111;background:#fff;height:2
   addEventListener("online",net);addEventListener("offline",net);net();
   function rel(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return"baru saja";if(m<60)return m+" menit lalu";var h=Math.round(m/60);if(h<24)return h+" jam lalu";return Math.round(h/24)+" hari lalu"}
   // tulisan kartu: "Baru diperbarui" hanya setelah tombol 🔄 berhasil mengunduh semua file
-  var st=fetch("status.json",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return null});
   ["digipos","penjualan"].forEach(function(n){
     var lm=fetch(n+".html",{method:"HEAD",cache:"no-store"}).then(function(r){return Date.parse(r.headers.get("last-modified"))||0}).catch(function(){return 0});
-    Promise.all([st,lm]).then(function(h){
-      var mx="",segar=0,t=h[1];try{segar=+localStorage.getItem("segar")||0}catch(e){}
-      ((h[0]&&h[0].items)||[]).forEach(function(x){if(String(x.g).toLowerCase().indexOf(n)>=0&&x.d>mx)mx=x.d});
-      var tg=mx?"data terakhir "+(+mx.slice(8))+" "+["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][mx.slice(5,7)-1]:"";
-      var teks=!navigator.onLine?"Offline · data tersimpan":segar&&t>segar+60000?"Ada yang baru, tekan 🔄":segar&&Date.now()-segar<36e5?"✓ Baru diperbarui":segar?"Diperbarui "+rel(segar):"Tekan 🔄 untuk perbarui";
-      $("u-"+n).textContent=teks+(tg?" · "+tg:"");
+    Promise.all([lm]).then(function(h){
+      var segar=0,t=h[0];try{segar=+localStorage.getItem("segar")||0}catch(e){}
+      $("u-"+n).textContent=!navigator.onLine?"Offline · data tersimpan":segar&&t>segar+60000?"Ada yang baru, tekan 🔄":segar&&Date.now()-segar<36e5?"✓ Baru diperbarui":segar?"Diperbarui "+rel(segar):"Tekan 🔄 untuk perbarui";
     });
   });
   var dp=null;
@@ -250,7 +246,7 @@ b.onclick=async function(){try{
 </script><script src="nav.js"></script><script>
 (function(){var b=document.getElementById("rfs");if(!b)return;
 function msg(t){var m=document.createElement("div");m.id="rfsmsg";m.textContent=t;document.body.appendChild(m);setTimeout(function(){m.remove()},3500)}
-try{var f=sessionStorage.getItem("rfs");if(f){sessionStorage.removeItem("rfs");msg("✓ Sudah diperbarui ("+f+")")}}catch(e){}
+try{var f=sessionStorage.getItem("rfs");if(f){sessionStorage.removeItem("rfs");msg(localStorage.getItem("segar")?"✓ Sudah diperbarui ("+f+")":"Dimuat ulang ("+f+"), belum bisa dipastikan paling baru")}}catch(e){}
 function layar(){var o=document.createElement("div");o.id="upd";
  o.innerHTML='<div class="jd"><div class="tb">RADAR Update</div><div class="isi"><div class="ik"><img src="icon-192.png?v=3" alt=""></div><b id="updt">Menghubungi server…</b><div class="bar"><i id="updb"></i></div><small id="updp">0%</small><button id="updx" type="button" hidden>Tutup</button></div></div>';
  document.body.appendChild(o);return o}
@@ -260,11 +256,18 @@ function sekali(u){var c=new AbortController(),t=setTimeout(function(){c.abort()
  return fetch(u,{cache:"reload",signal:c.signal}).then(async function(r){var isi=await r.blob();clearTimeout(t);return r.ok?new Response(isi,{status:r.status,headers:r.headers}):null})}
 b.onclick=async function(){if(document.getElementById("upd"))return;var o=layar(),kunci=null;
  try{
-  var sw=await (await ambil("sw.js")).text(),V=/const V = "([^"]+)"/.exec(sw)[1],daftar=/const SHELL = \[([\s\S]*?)\];/.exec(sw)[1].match(/"[^"]*"/g).map(function(x){return x.slice(1,-1)});
+  var nomor=function(t){var m=/const V = "tap-bbt-v(\d+)"/.exec(t);return m?+m[1]:0};
+  // versi terbaru menurut GitHub (sumber asli); server aplikasi bisa telat 1-2 menit
+  var target=0;try{var g=await fetch("https://api.github.com/repos/Pakyutu/tap-bbt/contents/sw.js?ref=main",{cache:"reload",headers:{Accept:"application/vnd.github.raw+json"}});if(g.ok)target=nomor(await g.text())}catch(e){}
+  var sw="",mulai=Date.now();
+  for(;;){sw=await (await ambil("sw.js?t="+Date.now())).text();if(nomor(sw)>=target)break;
+   if(Date.now()-mulai>240000){set("Server belum selesai menyiapkan versi baru. Coba lagi beberapa menit lagi.",0);var y=document.getElementById("updx");y.hidden=false;y.onclick=function(){o.remove()};return}
+   set("Menunggu server menyiapkan versi baru…",5);await new Promise(function(r){setTimeout(r,5000)})}
+  var V=/const V = "([^"]+)"/.exec(sw)[1],daftar=/const SHELL = \[([\s\S]*?)\];/.exec(sw)[1].match(/"[^"]*"/g).map(function(x){return x.slice(1,-1)});
   var lokal=daftar.filter(function(u){return !/^https?:/.test(u)}).concat("status.json"),luar=daftar.filter(function(u){return /^https?:/.test(u)});
   // semua file diunduh dulu; tampilan lama tidak disentuh sampai semuanya lengkap
   var hasil=[],n=0,i=0,gagal=false;
-  await Promise.all([0,1,2,3,4,5].map(async function(){while(i<lokal.length&&!gagal){var u=lokal[i++];try{var r=await ambil(u);if(r)hasil.push([u,r])}catch(e){gagal=true;return}
+  await Promise.all([0,1,2,3,4,5].map(async function(){while(i<lokal.length&&!gagal){var u=lokal[i++];try{var r=await ambil(u+"?v="+V);if(r)hasil.push([u,r])}catch(e){gagal=true;return}
     n++;set("Mengunduh data terbaru… "+n+"/"+lokal.length,Math.round(n/lokal.length*92))}}));
   if(gagal)throw 0;
   set("Memasang pembaruan…",95);
@@ -274,7 +277,7 @@ b.onclick=async function(){if(document.getElementById("upd"))return;var o=layar(
   if(navigator.serviceWorker){var reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update().catch(function(){});
     for(var j=0;j<40&&(reg.installing||reg.waiting);j++)await new Promise(function(r){setTimeout(r,250)})}}
   set("Selesai! Membuka tampilan baru…",100);
-  try{localStorage.setItem("segar",String(Date.now()))}catch(e){}
+  try{if(target)localStorage.setItem("segar",String(Date.now()));else localStorage.removeItem("segar")}catch(e){}
   try{sessionStorage.setItem("rfs",V.replace("tap-bbt-",""))}catch(e){}
   setTimeout(function(){location.reload()},900)
  }catch(e){set("Gagal: internet putus atau lambat. Tampilan lama tetap dipakai.",0);var x=document.getElementById("updx");x.hidden=false;x.onclick=function(){o.remove()}}}})();
