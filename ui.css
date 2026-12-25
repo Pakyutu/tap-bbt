@@ -184,8 +184,7 @@ html[data-skin="w95"] body table th{background:#c0c0c0!important;color:#000!impo
   box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
 html[data-skin="w95"] body table td{border-bottom:1px solid #e0e0e0;color:#000}
 html[data-skin="w95"] body table td,html[data-skin="w95"] body table td *{--tx:#000;--mu:#404040}
-html[data-skin="w95"] body tr:hover td{background:#000080!important;color:#fff!important}
-html[data-skin="w95"] body tr:hover td *{color:#fff!important}
+html[data-skin="w95"] body tr:hover td{background:#d4dcec!important}
 html[data-skin="w95"] body tr.t td,html[data-skin="w95"] body tr.tot td{background:#dfdfdf}
 html[data-skin="w95"] body .tw,html[data-skin="w95"] body .tbl,html[data-skin="w95"] body .scroll{background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #dfdfdf}
 html[data-skin="w95"] body a{color:#000080}
