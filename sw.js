@@ -1,4 +1,4 @@
-const V = "tap-bbt-v1006";
+const V = "tap-bbt-v1007";
 const SAME = self.location.origin;
 const SHELL = [
  "./", "index.html", "digipos.html", "penjualan.html", "wl.html","kalkulator.html","backup.html","support.html","cekst.html","cekst-data.js","laporan.html","laporan-data.js","stokoutlet.html","report-action.html","stokoutlet-data.js","siteperf.html","siteperf-data.js","siteperf-ol.js","nama-site.js","siteperf-2026-09.js","siteperf-2026-10.js","wl-tap.html","wl-tap.js","c128.js", "manifest.json",
@@ -11,8 +11,9 @@ const SHELL = [
 self.addEventListener("install", e => {
  e.waitUntil((async () => {
  const c = await caches.open(V);
- await Promise.all(SHELL.map(u => {
- const sameOrigin = u.startsWith(SAME) || !u.startsWith("http");
+ await Promise.all(SHELL.map(async u => {
+ if (await c.match(u)) return; // sudah diunduh tombol 🔄
+      const sameOrigin = u.startsWith(SAME) || !u.startsWith("http");
  return fetch(u, { mode: sameOrigin ? "same-origin" : "no-cors", cache: "reload" })
  .then(r => { if (r.ok || r.type === "opaque") return c.put(u, r); })
  .catch(() => {});
@@ -29,6 +30,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
  const req = e.request;
  if (req.method !== "GET") return;
+  if (req.cache === "reload" && req.mode !== "navigate") return; // tombol 🔄: langsung ke server
  const isPage = req.mode === "navigate" || req.url.startsWith(SAME);
  if (isPage) {
  e.respondWith((async () => {
