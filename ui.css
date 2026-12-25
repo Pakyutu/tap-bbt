@@ -283,3 +283,44 @@ html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(3){animation-delay:.12s}
 html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(4){animation-delay:.18s}
 html.masuk body :is(.card,.k,.k5>div,a.mc):nth-child(n+5){animation-delay:.22s}
 @media (prefers-reduced-motion:reduce){html.masuk body *{animation:none!important}}
+
+/* ===== Bentuk UI beda per tema ===== */
+/* --- Win 95: desktop, jendela, ikon --- */
+html[data-skin="w95"] body:has(.menu){background:#008080!important}
+html[data-skin="w95"] body:has(.menu) h2.sec{color:#fff!important;font-size:13px}
+html[data-skin="w95"] body .ban{padding-top:42px!important;position:relative}
+html[data-skin="w95"] body .ban::before{content:"RADAR Rohil"!important;display:block!important;position:absolute!important;inset:4px 4px auto 4px!important;width:auto!important;height:26px!important;line-height:26px;padding-left:8px;opacity:1!important;transform:none!important;filter:none!important;background:linear-gradient(90deg,#000080,#1084d0)!important;color:#fff!important;font:700 13px/26px Tahoma,Arial,sans-serif;z-index:1}
+html[data-skin="w95"] body .ban::after{content:"_  □  ×"!important;display:block!important;position:absolute!important;inset:8px 9px auto auto!important;width:auto!important;height:18px!important;line-height:16px;padding:0 6px;white-space:pre;opacity:1!important;transform:none!important;filter:none!important;background:#c0c0c0!important;color:#000!important;font:700 11px/16px Tahoma,Arial,sans-serif;box-shadow:inset -1px -1px #000,inset 1px 1px #fff!important;z-index:2}
+html[data-skin="w95"] body .menu{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important;gap:14px 6px}
+html[data-skin="w95"] body .menu a.mc{display:flex;flex-direction:column!important;align-items:center!important;text-align:center;gap:6px;padding:4px!important;grid-column:auto!important;background:none!important;box-shadow:none!important}
+html[data-skin="w95"] body .menu a.mc .ic{width:48px;height:48px;margin:0;display:grid;place-items:center;background:#c0c0c0!important;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+html[data-skin="w95"] body .menu a.mc .ic svg{width:28px;height:28px}
+html[data-skin="w95"] body .menu a.mc b{color:#fff;font-size:12px;font-weight:400;line-height:1.3}
+html[data-skin="w95"] body .menu a.mc .tx span,html[data-skin="w95"] body .menu a.mc small,html[data-skin="w95"] body .menu a.mc .arr{display:none}
+html[data-skin="w95"] body .menu a.mc:active b,html[data-skin="w95"] body .menu a.mc:hover b{background:#000080;outline:1px dotted #fff}
+html[data-skin="w95"] body #bbtnav .bn{display:flex}
+html[data-skin="w95"] body #bbtnav .it{flex:1;flex-direction:row;justify-content:center;gap:6px;min-height:36px}
+html[data-skin="w95"] body #bbtnav #bbttl{order:-1;flex:0 0 auto;padding:0 12px;font-weight:700}
+html[data-skin="w95"] body .tabbar button{margin-bottom:-2px;border-radius:4px 4px 0 0!important}
+/* --- Neo: blok warna besar, huruf raksasa --- */
+html[data-skin="neo"] body .hello{font-size:40px!important;line-height:1.02;text-transform:uppercase;letter-spacing:-.03em}
+html[data-skin="neo"] body h2.sec{display:inline-block;width:fit-content;justify-self:start;align-self:flex-start;background:#111;color:#fff!important;padding:5px 12px;transform:rotate(-2deg);text-transform:uppercase;font-size:14px}
+html[data-skin="neo"] body .menu{gap:16px}
+html[data-skin="neo"] body .menu a.mc{border-radius:6px!important;min-height:132px}
+html[data-skin="neo"] body .menu a.mc:nth-child(4n+1){background:#ff8a80!important}
+html[data-skin="neo"] body .menu a.mc:nth-child(4n+2){background:#8fd0ff!important}
+html[data-skin="neo"] body .menu a.mc:nth-child(4n+3){background:#a8f0c0!important}
+html[data-skin="neo"] body .menu a.mc:nth-child(4n+4){background:#ffd23f!important}
+html[data-skin="neo"] body .menu a.mc:nth-child(odd){transform:rotate(-1deg)}
+html[data-skin="neo"] body .menu a.mc:nth-child(even){transform:rotate(1deg)}
+html[data-skin="neo"] body .menu a.mc .ic{background:#fff!important;border:2.5px solid #111;border-radius:50%;width:46px;height:46px;display:grid;place-items:center}
+html[data-skin="neo"] body .menu a.mc b{font-size:17px;text-transform:uppercase;color:#111}
+html[data-skin="neo"] body .menu a.mc span,html[data-skin="neo"] body .menu a.mc small{color:#111}
+html[data-skin="neo"] body .k:nth-child(4n+1),html[data-skin="neo"] body .k5>div:nth-child(4n+1){background:#ffd23f!important}
+html[data-skin="neo"] body .k:nth-child(4n+2),html[data-skin="neo"] body .k5>div:nth-child(4n+2){background:#8fd0ff!important}
+html[data-skin="neo"] body .k:nth-child(4n+3),html[data-skin="neo"] body .k5>div:nth-child(4n+3){background:#a8f0c0!important}
+html[data-skin="neo"] body .k:nth-child(4n+4),html[data-skin="neo"] body .k5>div:nth-child(4n+4){background:#ffb3ab!important}
+html[data-skin="neo"] body .k *{color:#111!important}
+html[data-skin="neo"] body #bbtnav{background:#111!important;border-radius:999px!important}
+html[data-skin="neo"] body #bbtnav .it{color:#fff!important;border-radius:999px!important}
+html[data-skin="neo"] body #bbtnav .it.cur{background:#ffd23f!important;color:#111!important}
