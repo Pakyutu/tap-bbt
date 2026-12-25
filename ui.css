@@ -212,3 +212,57 @@ html[data-skin="w95"] .sk{background:#dfdfdf;animation:none}
 html[data-skin="w95"] body .ban,html[data-skin="w95"] body .ban *,html[data-skin="w95"] body .hero,html[data-skin="w95"] body .hero *{color:#000!important}
 html[data-skin="w95"] body .ban .lbl,html[data-skin="w95"] body .ban .clock,html[data-skin="w95"] body .ban small{color:#404040!important}
 html[data-skin="w95"] body .ban .pill,html[data-skin="w95"] body .ban #bell,html[data-skin="w95"] body .ban .nudge{background:#dfdfdf!important;border:0!important}
+
+/* ===== Skin Neo-Brutalism ===== */
+html[data-skin="neo"]:root{
+  color-scheme:light;
+  --surface:#fff;--surface-soft:#fff4dc;--text:#111;--muted:#444;--line:#111;
+  --bg:#fff4dc;--bg2:#fff4dc;--card:#fff;--tx:#111;--ink:#111;--mu:#444;--mute:#444;--bd:#111;--soft:#fff4dc;
+  --ac:#e4002b;--ac2:#ff4b52;--brand:#e4002b;--brand-hover:#b80022;
+  --ok:#0a7a36;--up:#0a7a36;--dn:#c4001f;--positive:#0a7a36;--negative:#c4001f;--warning:#7a4a00;--wr:#7a4a00;--wn:#7a4a00;--warn:#7a4a00;--blue:#0050b3;--info:#0050b3;
+  --okbg:#c9f5da;--nobg:#ffd6de;--midbg:#ffd23f;--positive-bg:#c9f5da;--negative-bg:#ffd6de;--warning-bg:#ffd23f;--info-bg:#cfe9ff;
+  --bar:#6ec1ff;--bar2:#e4002b;--tg:#111;
+  --hero:#fff;--herotx:#111;--heromu:#444;--band:#fff;--band2:#fff;--band-bd:#111;--band-fg:#111;--band-mu:#444;
+  --grad-hero:#ffd23f;--glow:transparent;--shadow-sm:none;--shadow-card:4px 4px 0 #111;--sh:4px 4px 0 #111;--radius-md:10px;--radius-lg:14px;--radius-xl:16px;
+}
+html[data-skin="neo"] body{background:#fff4dc!important;background-image:none!important;color:#111}
+html[data-skin="neo"] body *{text-shadow:none!important}
+html[data-skin="neo"] body .card,html[data-skin="neo"] body .box,html[data-skin="neo"] body .k,html[data-skin="neo"] body a.mc,
+html[data-skin="neo"] body .hero,html[data-skin="neo"] body .ban,html[data-skin="neo"] body details.fd>summary{
+  background:#fff!important;background-image:none!important;border:2.5px solid #111!important;box-shadow:4px 4px 0 #111!important;backdrop-filter:none!important;color:#111}
+html[data-skin="neo"] body .ban,html[data-skin="neo"] body .hero{background:#ffd23f!important}
+html[data-skin="neo"] body .ban *,html[data-skin="neo"] body .hero *{color:#111!important}
+html[data-skin="neo"] body .ban .pill,html[data-skin="neo"] body .ban #bell,html[data-skin="neo"] body .ban .nudge{background:#fff!important;border:2px solid #111!important}
+html[data-skin="neo"] body .top,html[data-skin="neo"] body .tabbar{background:#fff4dc!important;background-image:none!important;box-shadow:none!important;border-bottom:2.5px solid #111!important;border-radius:0;color:#111}
+html[data-skin="neo"] body .k b,html[data-skin="neo"] body .k .v,html[data-skin="neo"] body .k .n,html[data-skin="neo"] body .k .num{font-family:var(--mono)}
+html[data-skin="neo"] body button,html[data-skin="neo"] body .btn,html[data-skin="neo"] body .cpb,html[data-skin="neo"] body .seg button,
+html[data-skin="neo"] body .bi-ch button,html[data-skin="neo"] body .fbar button,html[data-skin="neo"] body .tabs button,html[data-skin="neo"] body .tabbar button{
+  background:#fff!important;background-image:none!important;color:#111!important;border:2px solid #111!important;font-weight:700;box-shadow:2px 2px 0 #111!important;cursor:pointer}
+html[data-skin="neo"] body button.on,html[data-skin="neo"] body .btn.on,html[data-skin="neo"] body .seg button.on,html[data-skin="neo"] body .bi-ch button.on,
+html[data-skin="neo"] body .fbar button.on,html[data-skin="neo"] body .tabs button.on,html[data-skin="neo"] body .tabbar button.on,html[data-skin="neo"] body .cpb.on,
+html[data-skin="neo"] body .seg:has(>button:nth-child(5))>button.on,html[data-skin="neo"] body .bi-ch.bi-s button.on{background:#111!important;color:#fff!important}
+html[data-skin="neo"] body button.on *{color:#fff!important}
+html[data-skin="neo"] body .btn.p,html[data-skin="neo"] body .btn.primary{background:#e4002b!important;color:#fff!important}
+html[data-skin="neo"] body button:active{transform:translate(2px,2px);box-shadow:none!important}
+html[data-skin="neo"] body .seg,html[data-skin="neo"] body .bi-ch,html[data-skin="neo"] body .fbar .fc{background:none!important;border:0!important;padding:0 3px 3px 0!important;gap:6px}
+html[data-skin="neo"] body .bi-ch .mu{background:none!important;color:inherit}
+html[data-skin="neo"] body input,html[data-skin="neo"] body select,html[data-skin="neo"] body textarea,html[data-skin="neo"] body .top select,html[data-skin="neo"] body .top input{
+  background-color:#fff!important;color:#111!important;border:2px solid #111!important;font-weight:600}
+html[data-skin="neo"] body table th{background:#ffd23f!important;color:#111!important;border-bottom:2px solid #111!important}
+html[data-skin="neo"] body table td{border-bottom:1px solid #ddd;color:#111}
+html[data-skin="neo"] body tr.t td,html[data-skin="neo"] body tr.tot td{background:#ffe9a3}
+html[data-skin="neo"] body tr:hover td{background:#cfe9ff!important}
+html[data-skin="neo"] body #bbtnav{background:#fff!important;border:2.5px solid #111!important;box-shadow:4px 4px 0 #111!important;backdrop-filter:none!important}
+html[data-skin="neo"] body #bbtnav .it{box-shadow:none!important;background:none!important;color:#111!important}
+html[data-skin="neo"] body #bbtnav button.it{border:2px solid transparent!important}
+html[data-skin="neo"] body #bbtnav .it.cur{background:#e4002b!important;color:#fff!important;border:2px solid #111!important}
+html[data-skin="neo"] body #bbtsh .pn{background:#fff4dc!important;border-top:2.5px solid #111}
+html[data-skin="neo"] body #bbtoff{background:#ffd23f!important;border:2px solid #111!important;color:#111}
+/* tombol pilihan tampilan */
+html body #bbtsh .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+html body #bbtsh .skins button{min-height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:700 12.5px var(--font,system-ui);cursor:pointer}
+html body #bbtsh .skins button.on{background:var(--ac)!important;color:#fff!important}
+html[data-skin="w95"] body #bbtsh .skins button.on{background:repeating-conic-gradient(#c0c0c0 0 25%,#fff 0 50%) 0 0/2px 2px!important;color:#000!important}
+/* kartu angka (.k5, .kpi) di Report Action dkk */
+html[data-skin="neo"] body .k5>div{background:#fff!important;border:2.5px solid #111!important;box-shadow:4px 4px 0 #111!important}
+html[data-skin="w95"] body .k5>div{background:#fff!important;border:0!important;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #dfdfdf!important}
