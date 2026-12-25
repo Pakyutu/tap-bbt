@@ -47,6 +47,10 @@
  var tl=function(){var d=document.documentElement.dataset.theme!=="light";tb.textContent=d?"☀️ Ganti ke tema terang":"🌙 Ganti ke tema gelap"};tl();
  tb.addEventListener("click",function(){var n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("theme2",n)}catch(_){}tl()});
  sh.querySelector(".pn").appendChild(tb);
+ var sk=tb.cloneNode(false);sk.style.borderTop="0";sk.style.marginTop="0";
+ var sl=function(){sk.textContent=document.documentElement.dataset.skin==="w95"?"✨ Tampilan modern":"🪟 Tampilan Windows 95"};sl();
+ sk.addEventListener("click",function(){var n=document.documentElement.dataset.skin==="w95"?"modern":"w95";document.documentElement.dataset.skin=n;try{localStorage.setItem("skin",n)}catch(_){}sl()});
+ sh.querySelector(".pn").appendChild(sk);
  document.getElementById("bbttl").addEventListener("click",function(){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}sh.classList.add("open")});
   sh.querySelector(".ov").addEventListener("click",function(){sh.classList.remove("open")});
  addEventListener("keydown",function(e){if(e.key==="Escape")sh.classList.remove("open")});
