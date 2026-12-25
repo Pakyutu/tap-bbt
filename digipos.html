@@ -143,7 +143,7 @@ input[type=search],select{border-radius:9px}
   <div><h1>Dashboard DIGIPOS Cluster Rohil<br><select id="ftap" aria-label="TAP" style="font-weight:600;font-size:.72em;margin-top:2px"><option value="BBT">TAP Bagan Batu</option><option value="BAA">TAP Bagan Siapi-api</option><option value="UJT">TAP Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></h1><div class="sub" id="sub"></div></div>
   <div class="row" style="margin-top:10px">
     <span class="seg" id="prod"><button data-v="VF">VF</button><button data-v="SA">SA</button><button data-v="ALL">Semua</button><button data-v="BYU">By.U</button></span><select id="fkec" aria-label="Kecamatan"></select><select id="fsf" aria-label="Sales force"></select><select id="fpjp" aria-label="Hari PJP"></select>
-    <button class="btn" id="reset">Reset filter</button><button class="btn" id="jpg">Simpan JPEG</button><button class="btn" id="cimg">Salin gambar</button><button class="btn" id="upbtn">Upload data</button><button class="btn" id="fsbtn">Layar penuh</button><input type="file" id="upf" accept=".xlsx,.xls,.csv,.txt" multiple hidden><span id="cpst" role="status"></span>
+    <button class="btn" id="reset">Reset filter</button><button class="btn" id="jpg">Simpan JPEG</button><button class="btn" id="cimg">Kirim gambar</button><button class="btn" id="fsbtn">Layar penuh</button><input type="file" id="upf" accept=".xlsx,.xls,.csv,.txt" multiple hidden><span id="cpst" role="status"></span>
   </div>
   <div id="upbar" class="upbar" hidden><span id="upinfo"></span><button class="btn" id="upreset">Kembali ke data asli</button></div>
   <div class="tabs" id="tabs"><button data-t="ring" class="on">Ringkasan</button><button data-t="sf">SF</button><button data-t="hari">SF × Hari</button><button data-t="kec">Kecamatan</button><button data-t="km">Klik Misi</button><button data-t="out">Outlet</button></div>
@@ -373,10 +373,17 @@ $("jpg").onclick=async()=>{if(!dl){msg("Simpan file tidak tersedia di tampilan i
   msg("Membuat gambar…");try{const cv=await shot();const b=await toBlob(cv,"image/jpeg",.92);
   const nm=`${st.tab==="km"?(st.km==="b"?"By.U":"Reguler"):st.prod} BBT ${TABN[st.tab]}${st.sf?" "+st.sf:""}${st.pjp?" "+st.pjp:""}${st.kec?" "+st.kec:""} ${stamp()}.jpg`.replace(/[\/\\:×]/g,"-");
   await dl.save({filename:nm,data:b});msg("Gambar disimpan")}catch(e){msg(e&&e.code==="declined"?"Dibatalkan":e&&e.message==="lib"?"Pustaka gambar gagal dimuat, muat ulang halaman":"Gagal membuat gambar")}};
-$("cimg").onclick=()=>{msg("Membuat gambar…");
-  try{const p=shot().then(cv=>toBlob(cv,"image/png"));
-    navigator.clipboard.write([new ClipboardItem({"image/png":p})]).then(()=>msg("Gambar disalin, tinggal tempel di WhatsApp"),()=>msg("Browser ini tidak mengizinkan salin gambar. Pakai Simpan JPEG"))}
-  catch(e){msg("Browser ini tidak mengizinkan salin gambar. Pakai Simpan JPEG")}};
+/* Kirim gambar: tampilkan hasilnya dulu, lalu bagikan/unduh (salin ke clipboard sering ditolak HP) */
+function lihatGambar(blob){const nm=("Dashboard "+st.prod+" "+stamp()+".png").replace(/[\/\\:]/g,"-"),url=URL.createObjectURL(blob),file=new File([blob],nm,{type:"image/png"});
+  const o=document.createElement("div");o.id="gbr";o.setAttribute("style","position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;gap:10px;padding:14px");
+  const bisa=!!(navigator.canShare&&navigator.canShare({files:[file]})),gy="min-height:46px;flex:1;border:0;border-radius:10px;font:700 15px system-ui;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;";
+  o.innerHTML='<div style="flex:1;overflow:auto"><img alt="Gambar dashboard" style="width:100%;max-width:900px;display:block;margin:0 auto"></div><div style="display:flex;gap:8px">'+(bisa?'<button type="button" data-k style="'+gy+'background:#25d366;color:#000">Kirim ke WhatsApp</button>':'')+'<a data-u style="'+gy+'background:#fff;color:#000">Unduh</a><button type="button" data-t style="'+gy+'background:#555;color:#fff">Tutup</button></div>';
+  o.querySelector("img").src=url;const u=o.querySelector("[data-u]");u.href=url;u.download=nm;
+  if(bisa)o.querySelector("[data-k]").onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  o.querySelector("[data-t]").onclick=()=>{o.remove();URL.revokeObjectURL(url)};document.body.appendChild(o)}
+$("cimg").onclick=async()=>{msg("Membuat gambar…");
+  try{const b=await toBlob(await shot(),"image/png");msg("");lihatGambar(b)}
+  catch(e){msg(e&&e.message==="lib"?"Pustaka gambar gagal dimuat, muat ulang halaman":"Gagal membuat gambar")}};
 /* ===== Upload data (diolah di browser, tanpa AI) ===== */
 const SUB0={VF:PR.VF.sub,SA:PR.SA.sub},K0=D.K,BASE=O.map(o=>[o.vr,o.vb,o.ss,o.sb]);
 let OV={};
@@ -429,7 +436,7 @@ async function handleFiles(files){
     applyOV();draw();msg("Diperbarui · "+got.join(" · "));
   }catch(e){msg("Gagal membaca file: "+(e&&e.message||e))}
 }
-$("upbtn").onclick=()=>$("upf").click();
+
 (function(){const de=document.documentElement,b=$("fsbtn"),isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   const req=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;
   const sync=()=>{const on=isFs()||de.classList.contains("fs-lite");de.classList.toggle("fs",on);b.textContent=on?"⛶ Keluar layar penuh":"⛶ Layar penuh"};
