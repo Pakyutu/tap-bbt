@@ -34,7 +34,7 @@
     if(!sfs.length)h+='<div class="card" style="margin-top:12px">Tidak ada outlet PJP di hari ini untuk filter yang dipilih.</div>';
     sfs.forEach((sf,ix)=>{const a=by[sf],n=a.filter(r=>r.t.length).length;
       h+=`<div class="card kj-sf"><h3><span>${es(tc(sf))} <span class="mu" style="font-weight:400;font-size:13px">· ${a.length} outlet · ${n} dikejar</span></span><span><button class="kj-btn cp" data-kc="${ix}">Salin</button> <button class="kj-btn" data-kw="${ix}">Kirim WA</button></span></h3>
-      ${a.map(r=>`<div class="kj-o"><b>${es(r.o.nm)}</b> <span class="m">${r.o.id} · ${es(r.o.kec)}${(D.U||{})[r.o.id]?' · 👤 '+es(D.U[r.o.id]):''}</span>${r.t.length?`<div class="kj-t">${r.t.map(x=>`<span class="${x[1]}">${es(x[0])}</span>`).join('')}</div>`:'<div class="kj-ok">✓ aman semua</div>'}</div>`).join('')}</div>`});
+      ${a.map(r=>`<div class="kj-o"><b>${es(r.o.nm)}</b> <span class="m">${r.o.id} · ${es(r.o.kec)}${(D.U||{})[r.o.id]?' · <span class="un" data-un="'+es(D.U[r.o.id])+'">👤 '+es(D.U[r.o.id])+' ⧉</span>':''}</span>${r.t.length?`<div class="kj-t">${r.t.map(x=>`<span class="${x[1]}">${es(x[0])}</span>`).join('')}</div>`:'<div class="kj-ok">✓ aman semua</div>'}</div>`).join('')}</div>`});
     R.hari1._sfs=sfs;R.hari1._by=by;return h};
   document.addEventListener('change',e=>{if(e.target.id==='kjh'){hari=e.target.value;draw()}if(e.target.id==='kjs'){ksf=e.target.value;draw()}});
   document.addEventListener('click',async e=>{const w=e.target.closest('[data-kw]'),c=e.target.closest('[data-kc]');if(!w&&!c)return;const i=+(w||c).dataset[w?'kw':'kc'],sf=R.hari1._sfs[i],txt=waText(sf,R.hari1._by[sf]);
