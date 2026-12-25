@@ -36,7 +36,7 @@ def galat(e):  # pesan kemajuan (⏳ x%) tidak boleh menggantung: ubah jadi ❌ 
         call('editMessageText',chat_id=CH,message_id=i,text=t[:3500])
     except Exception:say(t)
 # (kata kunci nama file, skrip, nama status.json)
-RT=[('performansi_so','performa_so.py',['Performa SO']),('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',['Dropingan SN per SF']),('monitoring_program_klik_misi','klik_misi.py',['Klik Misi']),('biometrik','biometrik.py',['Biometrik','FR Biometric']),
+RT=[('performansi_so','performa_so.py',['Performa SO']),('st_digipos','st_digipos.py',['ST VF & SA']),('sn_stock_sf','wl_tap.py',[]),('monitoring_program_klik_misi','klik_misi.py',['Klik Misi']),('biometrik','biometrik.py',['Biometrik','FR Biometric']),
     ('sultan','sultan_so.py',['Sultan Spesial SO']),
     ('dealing_extra','extra_dealing.py',['Extra Dealing']),('extra','extra_dealing.py',['Extra Dealing']),
     ('cuan_pv','cuan_pv.py',['Cuan PV Redeem']),
