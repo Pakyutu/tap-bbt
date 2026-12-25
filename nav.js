@@ -43,7 +43,11 @@
  var hd=document.createElement("button");hd.type="button";hd.id="bbthide";hd.textContent="✕";hd.title="Sembunyikan menu";hd.setAttribute("aria-label","Sembunyikan menu");w.appendChild(hd);
  var bk=document.createElement("button");bk.type="button";bk.id="bbtshow";bk.textContent="☰";bk.title="Tampilkan menu";bk.setAttribute("aria-label","Tampilkan menu");bk.setAttribute("data-html2canvas-ignore","true");document.body.appendChild(bk);
  var sm=function(v){document.documentElement.classList.toggle("navoff",v);try{localStorage.setItem("navoff",v?"1":"")}catch(_){}};
- hd.addEventListener("click",function(){sm(true)});bk.addEventListener("click",function(){sm(false)});
+ // layar lebar: menu laci dari kiri (tombol ☰ kiri atas); HP: menu bawah yang bisa disembunyikan
+ var lebar=matchMedia("(min-width:900px)"),buka=function(v){document.documentElement.classList.toggle("navopen",v)};
+ hd.addEventListener("click",function(){lebar.matches?buka(false):sm(true)});bk.addEventListener("click",function(){lebar.matches?buka(true):sm(false)});
+ document.addEventListener("click",function(e){if(!bk.contains(e.target)&&(!w.contains(e.target)||e.target.closest("#bbttl")))buka(false)},true);
+ addEventListener("keydown",function(e){if(e.key==="Escape")buka(false)});
  try{if(localStorage.getItem("navoff"))document.documentElement.classList.add("navoff")}catch(_){}
  var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
  sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Alat kerja</h2>'
