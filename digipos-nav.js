@@ -13,7 +13,7 @@ window.TABG={key:'dgp',
   .hx .sp{flex:1}
   #fpan{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}#fpan.open{display:flex}
   #fpan select{flex:1 1 140px;min-width:0}
-  .amw{position:relative}#amenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 40px rgba(4,10,20,.3);padding:6px}
+  .amw{position:relative;margin-left:auto}#amenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 40px rgba(4,10,20,.3);padding:6px}
   #amenu.open{display:block}#amenu .btn{display:flex!important;width:100%;justify-content:flex-start;background:none!important;color:var(--tx)!important;border:0!important;box-shadow:none!important;border-radius:10px;min-height:44px;font-weight:500}
   #amenu .btn:hover,#amenu .btn:active{background:var(--soft)!important}#amenu .btn[hidden]{display:none!important}`;document.head.appendChild(css);
   // susun ulang: baris utama = produk + Filter + ⋯ ; panel filter = kecamatan/SF/PJP/reset ; menu = aksi
