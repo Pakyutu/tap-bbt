@@ -323,3 +323,5 @@ html[data-skin="neo"] body .k *{color:#111!important}
 html[data-skin="neo"] body #bbtnav{background:#111!important;border-radius:999px!important}
 html[data-skin="neo"] body #bbtnav .it{color:#fff!important;border-radius:999px!important}
 html[data-skin="neo"] body #bbtnav .it.cur{background:#ffd23f!important;color:#111!important}
+/* huruf turun (g, y) jangan terpotong */
+html body .tg button span,html body .tcur b{line-height:1.45}
