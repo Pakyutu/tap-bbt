@@ -194,11 +194,17 @@ html[data-skin="neo"] #upd .bar{border:2.5px solid #111;background:#fff;height:2
   function net(){var on=navigator.onLine;$("net").className="pill "+(on?"ok":"wn");$("netx").textContent=on?"Online":"Offline"}
   addEventListener("online",net);addEventListener("offline",net);net();
   function rel(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return"baru saja";if(m<60)return m+" menit lalu";var h=Math.round(m/60);if(h<24)return h+" jam lalu";return Math.round(h/24)+" hari lalu"}
+  // tulisan kartu: "Baru diperbarui" hanya setelah tombol 🔄 berhasil mengunduh semua file
+  var st=fetch("status.json",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return null});
   ["digipos","penjualan"].forEach(function(n){
-    fetch(n+".html",{method:"HEAD",cache:"no-store"}).then(function(r){
-      var lm=r.headers.get("last-modified");if(!lm)throw 0;var t=new Date(lm);
-      $("u-"+n).textContent="Diperbarui "+rel(t);
-    }).catch(function(){$("u-"+n).textContent=navigator.onLine?"Siap dibuka":"Offline · data tersimpan"});
+    var lm=fetch(n+".html",{method:"HEAD",cache:"no-store"}).then(function(r){return Date.parse(r.headers.get("last-modified"))||0}).catch(function(){return 0});
+    Promise.all([st,lm]).then(function(h){
+      var mx="",segar=0,t=h[1];try{segar=+localStorage.getItem("segar")||0}catch(e){}
+      ((h[0]&&h[0].items)||[]).forEach(function(x){if(String(x.g).toLowerCase().indexOf(n)>=0&&x.d>mx)mx=x.d});
+      var tg=mx?"data terakhir "+(+mx.slice(8))+" "+["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][mx.slice(5,7)-1]:"";
+      var teks=!navigator.onLine?"Offline · data tersimpan":segar&&t>segar+60000?"Ada yang baru, tekan 🔄":segar&&Date.now()-segar<36e5?"✓ Baru diperbarui":segar?"Diperbarui "+rel(segar):"Tekan 🔄 untuk perbarui";
+      $("u-"+n).textContent=teks+(tg?" · "+tg:"");
+    });
   });
   var dp=null;
   addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("inst").classList.add("show")});
@@ -268,6 +274,7 @@ b.onclick=async function(){if(document.getElementById("upd"))return;var o=layar(
   if(navigator.serviceWorker){var reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update().catch(function(){});
     for(var j=0;j<40&&(reg.installing||reg.waiting);j++)await new Promise(function(r){setTimeout(r,250)})}}
   set("Selesai! Membuka tampilan baru…",100);
+  try{localStorage.setItem("segar",String(Date.now()))}catch(e){}
   try{sessionStorage.setItem("rfs",V.replace("tap-bbt-",""))}catch(e){}
   setTimeout(function(){location.reload()},900)
  }catch(e){set("Gagal: internet putus atau lambat. Tampilan lama tetap dipakai.",0);var x=document.getElementById("updx");x.hidden=false;x.onclick=function(){o.remove()}}}})();
