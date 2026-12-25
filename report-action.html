@@ -32,7 +32,7 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 <div class="ch" id="kk"></div>
 <div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><select id="fh"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
 <div class="tl k5" id="tl"></div>
-<div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
+<div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akgb">📷 Kirim gambar</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
 <div id="sp"></div>
 </div>
@@ -148,6 +148,29 @@ $("fh").onchange=e=>{AK.hr=e.target.value;AK.lim=0;draw()};
 $("fs").onchange=e=>{AK.sf=e.target.value;AK.lim=0;draw()};
 document.addEventListener("click",e=>{const k=e.target.closest("#kk [data-k]");if(k){AK.k=k.dataset.k;AK.sf="";AK.lim=0;draw();return}const s=e.target.closest("#ss [data-s]");if(s){AK.st=s.dataset.s;AK.lim=0;draw()}});
 $("akx").onclick=e=>excel(e.currentTarget);
+/* Kirim gambar: daftar yang sedang tampil jadi satu gambar utuh (tanpa perlu geser di HP) */
+const muatH2C=()=>window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="html2canvas-pro.min.js";x.onload=ok;x.onerror=()=>no(new Error("lib"));document.head.appendChild(x)});
+function lihatGambar(blob,nm){const url=URL.createObjectURL(blob),file=new File([blob],nm,{type:"image/png"}),o=document.createElement("div");
+  o.id="gbr";o.setAttribute("style","position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;gap:10px;padding:14px");
+  const bisa=!!(navigator.canShare&&navigator.canShare({files:[file]})),gy="min-height:46px;flex:1;border:0;border-radius:10px;font:700 15px system-ui;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;";
+  o.innerHTML='<div style="flex:1;overflow:auto"><img alt="Gambar daftar outlet" style="width:100%;max-width:900px;display:block;margin:0 auto"></div><div style="display:flex;gap:8px">'+(bisa?'<button type="button" data-k style="'+gy+'background:#25d366;color:#000">Kirim ke WhatsApp</button>':'')+'<a data-u style="'+gy+'background:#fff;color:#000">Unduh</a><button type="button" data-t style="'+gy+'background:#555;color:#fff">Tutup</button></div>';
+  o.querySelector("img").src=url;const u=o.querySelector("[data-u]");u.href=url;u.download=nm;
+  if(bisa)o.querySelector("[data-k]").onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  o.querySelector("[data-t]").onclick=()=>{o.remove();URL.revokeObjectURL(url)};document.body.appendChild(o)}
+$("akgb").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;if(!CUR.length)return;tb.textContent="Membuat…";let k;
+  try{await muatH2C();
+    const sfs=[...new Set(CUR.map(r=>tcase(fst(r.x.sf))))],judul=AKK[AK.k][0]+" · "+$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")+(sfs.length===1?" · "+sfs[0]:"");
+    const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari","Beli PV Reg","Beli PV By.U","Beli SA Simpati","Beli SA By.U","Titip SA","Titip VF"]);
+    const td=(v,l)=>'<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;text-align:'+(l?"left":"right")+'">'+v+"</td>";
+    const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+[r.fv[2],r.fv[5],r.fv[8],r.fv[11],r.tj[2],r.tj[5]].map(v=>td(z(v))).join("")+"</tr>").join("");
+    k=document.createElement("div");k.setAttribute("style","position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;font:14px system-ui,sans-serif");
+    k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc($("meta").textContent)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0">'+t+"</th>").join("")+"</tr>"+rows+"</table>"+(CUR.length>150?'<div style="margin-top:8px">150 dari '+CUR.length+" outlet</div>":"");
+    k.querySelectorAll("td *").forEach(x=>{x.style.color="#000"});document.body.appendChild(k);
+    const cv=await html2canvas(k,{scale:2,backgroundColor:"#fff",logging:false,windowWidth:1200});
+    const blob=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"));
+    lihatGambar(blob,(judul+".png").replace(/[^\w .()&-]+/g," ").replace(/\s+/g," "));tb.textContent=asal;
+  }catch(err){tb.textContent="Gagal, coba lagi";setTimeout(()=>tb.textContent=asal,2500)}
+  finally{if(k)k.remove()}};
 $("akwa").onclick=async e=>{const b=e.currentTarget,t=[`🎯 *${AKK[AK.k][0]} · ${$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")}*`,$("meta").textContent,""].concat(CUR.map((r,i)=>`${i+1}. *${r.x.nm}* (${r.id}) – ${tcase(fst(r.x.sf))}${r.x.pjp?" · "+r.x.pjp:""}`)).join("\n");
   try{await navigator.clipboard.writeText(t);const l=b.textContent;b.textContent="✓ Tersalin";setTimeout(()=>b.textContent=l,1500)}catch(x){prompt("Salin teks:",t)}};
 fetch("penjualan.html").then(r=>r.text()).then(t=>{
