@@ -39,6 +39,12 @@
  w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0].split("?")[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
  +'<button class="it" id="bbttl" type="button">'+svg("tools")+'<span>Alat</span></button></div>';
  document.body.appendChild(w);
+ // menu bisa disembunyikan; pilihan diingat
+ var hd=document.createElement("button");hd.type="button";hd.id="bbthide";hd.textContent="✕";hd.title="Sembunyikan menu";hd.setAttribute("aria-label","Sembunyikan menu");w.appendChild(hd);
+ var bk=document.createElement("button");bk.type="button";bk.id="bbtshow";bk.textContent="☰";bk.title="Tampilkan menu";bk.setAttribute("aria-label","Tampilkan menu");bk.setAttribute("data-html2canvas-ignore","true");document.body.appendChild(bk);
+ var sm=function(v){document.documentElement.classList.toggle("navoff",v);try{localStorage.setItem("navoff",v?"1":"")}catch(_){}};
+ hd.addEventListener("click",function(){sm(true)});bk.addEventListener("click",function(){sm(false)});
+ try{if(localStorage.getItem("navoff"))document.documentElement.classList.add("navoff")}catch(_){}
  var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
  sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Alat kerja</h2>'
  +tools.map(function(t){return '<a class="'+(here===t[0]?"cur":"")+'" href="'+t[0]+'"><i>'+svg(t[3])+'</i><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div></a>'}).join("")+'</div>';
