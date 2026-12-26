@@ -11,7 +11,9 @@
     const m=t.match(/^[+\-−]?\s*[\d.,]+/);if(!m)return NaN;
     let x=m[0].replace(/\s/g,'').replace('−','-').replace('+','');
     x=x.includes(',')?x.replace(/\./g,'').replace(',','.'):x.replace(/\./g,'');
-    const n=parseFloat(x);return isNaN(n)?NaN:n;
+    // akhiran satuan: "15 rb" = 15.000, "1,2 jt" = 1.200.000
+    const u=(t.slice(m[0].length).match(/^\s*(rb|jt|M|T)(?![A-Za-z])/)||[])[1];
+    const n=parseFloat(x)*({rb:1e3,jt:1e6,M:1e9,T:1e12}[u]||1);return isNaN(n)?NaN:n;
   };
   const cellTxt=c=>{const b=c.querySelector('b');return (b?b.textContent:c.textContent)||''};
   const key=t=>{const h=t.closest('.card');return (h&&h.querySelector('h3')?h.querySelector('h3').textContent:'')+'|'+(t.id||'')+'|'+(hdrRows(t).map(h=>h.textContent.replace(/\s+/g,'').length).join('-'))};
