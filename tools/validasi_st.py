@@ -120,7 +120,7 @@ def main(argv):
         try:R.login(s);break
         except Exception as e:
             print('login gagal, percobaan',k+1,':',str(e)[:120])
-            if k==2:return 1
+            if k==2 or 'salah' in str(e):return 1  # jangan diulang: hindari akun terkunci
             time.sleep(30*(k+1))
     os.makedirs(DIR,exist_ok=True)
     a,b,g=isi(s,datetime.datetime.now(WIB).date(),time.time()+menit*60)
