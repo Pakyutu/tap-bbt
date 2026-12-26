@@ -1,0 +1,2 @@
+Sumber: https://github.com/emilkowalski/skills (skills/mobile-native), commit 82d613b
+Diambil 26 Des 2026.
