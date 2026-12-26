@@ -45,7 +45,7 @@ const tcase=s=>String(s).toLowerCase().replace(/(^|[\s(-])(\w)/g,(m,p,c)=>p+c.to
 const AKK={all:["Semua outlet","TOTAL"],t20:["Top 20","TOP 20"],t100:["Top 100","TOP 100"],osb:["OSB","OSB"],osk:["OSAKA","OSAKA"]};
 const AK={tap:"BBT",k:"t20",sf:"",hr:"",st:"all",q:"",sc:"",sd:-1};
 const HARI=["senin","selasa","rabu","kamis","jumat","sabtu","minggu"];
-const COLS=[["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["id","ID Outlet","",r=>+r.id],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["hr","Hari PJP","l",r=>{const i=HARI.indexOf(String(r.x.pjp||"").trim().toLowerCase());return i<0?9:i}],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kelompok","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["p3","Beli PV By.U Unlimited","",r=>0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["s3","Beli SA By.U Unlimited","",r=>0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t6","Titip VF total","",r=>r.tj[5]||0]];
+const COLS=[["nm","Outlet","nm",r=>String(r.x.nm||"").toLowerCase()],["id","ID Outlet","",r=>+r.id],["sf","SF","l",r=>String(fst(r.x.sf)||"").toLowerCase()],["hr","Hari PJP","l",r=>{const i=HARI.indexOf(String(r.x.pjp||"").trim().toLowerCase());return i<0?9:i}],["kc","Kecamatan","l",r=>String(r.x.kec||"").toLowerCase()],["kl","Kategori","l",r=>{const t=tag(r);return t==="–"?"~":t.toLowerCase()}],["p1","Beli PV Reguler","",r=>r.fv[2]||0],["p2","Beli PV By.U","",r=>r.fv[5]||0],["p3","Beli PV By.U Unlimited","",r=>0],["s1","Beli SA Simpati","",r=>r.fv[8]||0],["s2","Beli SA By.U","",r=>r.fv[11]||0],["s3","Beli SA By.U Unlimited","",r=>0],["t1","Titip SA Simpati","",r=>r.tj[0]||0],["t2","Titip SA By.U","",r=>r.tj[1]||0],["t4","Titip VF Reg","",r=>r.tj[3]||0],["t5","Titip VF By.U","",r=>r.tj[4]||0],["u1","Titip SA By.U Unlimited","",r=>r.ku[0]||0],["u2","Titip VF By.U Unlimited","",r=>r.ku[1]||0],["t3","Titip SA total","",r=>r.tj[2]||0],["t6","Titip VF total","",r=>r.tj[5]||0]];
 try{AK.tap=new URLSearchParams(location.search).get("tap")||localStorage.getItem("tap")||"BBT"}catch(e){}
 if(!["BBT","BAA","UJT","ALL"].includes(AK.tap))AK.tap="BBT";
 let D=null,ROWS=[];
@@ -72,7 +72,7 @@ function plan(P,rowNm,seg,judul){
   const nm=pr=>pr.replace(/BYU/g,"By.U").replace(/ALL$/,"Semua").replace("PRABAYAR","Prabayar").replace("VOUCHER REGULER","Voucher Reguler").replace("VOUCHER","Voucher").replace("KONSINYASI","Konsinyasi").replace("UNLIMITED","Unlimited").replace("REGULER","Reguler");
   const g=(pr,k)=>ix[pr+"|"+k+"|"+seg];
   const rows=ord.filter(pr=>["TARGET","ACTUAL","ACH","GAP"].some(k=>g(pr,k)!=null)).map(pr=>{const t=g(pr,"TARGET"),a=g(pr,"ACTUAL"),h=g(pr,"ACH"),gp=g(pr,"GAP"),ac=h==null?"":h>=1?"up":h<.5?"dn":"";return `<tr><td class="l">${esc(nm(pr))}</td><td>${t==null?"–":f(t)}</td><td>${a==null?"–":f(a)}</td><td class="${ac}">${h==null?"–":Math.round(h*100)+"%"}</td><td>${gp==null?"–":f(gp)}</td></tr>`}).join("");
-  return `<div class="card"><h2>${judul}</h2><div class="tw"><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows||'<tr><td colspan="5" class="mu">Tidak ada data untuk kelompok ini</td></tr>'}</table></div></div>`;
+  return `<div class="card"><h2>${judul}</h2><div class="tw"><table><tr><th class="l">Produk</th><th>Target</th><th>Actual</th><th>Ach</th><th>Gap</th></tr>${rows||'<tr><td colspan="5" class="mu">Tidak ada data untuk kategori ini</td></tr>'}</table></div></div>`;
 }
 function planS(B,P,rowNm,seg,judul,it){
   if(!P||!P.rows[rowNm])return "";
@@ -85,7 +85,7 @@ function planRows(P,rowNm){
   const r=P.rows[rowNm],ix={},ord=[],segs=[];
   P.cols.forEach((c,i)=>{const pr=c[1].replace(/^(TARGET|ACTUAL|ACH|GAP) /,"").replace("UNLIMIITED","UNLIMITED");ix[pr+"|"+c[0]+"|"+c[2]]=r[i];if(c[0]==="TARGET"){if(!ord.includes(pr))ord.push(pr);if(!segs.includes(c[2]))segs.push(c[2])}});
   const nm=pr=>pr.replace(/BYU/g,"By.U").replace(/ALL$/,"Semua").replace("PRABAYAR","Prabayar").replace("VOUCHER REGULER","Voucher Reguler").replace("VOUCHER","Voucher").replace("KONSINYASI","Konsinyasi").replace("UNLIMITED","Unlimited").replace("REGULER","Reguler");
-  const out=[["Produk","Kelompok","Target","Actual","Ach","Gap"]];
+  const out=[["Produk","Kategori","Target","Actual","Ach","Gap"]];
   ord.forEach(pr=>segs.forEach(sg=>{const t=ix[pr+"|TARGET|"+sg],a=ix[pr+"|ACTUAL|"+sg],h=ix[pr+"|ACH|"+sg],g=ix[pr+"|GAP|"+sg];if(t==null&&a==null&&h==null&&g==null)return;out.push([nm(pr),sg,t==null?"":Math.round(t),a==null?"":Math.round(a),h==null?"":Math.round(h*100)+"%",g==null?"":Math.round(g)])}));
   return out;
 }
@@ -167,9 +167,9 @@ const KG=[["Beli PV\nReg",r=>r.fv[2]],["Beli PV\nBy.U",r=>r.fv[5]],["Beli PV\nBy
 $("akgb").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;if(!CUR.length)return;tb.textContent="Membuat…";let k;
   try{await muatH2C();
     const sfs=[...new Set(CUR.map(r=>tcase(fst(r.x.sf))))],judul=(AK.hr?"PJP "+AK.hr[0].toUpperCase()+AK.hr.slice(1)+" · ":"")+AKK[AK.k][0]+" · "+$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")+(sfs.length===1?" · "+sfs[0]:"");
-    const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari"],KG.map(x=>x[0]));
+    const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari","Kategori"],KG.map(x=>x[0]));
     const td=(v,l)=>'<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;text-align:'+(l?"left":"right")+'">'+v+"</td>";
-    const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+KG.map(x=>td(z(x[1](r)))).join("")+"</tr>").join("");
+    const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+td(esc(tag(r)),1)+KG.map(x=>td(z(x[1](r)))).join("")+"</tr>").join("");
     k=document.createElement("div");k.setAttribute("style","position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;-webkit-text-size-adjust:100%;text-size-adjust:100%;font:14px system-ui,sans-serif");
     k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc($("meta").textContent)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:pre;text-align:center;min-width:0">'+t+"</th>").join("")+"</tr>"+rows+"</table>"+(CUR.length>150?'<div style="margin-top:8px">150 dari '+CUR.length+" outlet</div>":"");
     k.querySelectorAll("td *").forEach(x=>{x.style.color="#000"});document.body.appendChild(k);
@@ -192,7 +192,7 @@ $("aksf").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;tb.disa
     const files=[await KSF.gambar(judul+" · Total per SF",ket,["SF","Outlet","Belum belanja","Belum titip"].concat(K.map(x=>x[0])),grp.map(([s,a])=>[s,a.length,bb(a),bt(a),...K.map(x=>x[2]?"–":jml(a,x[1]))]),["TOTAL",v.length,bb(v),bt(v),...K.map(x=>x[2]?"–":jml(v,x[1]))],"00 Total")];
     let n=0;
     for(const [s,a] of grp){n++;tb.textContent="Membuat "+n+"/"+grp.length+"…";
-      files.push(await KSF.gambar(judul+" · "+s,ket,["No","Outlet","ID Outlet","Hari"].concat(K.map(x=>x[0])),a.map((r,i)=>[String(i+1),String(r.x.nm),r.id,r.x.pjp||"–",...K.map(x=>x[2]?"–":x[1](r)||0)]),["","TOTAL ("+a.length+" outlet)","","",...K.map(x=>x[2]?"–":jml(a,x[1]))],String(n).padStart(2,"0")+" "+s))}
+      files.push(await KSF.gambar(judul+" · "+s,ket,["No","Outlet","ID Outlet","Hari","Kategori"].concat(K.map(x=>x[0])),a.map((r,i)=>[String(i+1),String(r.x.nm),r.id,r.x.pjp||"–",tag(r),...K.map(x=>x[2]?"–":x[1](r)||0)]),["","TOTAL ("+a.length+" outlet)","","","",...K.map(x=>x[2]?"–":jml(a,x[1]))],String(n).padStart(2,"0")+" "+s))}
     KSF.daftar(files);tb.textContent=asal;
   }catch(err){tb.textContent="Gagal, coba lagi";setTimeout(()=>tb.textContent=asal,2500)}
   finally{tb.disabled=false}};
