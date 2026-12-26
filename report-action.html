@@ -168,10 +168,11 @@ $("akgb").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;if(!CUR
     const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari","Beli PV Reg","Beli PV By.U","Beli SA Simpati","Beli SA By.U","Titip SA","Titip VF"]);
     const td=(v,l)=>'<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;text-align:'+(l?"left":"right")+'">'+v+"</td>";
     const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+[r.fv[2],r.fv[5],r.fv[8],r.fv[11],r.tj[2],r.tj[5]].map(v=>td(z(v))).join("")+"</tr>").join("");
-    k=document.createElement("div");k.setAttribute("style","position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;font:14px system-ui,sans-serif");
+    k=document.createElement("div");k.setAttribute("style","position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;-webkit-text-size-adjust:100%;text-size-adjust:100%;font:14px system-ui,sans-serif");
     k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc($("meta").textContent)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0">'+t+"</th>").join("")+"</tr>"+rows+"</table>"+(CUR.length>150?'<div style="margin-top:8px">150 dari '+CUR.length+" outlet</div>":"");
     k.querySelectorAll("td *").forEach(x=>{x.style.color="#000"});document.body.appendChild(k);
-    const cv=await html2canvas(k,{scale:2,backgroundColor:"#fff",logging:false,windowWidth:1200});
+    const lb=Math.ceil(Math.max(k.scrollWidth,k.querySelector("table").scrollWidth+32));k.style.width=lb+"px";
+    const cv=await html2canvas(k,{scale:2,backgroundColor:"#fff",logging:false,width:lb,windowWidth:Math.max(1200,lb+40)});
     const blob=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"));
     lihatGambar(blob,(judul+".png").replace(/[^\w .()&-]+/g," ").replace(/\s+/g," "));tb.textContent=asal;
   }catch(err){tb.textContent="Gagal, coba lagi";setTimeout(()=>tb.textContent=asal,2500)}
