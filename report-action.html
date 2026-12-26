@@ -162,14 +162,16 @@ const hariIni=()=>HARI[(new Date().getDay()+6)%7],kjOn=()=>AK.k==="all"&&AK.st==
 let KJ0=null;
 function tandaiKj(){const b=$("kj"),on=kjOn(),h=hariIni();b.textContent=(on?"✓ ":"📅 ")+"Kunjungan hari ini ("+h[0].toUpperCase()+h.slice(1)+")";b.setAttribute("aria-pressed",on);b.style.background=on?"var(--ac)":"";b.style.color=on?"#fff":""}
 $("kj").onclick=()=>{if(kjOn())Object.assign(AK,KJ0||{k:"t20",st:"all",hr:""});else{KJ0={k:AK.k,st:AK.st,hr:AK.hr};Object.assign(AK,{k:"all",st:"all",hr:hariIni()})}AK.lim=0;draw()};
+// semua kolom qty untuk gambar (baris baru di judul = kolom lebih sempit)
+const KG=[["Beli PV\nReg",r=>r.fv[2]],["Beli PV\nBy.U",r=>r.fv[5]],["Beli SA\nSimpati",r=>r.fv[8]],["Beli SA\nBy.U",r=>r.fv[11]],["Titip SA\nSimpati",r=>r.tj[0]],["Titip SA\nBy.U",r=>r.tj[1]],["Titip SA\nTotal",r=>r.tj[2]],["Titip VF\nReg",r=>r.tj[3]],["Titip VF\nBy.U",r=>r.tj[4]],["Titip VF\nTotal",r=>r.tj[5]],["Titip SA\nBy.U Unli",r=>r.ku[0]],["Titip VF\nBy.U Unli",r=>r.ku[1]]];
 $("akgb").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;if(!CUR.length)return;tb.textContent="Membuat…";let k;
   try{await muatH2C();
     const sfs=[...new Set(CUR.map(r=>tcase(fst(r.x.sf))))],judul=(AK.hr?"PJP "+AK.hr[0].toUpperCase()+AK.hr.slice(1)+" · ":"")+AKK[AK.k][0]+" · "+$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")+(sfs.length===1?" · "+sfs[0]:"");
-    const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari","Beli PV Reg","Beli PV By.U","Beli SA Simpati","Beli SA By.U","Titip SA","Titip VF"]);
+    const th=["No","Outlet","ID Outlet"].concat(sfs.length>1?["SF"]:[],["Hari"],KG.map(x=>x[0]));
     const td=(v,l)=>'<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;text-align:'+(l?"left":"right")+'">'+v+"</td>";
-    const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+[r.fv[2],r.fv[5],r.fv[8],r.fv[11],r.tj[2],r.tj[5]].map(v=>td(z(v))).join("")+"</tr>").join("");
+    const rows=CUR.slice(0,150).map((r,i)=>"<tr>"+td(i+1)+td(esc(r.x.nm),1)+td(r.id,1)+(sfs.length>1?td(esc(tcase(fst(r.x.sf))),1):"")+td(esc(r.x.pjp||"–"),1)+KG.map(x=>td(z(x[1](r)))).join("")+"</tr>").join("");
     k=document.createElement("div");k.setAttribute("style","position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;-webkit-text-size-adjust:100%;text-size-adjust:100%;font:14px system-ui,sans-serif");
-    k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc($("meta").textContent)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0">'+t+"</th>").join("")+"</tr>"+rows+"</table>"+(CUR.length>150?'<div style="margin-top:8px">150 dari '+CUR.length+" outlet</div>":"");
+    k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc($("meta").textContent)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:pre;text-align:center;min-width:0">'+t+"</th>").join("")+"</tr>"+rows+"</table>"+(CUR.length>150?'<div style="margin-top:8px">150 dari '+CUR.length+" outlet</div>":"");
     k.querySelectorAll("td *").forEach(x=>{x.style.color="#000"});document.body.appendChild(k);
     const lb=Math.ceil(Math.max(k.scrollWidth,k.querySelector("table").scrollWidth+32));k.style.width=lb+"px";
     const cv=await html2canvas(k,{scale:2,backgroundColor:"#fff",logging:false,width:lb,windowWidth:Math.max(1200,lb+40)});
@@ -182,7 +184,7 @@ $("aksf").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;tb.disa
   try{await muatH2C();
     const lama={sf:AK.sf,q:AK.q};AK.sf="";AK.q="";draw();const v=CUR.slice();Object.assign(AK,lama);draw();
     if(!v.length){tb.textContent="Tidak ada outlet";setTimeout(()=>tb.textContent=asal,2500);return}
-    const K=[["Beli PV Reg",r=>r.fv[2]],["Beli PV By.U",r=>r.fv[5]],["Beli SA Simpati",r=>r.fv[8]],["Beli SA By.U",r=>r.fv[11]],["Titip SA",r=>r.tj[2]],["Titip VF",r=>r.tj[5]]];
+    const K=KG;
     const jml=(a,g)=>a.reduce((s,r)=>s+(g(r)||0),0),bb=a=>a.filter(r=>!r.bel).length,bt=a=>a.filter(r=>!r.kon).length;
     const by={};v.forEach(r=>(by[r.tp+"|"+r.x.sf]=by[r.tp+"|"+r.x.sf]||[]).push(r));
     const grp=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,a])=>[tcase(a[0].x.sf)+(AK.tap==="ALL"?" ("+a[0].tp+")":""),a]);

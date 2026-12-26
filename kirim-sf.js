@@ -6,7 +6,7 @@
     const td=(t,l,b)=>`<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;color:#000;font-weight:${b?800:400};background:${b?'#fff3bf':'#fff'};text-align:${l?'left':'right'}">${t}</td>`;
     const tr=(r,b)=>'<tr>'+r.map(x=>td(typeof x==='number'?f(x):esc(x),typeof x!=='number',b)).join('')+'</tr>';
     const k=document.createElement('div');k.setAttribute('style','position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;text-size-adjust:100%;-webkit-text-size-adjust:100%;font:14px system-ui,sans-serif');
-    k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc(ket)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0;position:static">'+esc(t)+'</th>').join('')+'</tr>'+rows.map(r=>tr(r)).join('')+tr(tot,1)+'</table>';
+    k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc(ket)+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:pre;text-align:center;min-width:0;position:static">'+esc(t)+'</th>').join('')+'</tr>'+rows.map(r=>tr(r)).join('')+tr(tot,1)+'</table>';
     document.body.appendChild(k);
     try{const w=Math.ceil(k.scrollWidth);k.style.width=w+'px';
       const cv=await html2canvas(k,{scale:2,backgroundColor:'#fff',logging:false,width:w,windowWidth:Math.max(1200,w+40)});
