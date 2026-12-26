@@ -248,7 +248,7 @@ function outTab(){
   if(st.ost==="nol")a=a.filter(o=>!o.reg&&!o.byu);else if(st.ost==="noreg")a=a.filter(o=>!isReg(o));else if(st.ost==="reg")a=a.filter(isReg);else if(st.ost==="byu")a=a.filter(isByu);else if(st.ost==="nobyu")a=a.filter(o=>!isByu(o));
   const SH=st.ost==="noreg"||st.ost==="reg"?"a":st.ost==="nobyu"||st.ost==="byu"?"b":"ab";
   const S=SH==="b"&&st.sort==="reg"?"byu":SH==="a"&&st.sort==="byu"?"reg":st.sort;a=[...a].sort((p,r)=>S==="nm"?p.nm.localeCompare(r.nm):S==="sf"?p.sf.localeCompare(r.sf)||HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):S==="pjp"?HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):(r[S]-p[S]));if(st.ord){const K=(S==="byu"||S==="reg")?S:(SH==="b"?"byu":"reg");a=[...a].sort((p,r)=>st.ord==="min"?p[K]-r[K]:r[K]-p[K])}
-  const v=a;
+  const v=window.OUTV=a;
   const th=(k,l,c="")=>`<th class="s ${c}" data-s="${k}">${l}${S===k?" ▾":""}</th>`;
   return fbar()+`<div class="row"><input type="search" id="q" placeholder="Cari nama / ID outlet / RS / username / site ID" value="${esc(st.q)}" style="flex:1;min-width:200px">
   <select id="ost"><option value="all">Semua outlet</option><option value="noreg">Belum OA ${L.a}</option><option value="nobyu">Belum OA ${L.b}</option><option value="nol">Belum keduanya (nol ${L.sa} &amp; ${L.sb})</option><option value="reg">Sudah OA ${L.a}</option><option value="byu">Sudah OA ${L.b}</option></select>
