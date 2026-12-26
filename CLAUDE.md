@@ -56,3 +56,5 @@
 - Jangan bilang "sudah live/berubah" sebelum workflow "pages build and deployment" untuk commit itu selesai sukses (`gh run list`), dan sebut hanya yang benar-benar sudah dicek.
 - Pencari bug tampilan: `python3 tools/cek_bug.py` (semua halaman & tab, laptop+HP; hanya lapor). Jalankan sebelum push perubahan tampilan. Robot `cek-bug.yml` menjalankannya tiap hari & tiap push, lapor ke Telegram kalau ada temuan. Bug jenis baru yang dilaporkan pengguna: tambahkan pengeceknya di sini.
 - Skill HP terpasang: `.claude/skills/mobile-native` (perbaikan tampilan web di HP). Saran saja; gaya Titik Gerak & ui.css tetap acuan, uji di HP asli oleh pengguna.
+
+- Masa simpan data di apk (keputusan pengguna 27 Des): 3 bulan = bulan berjalan + 2 bulan sebelumnya, termasuk data SN. Data yang lebih lama di-backup dulu (file disimpan pengguna), baru dikeluarkan dari apk; jangan hapus sebelum pengguna memastikan backup-nya sudah ada. Paling cepat Feb 2027 (data Nov 2026 keluar).
