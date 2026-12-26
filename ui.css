@@ -348,3 +348,6 @@ html[data-skin] body #bbtnav{border-radius:0 18px 18px 0!important}
 /* Daftar lipat: judul tabel tidak nempel, supaya tidak muncul saat tertutup */
 html body details th{position:static!important}
 html body details:not([open])>:not(summary){display:none!important}
+/* Tabel Outlet DIGIPOS di laptop: tanpa kolom beku supaya scroll tidak berkedip */
+@media (min-width:1200px){html body #owrap td.fz1,html body #owrap td.fz2{position:static}}
+html body #owrap.card{backdrop-filter:none!important}
