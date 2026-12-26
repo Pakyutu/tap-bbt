@@ -49,10 +49,10 @@
     const v=window.OUTV||[];if(!v.length||!window.html2canvas)return;const asal=tb.textContent;tb.textContent='Membuat…';let k;
     try{
       const judul=(st.pjp?'PJP '+st.pjp+' · ':'')+'ST DIGIPOS'+(st.sf?' · '+st.sf:'')+(st.jn?' · '+document.querySelector('#prod button.on').textContent:'');
-      const byu=L.sb,j=st.jn,un=UNL()&&(!j||j==='u'),A=!j||j==='a',B=!j||j==='b';
+      const byu=L.sb,j=st.jn,un=j==='u',A=j==='a',B=j==='b',R2=j?[]:RINCI;
       const sel=(t,l)=>`<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;color:#000;text-align:${l?'left':'right'}">${t}</td>`;
-      const th=['No','Outlet','ID Outlet'].concat(st.sf?[]:['SF'],['Hari'],A?['ST '+L.sa]:[],B?['ST '+byu]:[],un?['Unlimited']:[]);
-      const rows=v.slice(0,150).map((o,i)=>'<tr>'+sel(i+1)+sel(esc(o.nm),1)+sel(o.id,1)+(st.sf?'':sel(esc(o.sf.split(' ')[0]),1))+sel(esc(o.pjp),1)+(A?sel(f(o.reg||0)):'')+(B?sel(f(o.byu||0)):'')+(un?sel(f(o.vu||0)):'')+'</tr>').join('');
+      const th=['No','Outlet','ID Outlet'].concat(st.sf?[]:['SF'],['Hari'],R2.map(x=>x[1]),A?['ST '+L.sa]:[],B?['ST '+byu]:[],un?['Unlimited']:[]);
+      const rows=v.slice(0,150).map((o,i)=>'<tr>'+sel(i+1)+sel(esc(o.nm),1)+sel(o.id,1)+(st.sf?'':sel(esc(o.sf.split(' ')[0]),1))+sel(esc(o.pjp),1)+R2.map(x=>sel(x[0]==='tot'?'<b>'+f(o.tot||0)+'</b>':f(o[x[0]]||0))).join('')+(A?sel(f(o.reg||0)):'')+(B?sel(f(o.byu||0)):'')+(un?sel(f(o.vu||0)):'')+'</tr>').join('');
       k=document.createElement('div');k.setAttribute('style','position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;text-size-adjust:100%;-webkit-text-size-adjust:100%;font:14px system-ui,sans-serif');
       k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc(String(L.sub).replace(/&amp;/g,'&').split(' · ')[0])+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0;position:static">'+esc(t)+'</th>').join('')+'</tr>'+rows+'</table>'+(v.length>150?'<div style="margin-top:8px">150 dari '+v.length+' outlet</div>':'');
       document.body.appendChild(k);
@@ -106,6 +106,8 @@
   html body .ksub button{min-height:38px;padding:6px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:600 12.5px system-ui,sans-serif;cursor:pointer;margin:0}
   html body .ksub button.on{background:var(--ac);border-color:var(--ac);color:#fff}
   html body #ts{display:none!important}
+  html body .oc .oc-n.rc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}html body .oc .oc-n.rc span{white-space:nowrap;margin:0}html body .oc .oc-n.rc b{display:block}
+  html body #owrap table th,html body #owrap table td{padding-left:6px!important;padding-right:6px!important}
   html[data-skin=modern] body .kbx #prod button:not(.on){background:var(--card)!important;color:var(--tx)!important;border-color:var(--bd)!important}
   html[data-skin] body div.top:has(.kbx){position:static!important;border-bottom:0!important;background-image:none!important;box-shadow:none!important}
   html body .kbx .row{margin:8px 0 0}html body .kbx .otb{margin:0}
