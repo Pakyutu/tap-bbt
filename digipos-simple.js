@@ -25,7 +25,7 @@
   .chp button:nth-child(6){background:color-mix(in srgb,var(--warning) 12%,var(--card));border-color:color-mix(in srgb,var(--warning) 28%,var(--card));color:var(--warning)}
   .chp button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
   html body .row #q{flex:1 1 100%!important;min-width:0!important}
-  .otb{display:grid;gap:8px;margin:0 0 10px}.otk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:760px}@media(max-width:700px){.otk{grid-template-columns:1fr 1fr}.otk [data-ksf]{grid-column:1/-1}}.otf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .otb{display:grid;gap:8px;margin:0 0 10px}.otk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:760px}@media(max-width:700px){.otk{grid-template-columns:1fr 1fr}.otk [data-kj]{grid-column:1/-1}.otf [data-fkat]{grid-column:1/-1}}.otf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   @media(max-width:700px){.otf{grid-template-columns:1fr 1fr}}
   html body .otb button,html body .otb select{min-height:40px;width:100%;min-width:0;margin:0;font:600 12.5px/1.2 system-ui,sans-serif;border:1px solid var(--bd);border-radius:10px;background-color:var(--card);color:var(--tx);padding-top:6px;padding-bottom:6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html body .otb button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -102,12 +102,12 @@
   const oO=R.out;
   if(oO)R.out=function(){
     let h=oO.apply(this,arguments);
-    const NM={VF:['VF','By.U'],SA:['SA','By.U'],ALL:['VF+SA','By.U'],BYU:[L.a,L.b]}[st.prod]||[L.sa||L.a,L.sb||L.b];const sa=NM[0],sb=NM[1];const C=[['all','Semua status'],['noreg','Belum OA '+sa],['reg','Sudah OA '+sa],['nobyu','Belum OA '+sb],['byu','Sudah OA '+sb],['nol','Belum ada ST']].filter(([k])=>!st.jn||k==='all'||(st.jn==='a'&&(k==='noreg'||k==='reg'))||(st.jn==='b'&&(k==='nobyu'||k==='byu')));
+    const NM={VF:['VF','By.U'],SA:['SA','By.U'],ALL:['VF+SA','By.U'],BYU:[L.a,L.b]}[st.prod]||[L.sa||L.a,L.sb||L.b];const sa=NM[0],sb=NM[1];const C=[['all','Semua status'],['noreg','Belum OA '+sa],['reg','Sudah OA '+sa],['nobyu','Belum OA '+sb],['byu','Sudah OA '+sb],['nol','Belum ada ST']].reduce((r,x)=>{if(x[0]==='noreg'&&!st.jn)r.push(...PROD.flatMap(p=>[['x:'+p.k+':0','Belum OA '+p.n],['x:'+p.k+':1','Sudah OA '+p.n]]),['x:vu:0','Belum ada VF By.U Unlimited'],['x:vu:1','Ada VF By.U Unlimited']);r.push(!st.jn&&/reg$|byu$/.test(x[0])?[x[0],x[1]+' (gabung)']:x);return r},[]).filter(([k])=>!st.jn||k==='all'||(st.jn==='a'&&(k==='noreg'||k==='reg'))||(st.jn==='b'&&(k==='nobyu'||k==='byu')));
     const opt=(L,v)=>L.map(([k,l])=>`<option value="${esc(k)}"${v===k?' selected':''}>${esc(l)}</option>`).join('');
     const kat=st.top?st.top.split(',').map(t=>KATN[t]).join(', '):'Semua kategori';
     const on=st.pjp===hariIni();
     const tool=`<div class="otb"><div class="otk"><button type="button" data-kj class="${on?'on':''}" aria-pressed="${on}">${on?'✓':'📅'} Kunjungan ${esc(hariIni())}</button><button type="button" data-kjg>📷 Kirim gambar</button><button type="button" data-ksf>📤 Kirim per SF</button></div>
-    <div class="otf"><select data-osf aria-label="SF">${opt([['','Semua SF'],...SF.map(x=>[x,x])],st.sf)}</select><select data-opj aria-label="Hari">${opt([['','Semua hari'],...HARI.filter(h=>O.some(o=>o.pjp===h)).map(x=>[x,x])],st.pjp)}</select><select data-okc aria-label="Kecamatan">${opt([['','Semua kecamatan'],...KEC.map(x=>[x,x])],st.kec)}</select><select data-ost2 aria-label="Status">${opt(C,st.ost)}</select><button type="button" data-fkat="1">${esc(kat)} ▾</button><select data-ord aria-label="Urutan">${opt([['','Urutan biasa'],['max','Terbesar'],['min','Terkecil']],st.ord||'')}</select></div></div>`;
+    <div class="otf"><select data-osf aria-label="SF">${opt([['','Semua SF'],...SF.map(x=>[x,x])],st.sf)}</select><select data-opj aria-label="Hari">${opt([['','Semua hari'],...HARI.filter(h=>O.some(o=>o.pjp===h)).map(x=>[x,x])],st.pjp)}</select><select data-okc aria-label="Kecamatan">${opt([['','Semua kecamatan'],...KEC.map(x=>[x,x])],st.kec)}</select><select data-ost2 aria-label="Status">${opt(C,st.ost)}</select><button type="button" data-fkat="1">${esc(kat)} ▾</button><select data-ord aria-label="Urutan">${opt(st.jn?[['','Urutan biasa'],['max','Terbesar'],['min','Terkecil']]:[['','Terbesar dulu'],['min','Terkecil dulu']],st.ord==='max'&&!st.jn?'':st.ord||'')}</select></div></div>`;
     h=h.replace(fbar(),tool);
     h=h.replace('<select id="ost"','<select id="ost" hidden');
     return h};
@@ -142,6 +142,6 @@
   sub.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)document.querySelector(`#tshg [data-st="${b.dataset.sub}"]`).click()});
   const od=window.draw;window.draw=function(){const r=od.apply(this,arguments);const o=document.querySelector('#P .otb');if(o&&!o.closest('.kbx')){const q=$('q'),b=box('Aksi &amp; filter outlet');o.before(b);b.appendChild(o);if(q)b.appendChild(q.parentElement)}
     const f=$('fbtn');if(f){f.style.display=st.tab==='out'?'none':'';if(st.tab==='out')$('fpan').classList.remove('open')}
-    const u=$('osrt');if(u)u.closest('.row').style.display=st.jn?'none':'';return r};
+    const u=$('osrt');if(u){const w=u.closest('.row'),d=document.querySelector('.otf [data-ord]');if(w){w.style.display='none';if(!st.jn&&d){u.style.margin='0';d.before(u)}}}return r};
   try{draw()}catch(e){}
 })();
