@@ -142,7 +142,7 @@ input[type=search],select{border-radius:9px}
 <div class="top"><div class="w" style="padding-bottom:0">
   <div><h1>Dashboard DIGIPOS Cluster Rohil<br><select id="ftap" aria-label="TAP" style="font-weight:600;font-size:.72em;margin-top:2px"><option value="BBT">TAP Bagan Batu</option><option value="BAA">TAP Bagan Siapi-api</option><option value="UJT">TAP Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></h1><div class="sub" id="sub"></div></div>
   <div class="row" style="margin-top:10px">
-    <span class="seg" id="prod"><button data-v="VF">VF</button><button data-v="SA">SA</button><button data-v="ALL">Semua</button><button data-v="BYU">By.U</button></span><select id="fkec" aria-label="Kecamatan"></select><select id="fsf" aria-label="Sales force"></select><select id="fpjp" aria-label="Hari PJP"></select>
+    <span class="seg" id="prod"><button data-v="VF" data-j="a">VF Reg</button><button data-v="SA" data-j="a">SA Reg</button><button data-v="VF" data-j="b">VF By.U</button><button data-v="SA" data-j="b">SA By.U</button><button data-v="VF" data-j="u">VF By.U Unlimited</button><button data-v="ALL" data-j="">Semua</button></span><select id="fkec" aria-label="Kecamatan"></select><select id="fsf" aria-label="Sales force"></select><select id="fpjp" aria-label="Hari PJP"></select>
     <button class="btn" id="reset">Reset filter</button><button class="btn" id="jpg">Simpan JPEG</button><button class="btn" id="cimg">Kirim gambar</button><button class="btn" id="fsbtn">Layar penuh</button><input type="file" id="upf" accept=".xlsx,.xls,.csv,.txt" multiple hidden><span id="cpst" role="status"></span>
   </div>
   <div id="upbar" class="upbar" hidden><span id="upinfo"></span><button class="btn" id="upreset">Kembali ke data asli</button></div>
@@ -174,11 +174,11 @@ const PR={VF:{a:"VF Reguler",b:"VF By.U",sa:"Reg",sb:"By.U",ta:20,tb:10,ua:"trx"
  bk:[["0",o=>o.reg===0],["1–9",o=>o.reg>0&&o.reg<10],["10–49",o=>o.reg>=10&&o.reg<50],["≥50",o=>o.reg>=50]]}};
 window.ARS&&ARS.fix(PR);
 let L=PR.VF,TT=D.T;
-function setProd(p){if(!PR[p])p="VF";st.prod=p;L=PR[p];if(!D.TA){D.TA={};D.TB={};for(const s in D.T){const a=D.T[s],b=D.TS[s]||[0,0];D.TA[s]=[a[0]+b[0],a[1]+b[1]];D.TB[s]=[a[1],b[1]]}}TT=D[L.T];const g=(o,k)=>typeof k==="function"?k(o):o[k];O.forEach(o=>{o.reg=g(o,L.ka);o.byu=g(o,L.kb)})}
+function setProd(p){if(!PR[p]||p==="BYU")p="VF";st.prod=p;if(p==="ALL")st.jn="";else if(!st.jn)st.jn="a";L=PR[p];if(!D.TA){D.TA={};D.TB={};for(const s in D.T){const a=D.T[s],b=D.TS[s]||[0,0];D.TA[s]=[a[0]+b[0],a[1]+b[1]];D.TB[s]=[a[1],b[1]]}}TT=D[L.T];const g=(o,k)=>typeof k==="function"?k(o):o[k];O.forEach(o=>{o.reg=g(o,L.ka);o.byu=g(o,L.kb)})}
 const HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
 const SF=Object.keys(D.T);
 const KEC=[...new Set(O.map(o=>o.kec))].sort();
-const st={km:"r",prod:"VF",kec:"",sf:"",pjp:"",top:"",ord:"",tab:"ring",q:"",ost:"all",sort:"reg",pg:0};
+const st={km:"r",prod:"VF",jn:"",kec:"",sf:"",pjp:"",top:"",ord:"",tab:"ring",q:"",ost:"all",sort:"reg",pg:0};
 const $=id=>document.getElementById(id);
 const f=n=>n.toLocaleString("id-ID");
 const pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
@@ -187,7 +187,7 @@ const isReg=o=>o.reg>=L.ta,isByu=o=>o.byu>=L.tb;
 function fill(el,lab,arr){el.innerHTML=`<option value="">${lab}</option>`+arr.map(v=>`<option>${v}</option>`).join("")}
 fill($("fkec"),"Semua kecamatan",KEC);fill($("fsf"),"Semua SF",SF);fill($("fpjp"),"Semua hari PJP",HARI.filter(h=>O.some(o=>o.pjp===h)));
 try{const s=JSON.parse(localStorage.getItem("vfbbt")||"{}");Object.assign(st,s)}catch(e){}if(st.tab==="tem")st.tab="ring";
-function save(){try{localStorage.setItem("vfbbt",JSON.stringify({prod:st.prod,kec:st.kec,sf:st.sf,pjp:st.pjp,tab:tabTouched?st.tab:TAB0}))}catch(e){}}
+function save(){try{localStorage.setItem("vfbbt",JSON.stringify({prod:st.prod,jn:st.jn,kec:st.kec,sf:st.sf,pjp:st.pjp,tab:tabTouched?st.tab:TAB0}))}catch(e){}}
 function sel(){return O.filter(o=>(!st.kec||o.kec===st.kec)&&(!st.sf||o.sf===st.sf)&&(!st.pjp||o.pjp===st.pjp)&&(!st.top||!TOPT.includes(st.tab)||st.top.split(",").some(t=>t==="2"?top100().has(String(o.id)):t==="3"||t==="4"?!!((window.KAT||{})[o.id]||[])[t==="3"?2:3]:top20().has(String(o.id))===(t==="1"))))}
 const TOPT=["out","cvm","bio","rby"];
 const KATN={"1":"Top 20","2":"Top 100","3":"OSAKA","4":"OSB","0":"Reguler"};
@@ -246,8 +246,8 @@ function outTab(){
   let a=sel();const q=st.q.toLowerCase();
   if(q)a=a.filter(o=>(o.nm+" "+o.id+" "+o.rs+" "+((D.U||{})[o.id]||"")+" "+(window.siteOf?siteOf(o.id):"")).toLowerCase().includes(q));
   if(st.ost==="nol")a=a.filter(o=>!o.reg&&!o.byu);else if(st.ost==="noreg")a=a.filter(o=>!isReg(o));else if(st.ost==="reg")a=a.filter(isReg);else if(st.ost==="byu")a=a.filter(isByu);else if(st.ost==="nobyu")a=a.filter(o=>!isByu(o));
-  const SH=st.ost==="noreg"||st.ost==="reg"?"a":st.ost==="nobyu"||st.ost==="byu"?"b":"ab";
-  const S=SH==="b"&&st.sort==="reg"?"byu":SH==="a"&&st.sort==="byu"?"reg":st.sort;a=[...a].sort((p,r)=>S==="nm"?p.nm.localeCompare(r.nm):S==="sf"?p.sf.localeCompare(r.sf)||HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):S==="pjp"?HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):(r[S]-p[S]));if(st.ord){const K=(S==="byu"||S==="reg")?S:(SH==="b"?"byu":"reg");a=[...a].sort((p,r)=>st.ord==="min"?p[K]-r[K]:r[K]-p[K])}
+  const SH=st.jn?st.jn:st.ost==="noreg"||st.ost==="reg"?"a":st.ost==="nobyu"||st.ost==="byu"?"b":"ab";
+  const S=SH==="u"&&(st.sort==="reg"||st.sort==="byu")?"vu":SH==="b"&&st.sort==="reg"?"byu":SH==="a"&&st.sort==="byu"?"reg":st.sort;a=[...a].sort((p,r)=>S==="nm"?p.nm.localeCompare(r.nm):S==="sf"?p.sf.localeCompare(r.sf)||HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):S==="pjp"?HARI.indexOf(p.pjp)-HARI.indexOf(r.pjp):(r[S]-p[S]));if(st.ord){const K=(S==="byu"||S==="reg")?S:(SH==="b"?"byu":"reg");a=[...a].sort((p,r)=>st.ord==="min"?p[K]-r[K]:r[K]-p[K])}
   const v=window.OUTV=a;
   const th=(k,l,c="")=>`<th class="s ${c}" data-s="${k}">${l}${S===k?" ▾":""}</th>`;
   return fbar()+`<div class="row"><input type="search" id="q" placeholder="Cari nama / ID outlet / RS / username / site ID" value="${esc(st.q)}" style="flex:1;min-width:200px">
@@ -257,8 +257,8 @@ function outTab(){
   <div class="ocl">${v.map(o=>`<div class="oc"><div class="oc-h"><b>${esc(o.nm)}</b><div class="sts">${SH.includes("a")?(isReg(o)?`<span class="st st-ok"><b>${L.sa}</b>OA</span>`:o.reg?`<span class="st st-mid"><b>${L.sa}</b>-${L.ta-o.reg}</span>`:`<span class="st st-no"><b>${L.sa}</b>Belum</span>`):""}${SH.includes("b")?(isByu(o)?`<span class="st st-ok"><b>${L.sb}</b>OA</span>`:o.byu?`<span class="st st-mid"><b>${L.sb}</b>-${L.tb-o.byu}</span>`:`<span class="st st-no"><b>${L.sb}</b>Belum</span>`):""}</div></div>
    <div class="oc-m">${o.id} · ${esc(o.rs)}${(D.U||{})[o.id]?` · <span class="un" data-un="${esc(D.U[o.id])}">👤 ${esc(D.U[o.id])} ⧉</span>`:""}</div>
    <div class="oc-m">${esc(o.sf)} · ${o.pjp} · ${esc(o.kec)}${window.siteOf&&siteOf(o.id)?` · 📡 ${siteOf(o.id)}`:""}</div>
-   <div class="oc-n">${SH.includes("a")?`<span>ST ${L.sa} <b>${o.reg?f(o.reg):0}</b></span>`:""}${SH.includes("b")?`<span>ST ${L.sb} <b>${o.byu?f(o.byu):0}</b></span>${UNL()?`<span>Unlimited <b>${o.vu?f(o.vu):0}</b></span>`:""}`:""}</div></div>`).join("")||'<div class="card mu">Tidak ada outlet.</div>'}</div>`:`<div class="card tw" id="owrap"><table><tr>${th("nm","Outlet","l fz1")}<th class="l fz2">ID / RS / Username DIGIPOS</th>${th("sf","SF","l")}${th("pjp","PJP","l")}<th class="l">Kecamatan / Site</th>${SH.includes("a")?th("reg","ST "+L.sa):""}${SH.includes("b")?th("byu","ST "+L.sb)+(UNL()?th("vu","Unlimited"):""):""}<th>Status</th></tr>
-  ${v.map(o=>`<tr><td class="l fz1">${esc(o.nm)}</td><td class="l mu fz2">${o.id}<br>${o.rs}${(D.U||{})[o.id]?`<br><span class="un" data-un="${esc(D.U[o.id])}" title="Klik untuk salin">👤 ${esc(D.U[o.id])} ⧉</span>`:""}</td><td class="l">${o.sf}</td><td class="l">${o.pjp}</td><td class="l">${o.kec}${window.siteOf&&siteOf(o.id)?`<br><span class="mu" style="font-size:11.5px">📡 ${siteOf(o.id)}</span>`:""}</td>${SH.includes("a")?`<td>${o.reg?f(o.reg):'<span class="mu">0</span>'}</td>`:""}${SH.includes("b")?`<td>${o.byu?f(o.byu):'<span class="mu">0</span>'}</td>${UNL()?`<td>${o.vu?f(o.vu):'<span class="mu">0</span>'}</td>`:""}`:""}<td><div class="sts">${SH.includes("a")?(isReg(o)?`<span class="st st-ok"><b>${L.sa}</b>Sudah OA</span>`:o.reg?`<span class="st st-mid"><b>${L.sa}</b>Kurang ${L.ta-o.reg}</span>`:`<span class="st st-no"><b>${L.sa}</b>Belum OA</span>`):""}${SH.includes("b")?(isByu(o)?`<span class="st st-ok"><b>${L.sb}</b>Sudah OA</span>`:o.byu?`<span class="st st-mid"><b>${L.sb}</b>Kurang ${L.tb-o.byu}</span>`:`<span class="st st-no"><b>${L.sb}</b>Belum OA</span>`):""}</div></td></tr>`).join("")}</table></div>`}`;
+   <div class="oc-n">${SH.includes("a")?`<span>ST ${L.sa} <b>${o.reg?f(o.reg):0}</b></span>`:""}${SH.includes("b")?`<span>ST ${L.sb} <b>${o.byu?f(o.byu):0}</b></span>${UNL()&&!st.jn?`<span>Unlimited <b>${o.vu?f(o.vu):0}</b></span>`:""}`:""}${SH==="u"?`<span>VF Unlimited <b>${o.vu?f(o.vu):0}</b></span>`:""}</div></div>`).join("")||'<div class="card mu">Tidak ada outlet.</div>'}</div>`:`<div class="card tw" id="owrap"><table><tr>${th("nm","Outlet","l fz1")}<th class="l fz2">ID / RS / Username DIGIPOS</th>${th("sf","SF","l")}${th("pjp","PJP","l")}<th class="l">Kecamatan / Site</th>${SH.includes("a")?th("reg","ST "+L.sa):""}${SH.includes("b")?th("byu","ST "+L.sb)+(UNL()&&!st.jn?th("vu","Unlimited"):""):""}${SH==="u"?th("vu","VF Unlimited"):""}${SH==="u"?"":"<th>Status</th>"}</tr>
+  ${v.map(o=>`<tr><td class="l fz1">${esc(o.nm)}</td><td class="l mu fz2">${o.id}<br>${o.rs}${(D.U||{})[o.id]?`<br><span class="un" data-un="${esc(D.U[o.id])}" title="Klik untuk salin">👤 ${esc(D.U[o.id])} ⧉</span>`:""}</td><td class="l">${o.sf}</td><td class="l">${o.pjp}</td><td class="l">${o.kec}${window.siteOf&&siteOf(o.id)?`<br><span class="mu" style="font-size:11.5px">📡 ${siteOf(o.id)}</span>`:""}</td>${SH.includes("a")?`<td>${o.reg?f(o.reg):'<span class="mu">0</span>'}</td>`:""}${SH.includes("b")?`<td>${o.byu?f(o.byu):'<span class="mu">0</span>'}</td>${UNL()&&!st.jn?`<td>${o.vu?f(o.vu):'<span class="mu">0</span>'}</td>`:""}`:""}${SH==="u"?`<td>${o.vu?f(o.vu):'<span class="mu">0</span>'}</td></tr>`:""}${SH==="u"?"":`<td><div class="sts">${SH.includes("a")?(isReg(o)?`<span class="st st-ok"><b>${L.sa}</b>Sudah OA</span>`:o.reg?`<span class="st st-mid"><b>${L.sa}</b>Kurang ${L.ta-o.reg}</span>`:`<span class="st st-no"><b>${L.sa}</b>Belum OA</span>`):""}${SH.includes("b")?(isByu(o)?`<span class="st st-ok"><b>${L.sb}</b>Sudah OA</span>`:o.byu?`<span class="st st-mid"><b>${L.sb}</b>Kurang ${L.tb-o.byu}</span>`:`<span class="st st-no"><b>${L.sb}</b>Belum OA</span>`):""}</div></td></tr>`}`).join("")}</table></div>`}`;
 }
 function tem(){
   const all=agg(O),[tR,tB]=tgt(SF);
@@ -337,7 +337,7 @@ const R={ring,sf:sfTab,hari,kec:kecTab,km:kmTab,out:outTab,tem};
 const TAB0=st.tab;let tabTouched=false;if(!R[st.tab])st.tab="ring";
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tabs button"))tabTouched=true},true);
 addEventListener("load",()=>{if(!tabTouched&&TAB0!=="ring"&&R[TAB0]&&st.tab==="ring"){st.tab=TAB0;draw()}});
-function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelectorAll("#prod button").forEach(b=>b.classList.toggle("on",b.dataset.v===st.prod));$("fkec").value=st.kec;$("fsf").value=st.sf;$("fpjp").value=st.pjp;
+function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelectorAll("#prod button").forEach(b=>b.classList.toggle("on",b.dataset.v===st.prod&&b.dataset.j===st.jn));$("fkec").value=st.kec;$("fsf").value=st.sf;$("fpjp").value=st.pjp;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.tab));
   $("P").innerHTML=R[st.tab]();
   if(st.tab==="hari")document.querySelectorAll("#hjsel button").forEach(b=>b.onclick=()=>{st.hj=b.dataset.v;draw()});
@@ -352,7 +352,7 @@ function draw(){setProd(st.prod);$("sub").innerHTML=L.sub;document.querySelector
 }
   save()}
 ["kec","sf","pjp"].forEach(k=>$("f"+k).onchange=e=>{st[k]=e.target.value;st.pg=0;draw()});
-document.querySelectorAll("#prod button").forEach(b=>b.onclick=()=>{st.prod=b.dataset.v;st.pg=0;draw()});
+document.querySelectorAll("#prod button").forEach(b=>b.onclick=()=>{st.prod=b.dataset.v;st.jn=b.dataset.j;st.ost="all";st.sort="reg";window.__pm=st.jn==="b"?"b":"r";st.pg=0;draw()});
 window.eksporSemua=()=>{const K=["kec","sf","pjp","top","q","ost"],o={};K.forEach(k=>o[k]=st[k]);if(K.every(k=>!st[k]||st[k]==="all"))return null;K.forEach(k=>st[k]=k==="ost"?"all":"");draw();return()=>{Object.assign(st,o);draw()}};
 $("reset").onclick=()=>{st.kec=st.sf=st.pjp=st.top=st.ord=st.q="";st.ost="all";st.sort="reg";st.pg=0;try{document.dispatchEvent(new Event("dgp-reset"))}catch(e){}draw()};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;draw()});
