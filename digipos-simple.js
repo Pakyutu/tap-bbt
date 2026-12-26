@@ -85,6 +85,7 @@
   const oR=R.ring;
   R.ring=function(){
     let h=oR.apply(this,arguments);
+    if(st.prod==='ALL')return h;
     const a=sel(),fs=fullScope(),pm=window.__pm==='b'?'b':'r';
     let rows=SF.filter(s=>!st.sf||s===st.sf).map(s=>{const x=agg(a.filter(o=>o.sf===s));return{nm:s,r:x.reg,b:x.byu,tr:fs?TT[s][0]:null,tb:fs?TT[s][1]:null}});
     const key=pm==='b'?'b':'r',tk=pm==='b'?'tb':'tr';
