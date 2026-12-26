@@ -1,8 +1,9 @@
 name: Robot Validasi ST
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '35 * * * *'
+  # schedule dimatikan 27 Des sampai login SURYA berhasil lagi (nyalakan dua baris di bawah)
+  # schedule:
+  #   - cron: '35 * * * *'
 permissions: {contents: write}
 concurrency: {group: validasi-st}
 jobs:
