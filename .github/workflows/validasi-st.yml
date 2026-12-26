@@ -1,0 +1,36 @@
+name: Robot Validasi ST
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 * * * *'
+permissions: {contents: write}
+concurrency: {group: validasi-st}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: tools/requirements-robot.txt}
+      - run: pip install -q -r tools/requirements-robot.txt
+      - name: Tarik Validasi ST
+        env:
+          SURYA_USER: ${{ secrets.SURYA_USER }}
+          SURYA_PASS: ${{ secrets.SURYA_PASS }}
+        run: python3 tools/validasi_st.py --menit 25
+      - name: Simpan
+        run: |
+          git config user.name "robot-surya"; git config user.email "robot@users.noreply.github.com"
+          git add validasi
+          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
+          git commit -qm "Robot Validasi ST: update data"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main
+            python3 tools/validasi_st.py --status
+            git commit -qm "Robot Validasi ST: status" status.json || true
+            git push -q origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

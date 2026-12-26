@@ -58,3 +58,4 @@
 - Skill HP terpasang: `.claude/skills/mobile-native` (perbaikan tampilan web di HP). Saran saja; gaya Titik Gerak & ui.css tetap acuan, uji di HP asli oleh pengguna.
 
 - Masa simpan data di apk (keputusan pengguna 27 Des): 3 bulan = bulan berjalan + 2 bulan sebelumnya, termasuk data SN. Data yang lebih lama di-backup dulu (file disimpan pengguna), baru dikeluarkan dari apk; jangan hapus sebelum pengguna memastikan backup-nya sudah ada. Paling cepat Feb 2027 (data Nov 2026 keluar).
+- Validasi ST (menu `validasi-st.html`, permintaan 27 Des): robot sendiri `validasi-st.yml` (tiap jam menit 35) -> `tools/validasi_st.py` mengambil SURYA Product Tracking > Validasi ST ke `validasi/<tanggal>.json` + `index.json` (dimuat saat tanggal dipilih, tidak masuk SHELL sw.js). SURYA lambat, diisi bertahap; 3 hari terakhir disegarkan. Hanya SN yang diinput SF; daftar SN hanya untuk yang tidak cocok (ST / Non ST). Masa simpan 3 bulan.

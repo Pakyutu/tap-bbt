@@ -8,7 +8,7 @@
 import sys, re, json, subprocess, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-IGNORE_DIR = ('tools/', 'tests/', 'worker/', '.github/')
+IGNORE_DIR = ('tools/', 'tests/', 'worker/', '.github/', 'validasi/')  # validasi/: data robot, dimuat langsung dari server
 NON_APP = {'sw.js', 'status.json', 'CLAUDE.md', 'README.md'}
 # File data yang ditulis skrip tools/ (bukan kode tampilan seperti digipos-bio.js / digipos-nav.js).
 DATA_FILES = {'report-action-data.js', 'ngrs-data.js', 'penjualan-fund.js', 'cekst-data.js', 'cekst-sn.js', 'wl-tap.js', 'penjualan-x.js', 'digipos-cuan.js', 'digipos-cvm.js',

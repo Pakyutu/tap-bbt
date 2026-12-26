@@ -4,7 +4,7 @@ Hanya melapor, tidak mengubah apa pun. Keluar 1 kalau ada temuan."""
 import functools, http.server, os, sys, threading
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HAL = ['index', 'digipos', 'penjualan', 'report-action', 'cekst', 'wl-tap', 'wl', 'laporan',
+HAL = ['index', 'digipos', 'penjualan', 'report-action', 'validasi-st', 'cekst', 'wl-tap', 'wl', 'laporan',
        'siteperf', 'stokoutlet', 'kalkulator', 'support', 'backup']
 UKURAN = (('laptop', 1280, 700), ('HP', 390, 800))
 
