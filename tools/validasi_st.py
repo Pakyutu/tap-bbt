@@ -115,7 +115,14 @@ def isi(s,hari_ini,batas):
 def main(argv):
     if '--status' in argv:status();return 0
     menit=float(argv[argv.index('--menit')+1]) if '--menit' in argv else 20
-    s=R.sesi();R.login(s);os.makedirs(DIR,exist_ok=True)
+    for k in range(3):  # gangguan sesaat diulang, seperti robot SURYA
+        s=R.sesi()
+        try:R.login(s);break
+        except Exception as e:
+            print('login gagal, percobaan',k+1,':',str(e)[:120])
+            if k==2:return 1
+            time.sleep(30*(k+1))
+    os.makedirs(DIR,exist_ok=True)
     a,b,g=isi(s,datetime.datetime.now(WIB).date(),time.time()+menit*60)
     index();print(f'Validasi ST: {a} tanggal diringkas, SN {b} outlet, {g} gagal')
     return 1 if g and not (a or b) else 0
