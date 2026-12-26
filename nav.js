@@ -1,6 +1,7 @@
 (function(){
  var here=location.pathname.split("/").pop()||"index.html";
   var ic = {
+    rf:'<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>',
     home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
     dg:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 7h4M9.5 11h5M9.5 15h3"/>',
     pj:'<path d="M3 20h18"/><path d="M6 16v-5M11 16V6M16 16v-3M20 16V8"/>',
@@ -37,8 +38,11 @@
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var w=document.createElement("nav");w.id="bbtnav";w.setAttribute("aria-label","Navigasi utama");w.setAttribute("data-html2canvas-ignore","true");
  w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0].split("?")[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
- +'<button class="it" id="bbttl" type="button">'+svg("tools")+'<span>Alat</span></button></div>';
+ +'<button class="it" id="bbttl" type="button">'+svg("tools")+'<span>Alat</span></button>'
+ +'<button class="it" id="bbtrf" type="button">'+svg("rf")+'<span>Refresh</span></button></div>';
  document.body.appendChild(w);
+ var rf=document.createElement("script");rf.src="refresh.js";document.body.appendChild(rf);
+ document.getElementById("bbtrf").addEventListener("click",function(){buka(false);window.perbarui&&window.perbarui()});
  // menu bisa disembunyikan; pilihan diingat
  var hd=document.createElement("button");hd.type="button";hd.id="bbthide";hd.textContent="✕";hd.title="Sembunyikan menu";hd.setAttribute("aria-label","Sembunyikan menu");w.appendChild(hd);
  var bk=document.createElement("button");bk.type="button";bk.id="bbtshow";bk.textContent="☰";bk.title="Tampilkan menu";bk.setAttribute("aria-label","Tampilkan menu");bk.setAttribute("data-html2canvas-ignore","true");document.body.appendChild(bk);
