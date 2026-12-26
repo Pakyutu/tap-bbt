@@ -25,7 +25,7 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 .sph{margin:14px 2px 6px;font-size:15px}.sph .mu{font-weight:400;font-size:12px}
 </style><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||"w95"}catch(e){}try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><script src="tap-aktif.js"></script>
 
-<style>.nm{white-space:normal;min-width:150px;text-align:left}.tl.k5{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.bt{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.bt:disabled{opacity:.6}.ac{display:flex;gap:6px;justify-content:flex-end;margin:0 0 8px}.w{max-width:1100px}#xall,.xb,.xallw{display:none!important}.up{color:var(--ps);font-weight:700}.dn{color:var(--ng);font-weight:700}td.l,th.l{text-align:left}</style>
+<style>.nm{white-space:normal;min-width:150px;text-align:left}.tl.k5{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.bt{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.bt:disabled{opacity:.6}#kk,#ss{flex-wrap:wrap;overflow:visible}.ac{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 8px}.w{max-width:1100px}#xall,.xb,.xallw{display:none!important}.up{color:var(--ps);font-weight:700}.dn{color:var(--ng);font-weight:700}td.l,th.l{text-align:left}</style>
 </head><body><div class="w">
 <div class="hd"><h1>🎯 Report Action</h1><select id="ft"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></div>
 <div class="sub" id="meta">Memuat data…</div>
@@ -33,11 +33,11 @@ th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}th.so i{font-s
 <button class="bt" id="kj" type="button" aria-pressed="false" style="display:block;width:100%;min-height:46px;margin:0 0 8px;font-weight:700">📅 Kunjungan hari ini</button>
 <div class="fl"><input id="q" type="search" placeholder="Cari outlet / ID" autocomplete="off"><select id="fs"></select><select id="fh"></select><button class="bt" id="gsp" type="button">📊 Sales Plan ↓</button></div>
 <div class="tl k5" id="tl"></div>
-<div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akgb">📷 Kirim gambar</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
+<div class="card"><div style="padding:10px 12px 0"><div class="ch g" id="ss"></div></div><div class="ac" style="padding:0 12px"><button class="bt" id="akx">⬇ Excel lengkap</button><button class="bt" id="akgb">📷 Kirim gambar</button><button class="bt" id="aksf">📤 Kirim per SF</button><button class="bt" id="akwa">Salin WA</button></div><div class="tw" id="ls"></div></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
 <div id="sp"></div>
 </div>
-<script src="kategori-outlet.js"></script><script src="data-tap-pj.js"></script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script src="report-action-data.js"></script><script>
+<script src="kirim-sf.js"></script><script src="kategori-outlet.js"></script><script src="data-tap-pj.js"></script><script src="digipos-tj.js"></script><script src="penjualan-fund.js"></script><script src="report-action-data.js"></script><script>
 const $=id=>document.getElementById(id),MSH=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f=v=>v==null?"–":Math.round(v).toLocaleString("id-ID"),z=v=>v?f(v):'<span class="mu">–</span>';
@@ -177,6 +177,23 @@ $("akgb").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;if(!CUR
     lihatGambar(blob,(judul+".png").replace(/[^\w .()&-]+/g," ").replace(/\s+/g," "));tb.textContent=asal;
   }catch(err){tb.textContent="Gagal, coba lagi";setTimeout(()=>tb.textContent=asal,2500)}
   finally{if(k)k.remove()}};
+// Kirim per SF: 1 gambar total + 1 gambar tiap SF; filter lain tetap berlaku (SF & pencarian diabaikan)
+$("aksf").onclick=async e=>{const tb=e.currentTarget,asal=tb.textContent;tb.disabled=true;tb.textContent="Membuat…";
+  try{await muatH2C();
+    const lama={sf:AK.sf,q:AK.q};AK.sf="";AK.q="";draw();const v=CUR.slice();Object.assign(AK,lama);draw();
+    if(!v.length){tb.textContent="Tidak ada outlet";setTimeout(()=>tb.textContent=asal,2500);return}
+    const K=[["Beli PV Reg",r=>r.fv[2]],["Beli PV By.U",r=>r.fv[5]],["Beli SA Simpati",r=>r.fv[8]],["Beli SA By.U",r=>r.fv[11]],["Titip SA",r=>r.tj[2]],["Titip VF",r=>r.tj[5]]];
+    const jml=(a,g)=>a.reduce((s,r)=>s+(g(r)||0),0),bb=a=>a.filter(r=>!r.bel).length,bt=a=>a.filter(r=>!r.kon).length;
+    const by={};v.forEach(r=>(by[r.tp+"|"+r.x.sf]=by[r.tp+"|"+r.x.sf]||[]).push(r));
+    const grp=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,a])=>[tcase(a[0].x.sf)+(AK.tap==="ALL"?" ("+a[0].tp+")":""),a]);
+    const judul=(AK.hr?"PJP "+AK.hr[0].toUpperCase()+AK.hr.slice(1)+" · ":"")+AKK[AK.k][0]+" · "+$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,""),ket=$("meta").textContent;
+    const files=[await KSF.gambar(judul+" · Total per SF",ket,["SF","Outlet","Belum belanja","Belum titip"].concat(K.map(x=>x[0])),grp.map(([s,a])=>[s,a.length,bb(a),bt(a),...K.map(x=>jml(a,x[1]))]),["TOTAL",v.length,bb(v),bt(v),...K.map(x=>jml(v,x[1]))],"00 Total")];
+    let n=0;
+    for(const [s,a] of grp){n++;tb.textContent="Membuat "+n+"/"+grp.length+"…";
+      files.push(await KSF.gambar(judul+" · "+s,ket,["No","Outlet","ID Outlet","Hari"].concat(K.map(x=>x[0])),a.map((r,i)=>[String(i+1),String(r.x.nm),r.id,r.x.pjp||"–",...K.map(x=>x[1](r)||0)]),["","TOTAL ("+a.length+" outlet)","","",...K.map(x=>jml(a,x[1]))],String(n).padStart(2,"0")+" "+s))}
+    KSF.daftar(files);tb.textContent=asal;
+  }catch(err){tb.textContent="Gagal, coba lagi";setTimeout(()=>tb.textContent=asal,2500)}
+  finally{tb.disabled=false}};
 $("akwa").onclick=async e=>{const b=e.currentTarget,t=[`🎯 *${AKK[AK.k][0]} · ${$("ss").querySelector(".on").textContent.replace(/\s+\d+$/,"")}*`,$("meta").textContent,""].concat(CUR.map((r,i)=>`${i+1}. *${r.x.nm}* (${r.id}) – ${tcase(fst(r.x.sf))}${r.x.pjp?" · "+r.x.pjp:""}`)).join("\n");
   try{await navigator.clipboard.writeText(t);const l=b.textContent;b.textContent="✓ Tersalin";setTimeout(()=>b.textContent=l,1500)}catch(x){prompt("Salin teks:",t)}};
 fetch("penjualan.html").then(r=>r.text()).then(t=>{
