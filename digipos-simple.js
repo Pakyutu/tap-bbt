@@ -51,9 +51,8 @@
       const judul=(st.pjp?'PJP '+st.pjp+' · ':'')+'ST DIGIPOS'+(st.sf?' · '+st.sf:'')+(st.jn?' · '+document.querySelector('#prod button.on').textContent:'');
       const byu=L.sb,j=st.jn,un=UNL()&&(!j||j==='u'),A=!j||j==='a',B=!j||j==='b';
       const sel=(t,l)=>`<td style="border:1px solid #999;padding:5px 9px;white-space:nowrap;min-width:0;width:auto;color:#000;text-align:${l?'left':'right'}">${t}</td>`;
-      const stat=o=>{const b=st.jn==='b',n=b?o.byu:o.reg,t=b?L.tb:L.ta;return n>=t?'OA':n?'Kurang '+(t-n):'Belum'};
-      const th=['No','Outlet','ID Outlet'].concat(st.sf?[]:['SF'],['Hari'],A?['ST '+L.sa]:[],B?['ST '+byu]:[],un?['Unlimited']:[],j==='u'?[]:['Status '+(j==='b'?byu:L.sa)]);
-      const rows=v.slice(0,150).map((o,i)=>'<tr>'+sel(i+1)+sel(esc(o.nm),1)+sel(o.id,1)+(st.sf?'':sel(esc(o.sf.split(' ')[0]),1))+sel(esc(o.pjp),1)+(A?sel(f(o.reg||0)):'')+(B?sel(f(o.byu||0)):'')+(un?sel(f(o.vu||0)):'')+(j==='u'?'':sel(stat(o),1))+'</tr>').join('');
+      const th=['No','Outlet','ID Outlet'].concat(st.sf?[]:['SF'],['Hari'],A?['ST '+L.sa]:[],B?['ST '+byu]:[],un?['Unlimited']:[]);
+      const rows=v.slice(0,150).map((o,i)=>'<tr>'+sel(i+1)+sel(esc(o.nm),1)+sel(o.id,1)+(st.sf?'':sel(esc(o.sf.split(' ')[0]),1))+sel(esc(o.pjp),1)+(A?sel(f(o.reg||0)):'')+(B?sel(f(o.byu||0)):'')+(un?sel(f(o.vu||0)):'')+'</tr>').join('');
       k=document.createElement('div');k.setAttribute('style','position:absolute;left:-10000px;top:0;background:#fff;color:#000;padding:16px;width:max-content;text-size-adjust:100%;-webkit-text-size-adjust:100%;font:14px system-ui,sans-serif');
       k.innerHTML='<div style="font-weight:800;font-size:18px">'+esc(judul)+'</div><div style="margin:2px 0 10px;color:#444">'+esc(String(L.sub).replace(/&amp;/g,'&').split(' · ')[0])+'</div><table style="border-collapse:collapse;width:auto;color:#000"><tr>'+th.map(t=>'<th style="border:1px solid #999;padding:6px 9px;background:#ffd23f;color:#000;white-space:nowrap;text-align:center;min-width:0;position:static">'+esc(t)+'</th>').join('')+'</tr>'+rows+'</table>'+(v.length>150?'<div style="margin-top:8px">150 dari '+v.length+' outlet</div>':'');
       document.body.appendChild(k);
