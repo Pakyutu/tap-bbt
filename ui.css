@@ -69,7 +69,7 @@ html body table{border-collapse:separate;border-spacing:0;font-variant-numeric:t
 html body table th{font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
 html body table td,html body table th{border-bottom:1px solid var(--bd)}
 html body tr.t,html body tr.tot{background:color-mix(in srgb,var(--ac) 7%,var(--card))}
-html body tr:hover{background:color-mix(in srgb,var(--ac) 4%,transparent)}
+@media(hover:hover){html body tr:hover{background:color-mix(in srgb,var(--ac) 4%,transparent)}}
 html body input,html body select,html body textarea{font-family:var(--font);border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 html body ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
 :focus-visible{outline:3px solid var(--info);outline-offset:2px}
@@ -184,7 +184,7 @@ html[data-skin="w95"] body table th{background:#c0c0c0!important;color:#000!impo
   box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
 html[data-skin="w95"] body table td{border-bottom:1px solid #e0e0e0;color:#000}
 html[data-skin="w95"] body table td,html[data-skin="w95"] body table td *{--tx:#000;--mu:#404040}
-html[data-skin="w95"] body tr:hover td{background:#d4dcec!important}
+@media(hover:hover){html[data-skin="w95"] body tr:hover td{background:#d4dcec!important}}
 html[data-skin="w95"] body tr.t td,html[data-skin="w95"] body tr.tot td{background:#dfdfdf}
 html[data-skin="w95"] body .tw,html[data-skin="w95"] body .tbl,html[data-skin="w95"] body .scroll{background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #dfdfdf}
 html[data-skin="w95"] body a{color:#000080}
@@ -250,7 +250,7 @@ html[data-skin="neo"] body input,html[data-skin="neo"] body select,html[data-ski
 html[data-skin="neo"] body table th{background:#ffd23f!important;color:#111!important;border-bottom:2px solid #111!important}
 html[data-skin="neo"] body table td{border-bottom:1px solid #ddd;color:#111}
 html[data-skin="neo"] body tr.t td,html[data-skin="neo"] body tr.tot td{background:#ffe9a3}
-html[data-skin="neo"] body tr:hover td{background:#cfe9ff!important}
+@media(hover:hover){html[data-skin="neo"] body tr:hover td{background:#cfe9ff!important}}
 html[data-skin="neo"] body #bbtnav{background:#fff!important;border:2.5px solid #111!important;box-shadow:4px 4px 0 #111!important;backdrop-filter:none!important}
 html[data-skin="neo"] body #bbtnav .it{box-shadow:none!important;background:none!important;color:#111!important}
 html[data-skin="neo"] body #bbtnav button.it{border:2px solid transparent!important}
@@ -354,3 +354,8 @@ html body #owrap.card{backdrop-filter:none!important}
 /* Header/menu selalu di atas judul tabel yang nempel */
 html body .top{z-index:20}
 html body .tabbar{z-index:19}
+/* Rasa aplikasi di HP: tanpa kedip abu-abu, tap langsung terasa, layar tidak zoom saat mengetik */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,select,[role="button"]{touch-action:manipulation}
+button:active,summary:active,[role="button"]:active{opacity:.7}
+@media (pointer:coarse){html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),html body textarea{font-size:16px!important}}
