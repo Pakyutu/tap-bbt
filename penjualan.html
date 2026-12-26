@@ -18,7 +18,7 @@ html body #otab tr.orow td[data-k=sep]{order:10}
 html body #otab tr.orow td.dn,html body #otab tr.orow td .dn{color:#b3261e!important}html body #otab tr.orow td.up,html body #otab tr.orow td .up{color:#137333!important}
 html body #otab tr.orow td::before{display:block!important;font-size:11px!important;font-weight:500!important;opacity:.7;text-align:left!important}
 html body #otab tr.orow td[data-k=nm]::before,html body #otab tr.orow td[data-k=id]::before,html body #otab tr.orow td[data-k=rs]::before,html body #otab tr.orow td[data-k=sf]::before,html body #otab tr.orow td[data-k=kec]::before,html body #otab tr.orow td[data-k=pjp]::before{display:none!important}
-}</style></head><body>
+}</style><style>html body.tab-out .gsearch{display:none!important}@media(max-width:700px){html body #tgl{flex:1 1 100%!important}html body #tgl select{flex:1 1 0;min-width:0;width:auto!important}}@media(max-width:700px){html body .top h1{padding-left:52px!important}}</style></head><body>
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Penjualan Cluster Rokan Hilir</title>
@@ -292,8 +292,8 @@ h1::before{width:14px;height:13px;border-radius:0;vertical-align:0;margin-right:
   <div class="row" style="justify-content:space-between">
     <div><h1>Dashboard Cluster Rohil<br><select id="ftap" aria-label="TAP" style="font-weight:600;font-size:.72em;margin-top:2px"><option value="BBT">TAP Bagan Batu</option><option value="BAA">TAP Bagan Siapi-api</option><option value="UJT">TAP Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select></h1><div class="sub" id="sub"></div><div id="capinfo"></div></div>
     <div class="row">
-      <span class="lbl">Produk</span><div class="seg" id="prod"><button data-v="PV" class="on">PV</button><button data-v="SA">SA</button></div><span id="pvw" style="display:none"><span class="lbl">Varian</span><div class="seg" id="pvar"></div></span>
-      <span class="lbl">Tanggal</span><select id="fa" title="Dari tanggal"></select><span class="mu" style="font-size:12px">s.d.</span><select id="fb" title="Sampai tanggal"></select><div class="gsearch"><input id="gq" type="search" placeholder="Cari outlet, ID, SF…" autocomplete="off" aria-label="Pencarian cepat"><div id="gres" hidden></div></div><button class="btn ftog" id="ftog">Filter</button><button class="btn" id="fsbtn" title="Layar penuh">⛶<span class="shtx"> Layar penuh</span></button><button class="btn" id="wabtn" title="Salin teks laporan untuk WhatsApp">📝<span class="shtx"> Teks WA</span></button><span class="shotw"><button class="btn" id="shot" title="Simpan sebagai gambar">📷<span class="shtx"> Gambar</span></button><div id="shotmenu"><button data-a="share">Bagikan ke WhatsApp…</button><button data-a="copy">Salin gambar</button><button data-a="dl">Unduh JPG</button></div></span>
+      <span class="lbl">Produk</span><div class="seg" id="prod"><button data-v="PV" class="on">PV</button><button data-v="SA">SA</button><button data-v="T" id="ptot" hidden>Total</button></div><span id="pvw" style="display:none"><span class="lbl">Varian</span><div class="seg" id="pvar"></div></span>
+      <span class="lbl">Tanggal</span><span id="tgl" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><select id="fa" title="Dari tanggal"></select><span class="mu" style="font-size:12px">s.d.</span><select id="fb" title="Sampai tanggal"></select></span><div class="gsearch"><input id="gq" type="search" placeholder="Cari outlet, ID, SF…" autocomplete="off" aria-label="Pencarian cepat"><div id="gres" hidden></div></div><button class="btn ftog" id="ftog">Filter</button><button class="btn" id="fsbtn" title="Layar penuh">⛶<span class="shtx"> Layar penuh</span></button><button class="btn" id="wabtn" title="Salin teks laporan untuk WhatsApp">📝<span class="shtx"> Teks WA</span></button><span class="shotw"><button class="btn" id="shot" title="Simpan sebagai gambar">📷<span class="shtx"> Gambar</span></button><div id="shotmenu"><button data-a="share">Bagikan ke WhatsApp…</button><button data-a="copy">Salin gambar</button><button data-a="dl">Unduh JPG</button></div></span>
     </div>
   </div>
   <div class="row" id="frow" style="margin-top:10px">
@@ -553,7 +553,7 @@ function rOut(rs){
   $('otab').innerHTML=h;
   $('otab').querySelectorAll('tr.orow').forEach(tr=>[...tr.cells].forEach((td,i)=>td.dataset.k=cols[i][0]));
   {const c=(on,k,v,l)=>`<button data-${k}="${v}" class="${on?'on':''}">${l}</button>`;
-   $('obar').innerHTML=((S.prod==='PV'||S.prod==='SA')?'<div class="fg"><span>Produk</span><div class="fc">'+c(!S.tot&&S.prod==='PV','fg2','PV','PV')+c(!S.tot&&S.prod==='SA','fg2','SA','SA')+c(!!S.tot,'fg2','T','Total')+'</div></div>':'')+'<div class="fg"><span>Outlet</span><div class="fc">'+`<button data-fkat="1" class="${S.kat?'on':''}">${S.kat?esc(S.kat.split(',').join(', ')):'Semua kategori'} ▾</button>`+(S.kat?c(false,'fk','','✕'):'')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
+   $('obar').innerHTML='<div class="fg"><span>Outlet</span><div class="fc">'+`<button data-fkat="1" class="${S.kat?'on':''}">${S.kat?esc(S.kat.split(',').join(', ')):'Semua kategori'} ▾</button>`+(S.kat?c(false,'fk','','✕'):'')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
   $('pg').innerHTML=`${f(r.length)} outlet`;
 }
 function rTren(rs){
@@ -871,14 +871,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gres button');i
   if(!e.target.closest('.gsearch'))$('gres').hidden=true});
 
 function render(){
-  document.querySelectorAll('#prod button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.prod));
+  const TT=S.tot&&S.tab==='out';$('ptot').hidden=S.tab!=='out';document.body.classList.toggle('tab-out',S.tab==='out');
+  document.querySelectorAll('#prod button').forEach(b=>b.classList.toggle('on',TT?b.dataset.v==='T':b.dataset.v===S.prod));
   const dop=(L,v)=>L.map(d=>`<option value="${d}"${d===v?' selected':''}>${d} ${bln('Nov')} (${dn(d).slice(0,3)})</option>`).join('');
   $('fa').innerHTML=dop(optA().filter(x=>x<=rb()),ra());$('fb').innerHTML=dop(optB(),rb());
   [['belum',`Belum order ${bln('Nov')} (${bln('Okt')} ada)`],['turun',`Turun vs ${bln('Okt')}`],['naik',`Naik vs ${bln('Okt')}`],['nol',`Nol 3 bulan (${bln('Sep')}–${bln('Nov')})`]].forEach(([v,t])=>{const o=document.querySelector('#st option[value='+v+']');if(o)o.textContent=t});const o6=document.querySelector('#st option[value=d6]');if(o6){o6.textContent=`Order tanggal ${rb()} ${bln('Nov')}`;o6.disabled=!hasD();if(!hasD()&&S.st==='d6')S.st='all'}
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+S.tab));
   $('sub').textContent=`${NG()?'NGRS TRX':S.prod} · data ${per(bln('Nov'))} 2026${NG()?' (NGRS cutoff '+CN.join(', ')+` ${bln('Nov')})`:''} · MoM ${per(bln('Nov'))} vs ${per(bln('Okt'))}`;
-  {const w=$('pvw');w.style.display=PVK[S.prod]?'':'none';if(PVK[S.prod])$('pvar').innerHTML=[['','Semua'],['R',S.prod==='PV'?'Reguler':'Simpati'],['B','By.U']].map(([v,t])=>`<button data-v="${v}" class="${VAR()===v?'on':''}">${t}</button>`).join('')}
+  {const w=$('pvw');w.style.display=PVK[S.prod]?'':'none';if(TT)w.style.display='none';if(PVK[S.prod])$('pvar').innerHTML=[['','Semua'],['R',S.prod==='PV'?'Reguler':'Simpati'],['B','By.U']].map(([v,t])=>`<button data-v="${v}" class="${VAR()===v?'on':''}">${t}</button>`).join('')}
+  if(TT)$('sub').textContent=$('sub').textContent.replace(/^(PV|SA)/,'Total PV+SA');
   if(VAR()&&!varOK()&&FU()){$('sub').textContent+=' · varian: data Fundamental s/d '+FU().c+' belum cocok dengan cutoff, ditampilkan total'}
   fillSel();const rs=rows();
   rRing(rs);$('p-kec').innerHTML=grpTable(rs,'kec','Kecamatan')+redeemCard();$('p-sf').innerHTML=rankCard(rs)+``+grpTable(rs.map(r=>r.kat==='Top 20'?Object.assign({},r,{sf:T20}):r),'sf','SF (pemilik outlet)');rOut(rs);rTren(rs);rPet();rTem(rs);if(S.tab==='kunj')rKunj();if(S.tab==='tj')rTj(rs);countUp();
@@ -886,7 +888,7 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(b&&b.parentElement.id==='pvar'){S.pvar=b.dataset.v;render();return}
-  if(b&&b.parentElement.id==='prod'){const v=b.dataset.v;S.prod=v;S.page=0;S.open=null;render();return}
+  if(b&&b.parentElement.id==='prod'){let v=b.dataset.v;S.tot=0;if(v==='T'){v='PV';S.tot=1;S.pvar=''}S.prod=v;S.page=0;S.open=null;render();return}
   if(b&&b.parentElement.id==='tabs'){S.tab=b.dataset.t;try{localStorage.setItem('vfbbt_tab',S.tab)}catch(e){};render();window.scrollTo(0,0);return}
   const th=e.target.closest('th.s');if(th){const k=th.dataset.s;if(S.sk===k)S.sd*=-1;else{S.sk=k;S.sd=['id','nm','rs','kec','sf','pjp'].includes(k)?1:(k==='gap'||k==='mom'?1:-1)}S.page=0;render();return}
   const tr=e.target.closest('tr.cl');
@@ -951,7 +953,7 @@ $('fsbtn').onclick=async()=>{try{if(document.fullscreenElement){await document.e
 document.addEventListener('fullscreenchange',fsSync);
 $('wabtn').onclick=()=>showText(waText());$('wacopy').onclick=copyText;$('waclose').onclick=()=>$('wamodal').classList.remove('open');$('wamodal').onclick=e=>{if(e.target.id==='wamodal')$('wamodal').classList.remove('open')};
 $('ftog').onclick=()=>$('frow').classList.toggle('open');
-document.addEventListener('click',e=>{const g2=e.target.closest('#obar [data-fg2]');if(g2){const v=g2.dataset.fg2;S.page=0;if(v==='T'){if(S.prod!=='PV')document.querySelector('#prod [data-v="PV"]').click();S.tot=1;render()}else{S.tot=0;if(S.prod===v)render();else document.querySelector('#prod [data-v="'+v+'"]').click()}return}if(e.target.closest('#prod button'))S.tot=0;if(e.target.closest('#obar [data-fkat]')&&window.pilihCentang){pilihCentang({judul:'Kategori outlet',opsi:['Top 20','Top 100','OSAKA','OSB','Reguler'].map(k=>[k,k]),dipilih:(S.kat||'').split(','),ok:L=>{S.kat=L.join(',');S.page=0;render()}});return}const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined){const v=b.dataset.fk;if(!v)S.kat='';else{const L=S.kat?S.kat.split(','):[];const i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);S.kat=L.join(',')}}else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
+document.addEventListener('click',e=>{if(e.target.closest('#obar [data-fkat]')&&window.pilihCentang){pilihCentang({judul:'Kategori outlet',opsi:['Top 20','Top 100','OSAKA','OSB','Reguler'].map(k=>[k,k]),dipilih:(S.kat||'').split(','),ok:L=>{S.kat=L.join(',');S.page=0;render()}});return}const b=e.target.closest('#obar [data-fk],#obar [data-fo]');if(!b)return;if(b.dataset.fk!==undefined){const v=b.dataset.fk;if(!v)S.kat='';else{const L=S.kat?S.kat.split(','):[];const i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);S.kat=L.join(',')}}else{const o=b.dataset.fo;S.sk=o==='def'?'gap':'n';S.sd=o==='max'?-1:1}S.page=0;render()});
 window.eksporSemua=()=>{const K=['kec','sf','kat','pjp','q','st','gab','eks','pvar','tot'],o={};K.forEach(k=>o[k]=S[k]);const ot=S.tab==='out';if(!ot&&K.slice(0,6).every(k=>!S[k]||S[k]==='all'))return null;K.slice(0,6).forEach(k=>S[k]=k==='st'?'all':'');if(ot){S.eks=1;S.tot=0;S.pvar='';if(S.prod==='PV'||S.prod==='SA')S.gab=1}$('q').value='';$('st').value='all';render();return()=>{Object.assign(S,o);$('q').value=S.q;$('st').value=S.st;render()}};
 $('reset').onclick=()=>{S.kec=S.sf=S.kat=S.pjp='';S.sk='gap';S.sd=1;S.q='';$('q').value='';S.st='all';$('st').value='all';S.page=0;render()};
 const rq=dbn(()=>{S.page=0;if(S.tab==='out')rOut(rows());else render()},350);// ketik: cukup gambar ulang daftar outlet, supaya keyboard HP tidak macet
