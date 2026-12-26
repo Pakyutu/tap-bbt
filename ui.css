@@ -351,3 +351,6 @@ html body details:not([open])>:not(summary){display:none!important}
 /* Tabel Outlet DIGIPOS di laptop: tanpa kolom beku supaya scroll tidak berkedip */
 @media (min-width:1200px){html body #owrap td.fz1,html body #owrap td.fz2{position:static}}
 html body #owrap.card{backdrop-filter:none!important}
+/* Header/menu selalu di atas judul tabel yang nempel */
+html body .top{z-index:20}
+html body .tabbar{z-index:19}
