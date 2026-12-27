@@ -41,13 +41,13 @@
       st:[['all','Semua',x=>true],['ok','≥ 100%',x=>x[2]>0&&x[5]>=x[2]],['md','50–99%',x=>{const p=pc(x[5],x[2]);return p>=50&&p<100}],['lo','< 50%',x=>pc(x[5],x[2])<50]],
       so:[['trx','Trx',x=>x[5],-1],['pct','%',x=>x[2]?x[5]/x[2]:0,1],['tgt','Target',x=>x[2],-1],['rev','Rev',x=>x[6],-1]]},
     pso:{ik:'🎯',nm:'Program SO',src:'Program SO Sumbagteng',sub:'Scan stok di outlet (sell-out). SSGJ = outlet di site SSGJ.',
-      cols:[['Stock',x=>nf(x[0])],['Stok >5',x=>nf(x[1]),{hm:1}],['Scan',x=>`<b>${nf(x[2])}</b>`],['Bintang',x=>nf(x[4]),{hm:1}],['SSGJ',x=>x[5]?'✓':'–',{hm:1}]],
+      cols:[['Stock',x=>nf(x[0])],['Scan',x=>`<b>${nf(x[2])}</b>`],['Bintang',x=>nf(x[4]),{hm:1}],['SSGJ',x=>x[5]?'✓':'–',{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.st+=x[0],a.s5+=x[1],a.sc+=x[2],a.oa+=x[3]>0?1:0,a.b+=x[4],a.g+=x[5],a.go+=x[5]&&x[3]>0?1:0,a),{st:0,s5:0,sc:0,oa:0,b:0,g:0,go:0});
-        return [['Outlet',nf(L.length),`${nf(s.g)} SSGJ`],['Outlet scan',nf(s.oa),`${pc(s.oa,L.length)}% dari outlet · SSGJ ${nf(s.go)}/${nf(s.g)}`],['Scan',nf(s.sc),`stok ${nf(s.st)} · >5: ${nf(s.s5)}`],['Bintang',nf(s.b),'total program']]},
+        return [['Outlet',nf(L.length),`${nf(s.g)} SSGJ`],['Outlet scan',nf(s.oa),`${pc(s.oa,L.length)}% dari outlet · SSGJ ${nf(s.go)}/${nf(s.g)}`],['Scan',nf(s.sc),`stok ${nf(s.st)}`],['Bintang',nf(s.b),'total program']]},
       sf:[['Outlet',a=>a.length],['SSGJ',a=>a.filter(x=>x[5]).length],['Scan outlet',a=>a.filter(x=>x[3]>0).length],['Scan',a=>nf(a.reduce((s,x)=>s+x[2],0))],['Stock',a=>nf(a.reduce((s,x)=>s+x[0],0)),{hm:1}]],
       sfk:a=>a.reduce((s,x)=>s+x[2],0),
-      st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)],['s5','Stok >5',x=>x[1]>0]],
-      so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['s5','Stok >5',x=>x[1],-1],['bin','Bintang',x=>x[4],-1]]},
+      st:[['all','Semua',x=>true],['ssgj','SSGJ',x=>x[5]],['sc','Sudah scan',x=>x[3]>0],['bl','Belum scan',x=>!(x[3]>0)]],
+      so:[['scan','Scan',x=>x[2],-1],['stok','Stock',x=>x[0],-1],['bin','Bintang',x=>x[4],-1]]},
     obr:{ik:'📶',nm:'OBOR Hot Promo',src:'OBOR – Outlet Broadband fOcus Hot pRomo',sub:'Trx Hot Promo bulan ini dibanding baseline (rata-rata Jul–Okt).',
       cols:[['Baseline',x=>nf(x[0])],['Ach',x=>`<b>${nf(x[1])}</b>`],['%',x=>{const p=pc(x[1],x[0]);return `<span class="${pcl(p)}">${p}%</span>`}],['Rev',x=>rp(x[2]),{hm:1}],['Est cashback',x=>rp(x[5]),{hm:1}]],
       kpi:L=>{const s=L.reduce((a,x)=>(a.b+=x[0],a.a+=x[1],a.r+=x[2],a.oa+=x[3]>0?1:0,a.k+=x[4]>0?1:0,a.e+=x[5],a.c+=x[0]>0&&x[1]>=x[0]?1:0,a),{b:0,a:0,r:0,oa:0,k:0,e:0,c:0});const p=pc(s.a,s.b);
@@ -121,22 +121,23 @@
     const [,,kf,dd]=p.so.find(x=>x[0]===s.srt)||p.so[0],dir=st.ord==='max'?-1:st.ord==='min'?1:dd;
     const LA=QL.filter(o=>flt(v(o.id))).sort((a,b)=>dir*(kf(v(a.id))-kf(v(b.id)))||String(a.nm).localeCompare(String(b.nm),'id'));
     const LL=LA.slice(0,s.lim);
-    const ol=LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${es(o.nm)}</b><br><span class="mu" style="font-size:11px">${p.lbl?`<b>${p.lbl(v(o.id))}</b> · `:''}${p.cols.filter(c=>c[2]&&c[2].hm).map(c=>`<span class="hq-m">${c[0]} ${c[1](v(o.id))} · </span>`).join('')}${o.id} · ${es(tc(o.sf).split(' ')[0])} · ${es(o.kec||'')}</span></td>${p.cols.map(c=>`<td${hm(c)}>${c[1](v(o.id))}</td>`).join('')}</tr>`).join('');
-    const ch=p.st.map(([m,l])=>`<button data-hqm="${k}:${m}" class="${s.mode===m?'on':''}">${l} <span class="mu">${nf(cnt[m])}</span></button>`).join('');
-    const sc=p.so.map(([m,l])=>`<button data-hqs="${k}:${m}" class="${s.srt===m?'on':''}">${l}</button>`).join('');
+    const ol=LL.map((o,i)=>`<tr><td class="mu no">${i+1}</td><td class="l nm"><b>${es(o.nm)}</b><br><span class="mu" style="font-size:11px">${p.lbl?`<b>${p.lbl(v(o.id))}</b> · `:''}${es(tc(o.sf).split(' ')[0])} · ${es(o.kec||'')} · ${o.id}</span></td>${p.cols.map(c=>`<td${hm(c)} data-l="${es(c[0])}">${c[1](v(o.id))}</td>`).join('')}</tr>`).join('');
+    const ch=p.st.map(([m,l])=>`<option value="${m}"${s.mode===m?' selected':''}>${l} (${nf(cnt[m])})</option>`).join('');
+    const sc=p.so.map(([m,l])=>`<option value="${m}"${s.srt===m?' selected':''}>${l}</option>`).join('');
     return `<div class="card"><h3>${p.ik} ${es(p.nm)}</h3>${d.d?`<div class="sub">Data s/d ${es(d.d)}</div>`:''}
       ${L.length?`<div class="kpi kc" style="margin-top:10px">${kp}</div>`:`<div class="sub" style="margin-top:10px">Tidak ada outlet peserta untuk filter ini.</div>`}</div>
       ${L.length?`<div class="card tw bi-c" style="margin-top:12px"><h3>Per SF</h3><table class="bi-t"><tr><th class="l">SF</th>${p.sf.map(c=>`<th${hm(c)}>${c[0]}</th>`).join('')}</tr>${sfr}${tot}</table></div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet</h3>
       <input id="hq-q" data-k="${k}" class="bi-q" type="search" placeholder="Cari nama / ID / kecamatan / SF" value="${es(s.q)}" autocomplete="off">
-      <div class="bi-ch">${ch}</div><div class="bi-ch bi-s"><span class="mu">Urutkan</span>${sc}</div>
+      <div class="hq-f"><label>Tampilkan<select data-hqm="${k}">${ch}</select></label><label>Urutkan<select data-hqs="${k}">${sc}</select></label></div>
       <div class="sub">${nf(LA.length)} outlet${LA.length>LL.length?` · tampil ${nf(LL.length)}`:''}</div>
-      <table class="bi-t"><tr><th>#</th><th class="l">Outlet</th>${p.cols.map(c=>`<th${hm(c)}>${c[0]}</th>`).join('')}</tr>${ol||`<tr><td colspan="${p.cols.length+2}" class="mu" style="text-align:center;padding:14px">Tidak ada outlet yang cocok</td></tr>`}</table>
+      <table class="bi-t mcard olk" style="--n:${p.cols.length>4?3:p.cols.length}"><tr class="mh"><th>#</th><th class="l">Outlet</th>${p.cols.map(c=>`<th${hm(c)}>${c[0]}</th>`).join('')}</tr>${ol||`<tr><td colspan="${p.cols.length+2}" class="mu" style="text-align:center;padding:14px">Tidak ada outlet yang cocok</td></tr>`}</table>
       ${LA.length>LL.length?`<div class="bi-ch" style="justify-content:center"><button data-hql="${k}:100">Tampilkan 100 lagi</button><button data-hql="${k}:all">Tampilkan semua (${nf(LA.length)})</button></div>`:''}</div>`:''}`;
   }
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-hqm],[data-hqs],[data-hql]');if(!b)return;
-    const [k,m]=(b.dataset.hqm||b.dataset.hqs||b.dataset.hql).split(':'),s=S[k];if(!s)return;
-    if(b.dataset.hqm)s.mode=m,s.lim=100;else if(b.dataset.hqs)s.srt=m;else s.lim=m==='all'?1e9:s.lim+100;draw()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-hql]');if(!b)return;
+    const [k,m]=b.dataset.hql.split(':'),s=S[k];if(!s)return;
+    s.lim=m==='all'?1e9:s.lim+100;draw()});
+  document.addEventListener('change',e=>{const d=e.target.dataset||{},k=d.hqm||d.hqs,s=k&&S[k];if(!s)return;if(d.hqm)s.mode=e.target.value,s.lim=100;else s.srt=e.target.value;draw()});
   let qt;document.addEventListener('input',e=>{if(e.target.id!=='hq-q')return;const s=S[e.target.dataset.k];if(!s)return;s.q=e.target.value;s.lim=100;clearTimeout(qt);
     qt=setTimeout(()=>{const p=e.target.selectionStart;draw();const n=document.getElementById('hq-q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},200)});
   try{if(PG[st.tab])draw()}catch(e){}
