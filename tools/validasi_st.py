@@ -2,7 +2,7 @@
 """SURYA > Validasi ST -> validasi/<tanggal>.json + validasi/index.json (menu Validasi ST).
 Pakai: python3 tools/validasi_st.py [--menit 20] | --status
 SURYA lambat, jadi diisi bertahap dalam batas menit: ringkasan per outlet dulu (tanggal terbaru),
-baru nomor SN: tidak cocok (tab progress, kunci sn) dan cocok (tab approve, kunci ok). 3 hari terakhir disegarkan ulang. Hanya TAP Rohil.
+baru nomor SN outlet yang tidak cocok. 3 hari terakhir disegarkan ulang. Hanya TAP Rohil.
 --status = perbarui item 'Validasi ST' di status.json dari index.json."""
 import sys,os,re,json,time,datetime
 from concurrent.futures import ThreadPoolExecutor
@@ -48,10 +48,10 @@ def ringkasan(s,tgl):
         hal+=1
     raise R.Gagal(f'halaman {tgl} terlalu banyak')
 
-def sn_outlet(s,tgl,idn,tab='progress'):
+def sn_outlet(s,tgl,idn):
     out=[];hal=1
     while hal<=30:
-        j=R.get(s,f'{URL}/outlet-serials?date={tgl}&tab={tab}&id_outlet={idn}&page={hal}',headers={'Accept':'application/json'}).json()
+        j=R.get(s,f'{URL}/outlet-serials?date={tgl}&tab=progress&id_outlet={idn}&page={hal}',headers={'Accept':'application/json'}).json()
         out+=[[x['start'],x['end'],int(x['qty']),x.get('denom') or '',1 if x.get('coverage')=='ST' else 0] for x in j['rows']]
         if not j.get('has_more'):return out
         hal+=1
@@ -93,29 +93,22 @@ def isi(s,hari_ini,batas):
         if lama is None or (i<4 and time.time()-lama.get('t',0)>3*3600):
             try:rows=ringkasan(s,tgl)
             except Exception as e:print('ringkasan',tgl,'gagal:',e);galat+=1;continue
-            sn={};ok={}
+            sn={}
             if lama:
                 q={r[1]:r[6:10] for r in lama['rows']}
                 if lama['rows'] and not rows:print('lewati',tgl,': SURYA kosong, data lama dipertahankan');continue
                 sn={r[1]:lama['sn'][r[1]] for r in rows if r[1] in lama['sn'] and q.get(r[1])==r[6:10]}
-                ok={r[1]:lama['ok'][r[1]] for r in rows if r[1] in lama.get('ok',{}) and q.get(r[1])==r[6:10]}
-            lama={'t':int(time.time()),'cek':datetime.datetime.now(WIB).strftime('%Y-%m-%d %H:%M'),'rows':rows,'sn':sn,'ok':ok}
+            lama={'t':int(time.time()),'cek':datetime.datetime.now(WIB).strftime('%Y-%m-%d %H:%M'),'rows':rows,'sn':sn}
             simpan(p,lama);n_tgl+=1
-        lama.setdefault('ok',{})
-        antre=[('sn',r[1],r[8]+r[9]) for r in lama['rows'] if r[8]+r[9] and r[1] not in lama['sn']]
-        antre+=[('ok',r[1],r[7]) for r in lama['rows'] if r[7] and r[1] not in lama['ok']]
-        def satu(a):
-            k,idn,qty=a
-            if time.time()>batas:return a,None
-            try:
-                v=sn_outlet(s,tgl,idn,'approve' if k=='ok' else 'progress')
-                if k=='ok' and sum(x[2] for x in v)!=qty:print('SN cocok',tgl,idn,'jumlah',sum(x[2] for x in v),'ringkasan',qty)
-                return a,v
-            except Exception as e:print('SN',tgl,idn,'gagal:',str(e)[:100]);return a,False
+        antre=[r[1] for r in lama['rows'] if r[8]+r[9] and r[1] not in lama['sn']]
+        def satu(idn):
+            if time.time()>batas:return idn,None
+            try:return idn,sn_outlet(s,tgl,idn)
+            except Exception as e:print('SN',tgl,idn,'gagal:',str(e)[:100]);return idn,False
         with ThreadPoolExecutor(2) as ex:  # 2 sekaligus saja, server SURYA lambat
-            for (k,idn,_),v in ex.map(satu,antre):
+            for idn,v in ex.map(satu,antre):
                 if v is False:galat+=1
-                elif v is not None:lama[k][idn]=v;n_sn+=1
+                elif v is not None:lama['sn'][idn]=v;n_sn+=1
         if antre:simpan(p,lama)
     return n_tgl,n_sn,galat
 
