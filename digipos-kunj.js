@@ -24,17 +24,17 @@
     Object.values(by).forEach(a=>a.sort((x,y)=>y.t.length-x.t.length||x.o.nm.localeCompare(y.o.nm)));return by}
   function waText(sf,a){const dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
     const L=a.filter(r=>r.t.length).map((r,i)=>`${i+1}. ${r.o.nm} (${r.o.id})${(D.U||{})[r.o.id]?' · '+D.U[r.o.id]:''}\n   ${r.t.map(x=>x[0]).join(', ')}`);
-    return `*Kunjungan ${hari}, ${dt}*\nSF: ${tc(sf)}\nOutlet PJP hari ini: ${a.length} · perlu dikejar: ${L.length}\n\n${L.join('\n')}${L.length?'':'Semua outlet sudah aman 👍'}\n\nSemangat! 💪`}
+    return `*Kunjungan ${hari}, ${dt}*\nSF: ${tc(sf)}\nOutlet PJP hari ini: ${a.length} · perlu ditindaklanjuti: ${L.length}\n\n${L.join('\n')}${L.length?'':'Semua outlet sudah aman 👍'}\n\nSemangat! 💪`}
   R.hari1=function(){const by=data(),sfs=Object.keys(by).sort(),all=Object.values(by).flat(),need=all.filter(r=>r.t.length);
     const cnt=k=>all.filter(r=>r.t.some(x=>x[0].startsWith(k))).length;
     const allSF=[...new Set(O.map(o=>o.sf))].sort();
     let h=`<div class="kj-top"><select id="kjh">${HR.slice(1).map(d=>`<option${d===hari?' selected':''}>${d}</option>`).join('')}</select><select id="kjs"><option value="">Semua SF</option>${allSF.map(s=>`<option value="${es(s)}"${s===ksf?' selected':''}>${es(s)}</option>`).join('')}</select></div>
-      <div class="sub">${hari} · ${all.length} outlet · <b>${need.length}</b> perlu dikejar</div>
+      <div class="sub">${hari} · ${all.length} outlet · <b>${need.length}</b> perlu ditindaklanjuti</div>
       <div class="kj-sum"><span>VF Reg belum OA: <b>${cnt('VF Reg')}</b></span><span>VF By.U belum OA: <b>${cnt('VF By.U')}</b></span><span>SA Simpati belum OA: <b>${cnt('SA Simpati')}</b></span><span>SA By.U belum OA: <b>${cnt('SA By.U')}</b></span><span>Belum Klik Misi Reg: <b>${cnt('Klik Misi Reg')}</b></span><span>Belum Klik Misi By.U: <b>${cnt('Klik Misi By.U')}</b></span><span>CVM Nov 0: <b>${cnt('CVM Nov 0')}</b></span></div>`;
     if(!sfs.length)h+='<div class="card" style="margin-top:12px">Tidak ada outlet PJP di hari ini untuk filter yang dipilih.</div>';
     sfs.forEach((sf,ix)=>{const a=by[sf],n=a.filter(r=>r.t.length).length;
-      h+=`<div class="card kj-sf"><h3><span>${es(tc(sf))} <span class="mu" style="font-weight:400;font-size:13px">· ${a.length} outlet · ${n} dikejar</span></span><span><button class="kj-btn cp" data-kc="${ix}">Salin</button> <button class="kj-btn" data-kw="${ix}">Kirim WA</button></span></h3>
-      ${a.map(r=>`<div class="kj-o"><b>${es(r.o.nm)}</b> <span class="m">${r.o.id} · ${es(r.o.kec)}${(D.U||{})[r.o.id]?' · <span class="un" data-un="'+es(D.U[r.o.id])+'">👤 '+es(D.U[r.o.id])+' ⧉</span>':''}</span>${r.t.length?`<div class="kj-t">${r.t.map(x=>`<span class="${x[1]}">${es(x[0])}</span>`).join('')}</div>`:'<div class="kj-ok">✓ aman semua</div>'}</div>`).join('')}</div>`});
+      h+=`<div class="card kj-sf"><h3><span>${es(tc(sf))} <span class="mu" style="font-weight:400;font-size:13px">· ${a.length} outlet · ${n} prioritas</span></span><span><button class="kj-btn cp" data-kc="${ix}">Salin</button> <button class="kj-btn" data-kw="${ix}">Kirim WA</button></span></h3>
+      ${a.map(r=>`<div class="kj-o"><b>${es(r.o.nm)}</b> <span class="m">${r.o.id} · ${es(r.o.kec)}${(D.U||{})[r.o.id]?' · <span class="un" data-un="'+es(D.U[r.o.id])+'">👤 '+es(D.U[r.o.id])+' ⧉</span>':''}</span>${r.t.length?`<div class="kj-t">${r.t.map(x=>`<span class="${x[1]}">${es(x[0])}</span>`).join('')}</div>`:'<div class="kj-ok">✓ Tercapai semua</div>'}</div>`).join('')}</div>`});
     R.hari1._sfs=sfs;R.hari1._by=by;return h};
   document.addEventListener('change',e=>{if(e.target.id==='kjh'){hari=e.target.value;draw()}if(e.target.id==='kjs'){ksf=e.target.value;draw()}});
   document.addEventListener('click',async e=>{const w=e.target.closest('[data-kw]'),c=e.target.closest('[data-kc]');if(!w&&!c)return;const i=+(w||c).dataset[w?'kw':'kc'],sf=R.hari1._sfs[i],txt=waText(sf,R.hari1._by[sf]);

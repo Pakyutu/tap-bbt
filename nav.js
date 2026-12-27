@@ -360,6 +360,8 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  var RESMI={"outlet perlu didorong":"Perlu tindak lanjut","outlet potensi didorong":"Prioritas tindak lanjut","perlu didorong SF":"Perlu tindak lanjut SF",
   "kalau semua yang belum klik ikut & tembus":"Estimasi jika semua ikut dan capai target","ikut Dealing Misi":"Peserta Dealing Misi","pcs ke target":"Sisa menuju target (pcs)"};
  function hias(){
+  [].forEach.call(document.querySelectorAll(".card h3"),function(h){if(h.textContent==="Siapa yang menggerakkan TAP tiap bulan")h.textContent="Kontribusi petugas per bulan"});
+  [].forEach.call(document.querySelectorAll(".card .sub,.card p,.card li,.card div"),function(e){var n=e.lastChild;if(n&&n.nodeType===3&&n.data.indexOf("Yang kurang ada di tangan SF")>=0)n.data=n.data.replace("Yang kurang ada di tangan SF, lihat","Kekurangan ada pada stok SF, lihat")});
   [].forEach.call(document.querySelectorAll(".kpi>.k>.s"),function(s){var r=RESMI[s.textContent];if(r)s.textContent=r});
   [].forEach.call(document.querySelectorAll(".kpi>.k:not(.kx)"),function(k){
    var t=k.querySelector(".t"),v=k.querySelector(".v");if(!t||!v)return;
@@ -370,6 +372,24 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
    if(m){var b=document.createElement("i");b.className="kb";b.innerHTML='<i style="width:'+Math.min(100,parseFloat(m[2].replace(",",".")))+'%"></i>';k.appendChild(b)}
   });
  }
- var tunggu=0;new MutationObserver(function(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias()})}).observe(document.body,{childList:true,subtree:true});
- rapikan();hias();
+ // Teks kartu/judul tetap satu baris: huruf dikecilkan seperlunya, kartu dilebarkan bila masih tidak muat
+ function pas(){
+  [].forEach.call(document.querySelectorAll(".kpi>*"),function(c){c.style.gridColumn=""});
+  var E=[].slice.call(document.querySelectorAll(".kpi>.k>.t,.kpi>.k>.v,.kpi>.k>.s:not(.cmp),.seg button,.card h3"));
+  E.forEach(function(e){e.style.fontSize="";e.style.whiteSpace="nowrap";if(e.parentNode.classList.contains("k"))e.parentNode.style.gridColumn=""});
+  function lebih(e){return e.clientWidth&&e.scrollWidth>e.clientWidth+1}
+  function kecil(e){e.style.fontSize="";var f=parseFloat(getComputedStyle(e).fontSize),m=Math.max(9.5,f*.74);while(lebih(e)&&f>m){f-=.5;e.style.fontSize=f+"px"}return!lebih(e)}
+  E.forEach(function(e){if(!lebih(e)||kecil(e))return;var k=e.parentNode;
+   if(k.classList.contains("k")){k.style.gridColumn="1/-1";[].forEach.call(k.children,function(c){if(E.indexOf(c)>=0)kecil(c)})}
+   if(lebih(e))e.style.whiteSpace=""});
+  // kartu yang sendirian di barisnya (HP) dilebarkan agar tidak ada ruang kosong
+  if(innerWidth<900)[].forEach.call(document.querySelectorAll(".kpi"),function(g){var K=[].filter.call(g.children,function(c){return c.offsetWidth});
+   K.forEach(function(c){if(c.offsetWidth<g.clientWidth*.7&&!K.some(function(d){return d!==c&&Math.abs(d.offsetTop-c.offsetTop)<8}))c.style.gridColumn="1/-1"})});
+ }
+ var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();pas()})}
+ new MutationObserver(jalan).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(jalan).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-theme"]});
+ window.addEventListener("resize",jalan);document.addEventListener("click",function(){setTimeout(jalan,0)});
+ if(document.fonts)document.fonts.ready.then(jalan);
+ rapikan();hias();pas();
 })();
