@@ -29,9 +29,10 @@ const sfNama=r=>r[5]+($("ft").value==="ALL"?" ("+r[4]+")":"");
 const perSF=a=>{const m={};a.forEach(r=>(m[sfNama(r)]=m[sfNama(r)]||[]).push(r));return Object.entries(m).sort((x,y)=>x[0].localeCompare(y[0]))};
 const namaO=r=>r[2]||r[1];
 function saring(){const s=$("fs").value,k=$("fk").value,q=$("q").value.trim().toLowerCase();
-  return diTap().filter(r=>(!s||sfNama(r)===s)&&(!k||(k==="non"?r[9]:k==="st"?r[8]:!r[8]&&!r[9]))&&(!q||(namaO(r)+" "+r[1]).toLowerCase().includes(q)||(D.sn[r[1]]||[]).some(x=>x[0].includes(q)||x[1].includes(q)||(/^\d{8,}$/.test(q)&&q.length===x[0].length&&q>=x[0]&&q<=x[1])))).sort((a,b)=>b[9]-a[9]||b[8]-a[8]||namaO(a).localeCompare(namaO(b)))}
-function isiSn(id){const a=D.sn[id];if(!a)return '<span class="mu">Nomor SN belum diambil robot.</span>';
-  return '<table><tr><th class="l">SN awal – akhir</th><th>Qty</th><th class="l">Status</th></tr>'+a.slice().sort((x,y)=>x[4]-y[4]).map(x=>`<tr><td class="l"><span class="cp">${x[0]}</span><br><span class="cp">${x[1]}</span><br><span class="mu">${esc(x[3])}${x[5]?" · "+tg(x[5]):""}</span></td><td>${f(x[2])}</td><td class="l ${x[4]?"":"non"}">${x[4]?"ST":"Non ST"}</td></tr>`).join("")+"</table>"}
+  return diTap().filter(r=>(!s||sfNama(r)===s)&&(!k||(k==="non"?r[9]:k==="st"?r[8]:!r[8]&&!r[9]))&&(!q||(namaO(r)+" "+r[1]).toLowerCase().includes(q)||semuaSn(r[1]).some(x=>x[0].includes(q)||x[1].includes(q)||(/^\d{8,}$/.test(q)&&q.length===x[0].length&&q>=x[0]&&q<=x[1])))).sort((a,b)=>b[9]-a[9]||b[8]-a[8]||namaO(a).localeCompare(namaO(b)))}
+const semuaSn=id=>(D.sn[id]||[]).concat(((D.ok||{})[id]||[]).map(x=>[x[0],x[1],x[2],x[3],2,x[5]]));
+function isiSn(id){const a=semuaSn(id);if(!a.length)return '<span class="mu">Nomor SN belum diambil robot.</span>';
+  return '<table><tr><th class="l">SN awal – akhir</th><th>Qty</th><th class="l">Status</th></tr>'+a.sort((x,y)=>x[4]-y[4]).map(x=>`<tr><td class="l"><span class="cp">${x[0]}</span><br><span class="cp">${x[1]}</span><br><span class="mu">${esc(x[3])}${x[5]?" · "+tg(x[5]):""}</span></td><td>${f(x[2])}</td><td class="l ${x[4]?"":"non"}">${["Non ST","ST beda","Cocok"][x[4]]}</td></tr>`).join("")+"</table>"}
 function gambarUlang(){$("tsn").textContent=SN?"Tutup SN":"Tampilkan SN";const semua=diTap(),sfs=perSF(semua).map(x=>x[0]),s=$("fs").value;
   $("fs").innerHTML='<option value="">Semua SF</option>'+sfs.map(n=>`<option>${esc(n)}</option>`).join("");$("fs").value=sfs.includes(s)?s:"";
   CUR=saring();const t=jml(CUR);
@@ -41,10 +42,11 @@ function gambarUlang(){$("tsn").textContent=SN?"Tutup SN":"Tampilkan SN";const s
 let TGL=[],URUT=0;const SIMPAN={};
 const rentang=()=>{let a=$("ftg").value,b=$("ftg2").value;if(a>b)[a,b]=[b,a];return [a,b]};
 const tRentang=()=>{const[a,b]=rentang();return a===b?tg(a):tg(a)+" s.d. "+tg(b)};
-function gabung(L,HARI){if(L.length===1)return L[0];const m={},sn={};
+function gabung(L,HARI){if(L.length===1)return L[0];const m={},sn={},ok={};
   L.forEach((d,n)=>{d.rows.forEach(r=>{const k=r[1]+"|"+r[4]+"|"+r[5],o=m[k];if(!o)m[k]=r.slice();else for(let i=6;i<10;i++)o[i]+=r[i]});
-    for(const id in d.sn)(sn[id]=sn[id]||[]).push(...d.sn[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]))});
-  return {rows:Object.values(m),sn,cek:L[L.length-1].cek}}
+    for(const id in d.sn)(sn[id]=sn[id]||[]).push(...d.sn[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]));
+    for(const id in d.ok||{})(ok[id]=ok[id]||[]).push(...d.ok[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]))});
+  return {rows:Object.values(m),sn,ok,cek:L[L.length-1].cek}}
 async function muat(){BUKA.clear();const no=++URUT,[a,b]=rentang(),hari=TGL.filter(d=>d>=a&&d<=b).sort();$("meta").textContent="Memuat data…";$("gb").disabled=$("gsf").disabled=true;
   let hasil,ket;
   try{const L=await Promise.all(hari.map(async d=>SIMPAN[d]||(SIMPAN[d]=await ambil("validasi/"+d+".json"))));hasil=gabung(L,hari);
