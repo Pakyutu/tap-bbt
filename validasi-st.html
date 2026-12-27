@@ -42,11 +42,10 @@ function gambarUlang(){$("tsn").textContent=SN?"Tutup SN":"Tampilkan SN";const s
 let TGL=[],URUT=0;const SIMPAN={};
 const rentang=()=>{let a=$("ftg").value,b=$("ftg2").value;if(a>b)[a,b]=[b,a];return [a,b]};
 const tRentang=()=>{const[a,b]=rentang();return a===b?tg(a):tg(a)+" s.d. "+tg(b)};
-function gabung(L,HARI){if(L.length===1)return L[0];const m={},sn={},ok={};
+function gabung(L,HARI){if(L.length===1)return L[0];const m={},sn={};
   L.forEach((d,n)=>{d.rows.forEach(r=>{const k=r[1]+"|"+r[4]+"|"+r[5],o=m[k];if(!o)m[k]=r.slice();else for(let i=6;i<10;i++)o[i]+=r[i]});
-    for(const id in d.sn)(sn[id]=sn[id]||[]).push(...d.sn[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]));
-    for(const id in d.ok||{})(ok[id]=ok[id]||[]).push(...d.ok[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]))});
-  return {rows:Object.values(m),sn,ok,cek:L[L.length-1].cek}}
+    for(const id in d.sn)(sn[id]=sn[id]||[]).push(...d.sn[id].map(x=>[x[0],x[1],x[2],x[3],x[4],HARI[n]]));});
+  return {rows:Object.values(m),sn,cek:L[L.length-1].cek}}
 async function muat(){BUKA.clear();const no=++URUT,[a,b]=rentang(),hari=TGL.filter(d=>d>=a&&d<=b).sort();$("meta").textContent="Memuat data…";$("gb").disabled=$("gsf").disabled=true;
   let hasil,ket;
   try{const L=await Promise.all(hari.map(async d=>SIMPAN[d]||(SIMPAN[d]=await ambil("validasi/"+d+".json"))));hasil=gabung(L,hari);
