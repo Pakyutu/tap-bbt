@@ -339,7 +339,7 @@ html[data-skin] body #bbtnav #bbttl{order:0!important}
 html body #bbthide{top:10px;right:10px;width:30px;height:30px}
 @media (min-width:900px){html body{padding-left:64px!important}}
 @media (max-width:899px){html body{padding-top:54px!important}html body #bbtshow{top:8px;transition:transform .2s}
-html.ngumpet body #bbtshow{transform:translateY(-90px)}html.ngumpet body #totop{transform:translateX(90px)}#totop{transition:transform .25s}}
+html.ngumpet body #bbtshow{transform:translateY(-90px)}html.ngumpet body #totop{transform:translateY(-150px)}#totop{transition:transform .25s}}
 @media print{html body #bbtshow{display:none!important}}
 html[data-skin] body #bbtnav{border-radius:0 18px 18px 0!important}
 /* Neo layar lebar: garis bawah header sejajar kartu, tidak menjorok */

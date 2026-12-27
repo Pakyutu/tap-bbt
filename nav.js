@@ -323,7 +323,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
 })();
 // Tombol ⬆ kembali ke atas: muncul setelah digulir jauh (semua halaman)
 (function(){function init(){var b=document.createElement("button");b.id="totop";b.type="button";b.textContent="⬆";b.setAttribute("aria-label","Kembali ke atas");
- b.style.cssText="position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--tx,#111);background:var(--card,#fff);color:var(--tx,#111);font:700 20px/1 system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);display:none;cursor:pointer";
+ b.style.cssText="position:fixed;left:10px;top:calc(58px + env(safe-area-inset-top,0px));z-index:40;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--tx,#111);background:var(--card,#fff);color:var(--tx,#111);font:700 20px/1 system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);display:none;cursor:pointer";
  b.onclick=function(){scrollTo({top:0,behavior:scrollY<6000?"smooth":"auto"})};document.body.appendChild(b);
  var on=false;addEventListener("scroll",function(){var v=scrollY>innerHeight*1.5;if(v!==on){on=v;b.style.display=v?"block":"none"}},{passive:true})}
  if(document.body)init();else addEventListener("DOMContentLoaded",init)})();

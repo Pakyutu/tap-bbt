@@ -2,7 +2,8 @@
 (function(){
   var OPEN={};
   var CFG=[
-    {sel:'#p-ring',on:function(){return true},fold:/^(Asal penjualan|Top 20 vs Reguler|Turun terbesar|Naik terbesar|Per hari kunjungan)/},
+    {sel:'#p-ring',on:function(){return true},fold:/./},
+    {sel:'#p-tj',on:function(){return true},fold:/^(Per SF|Daftar outlet)/},
     {sel:'#P',on:function(){try{return st.tab==='ring'}catch(e){return false}},fold:/^(Sebaran outlet|FR Biometric)/}
   ];
   function run(c){
