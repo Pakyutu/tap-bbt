@@ -441,3 +441,7 @@ html[data-skin="genz"] body .menu a.mc .ic svg{stroke:currentColor!important}
   html body #p-out>#owrap{margin-top:8px}
 }
 @media (max-width:899px){html body div.top h1 select#ftap{max-width:154px}html body div.top h1 select{padding-left:8px!important}}
+
+/* judul kartu tetap di tempat saat tabel digeser; garis bawah judul kolom rata */
+html body .tw>:is(h2,h3,h4,p,.mu,.sub){position:sticky;left:0;width:fit-content;max-width:calc(100vw - 48px)}
+html body .tw table tr:first-child>th:first-child{box-shadow:1px 0 0 var(--bd),0 1px 0 var(--bd)!important}
