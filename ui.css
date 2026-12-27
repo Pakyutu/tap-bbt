@@ -520,3 +520,4 @@ html[data-skin="w95"] body .kpi>.k.kx{border-radius:0}html[data-skin="w95"] body
 .kpi{grid-auto-flow:row dense}
 .tw th{white-space:nowrap}
 .kpi>.k.kx>.t{margin-right:34px}
+.kpi .v small.sat{font-size:.55em;font-weight:600;opacity:.75}
