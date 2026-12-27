@@ -96,7 +96,11 @@
     var selesai=function(){if(!akhir){akhir=true;el.textContent=asli}};setTimeout(selesai,900);
     requestAnimationFrame(function f(t){if(akhir)return;t0=t0||t;var p=Math.min(1,(t-t0)/600);if(p>=1)return selesai();el.textContent=Math.round(v*(1-Math.pow(1-p,3))).toLocaleString("id-ID");requestAnimationFrame(f)})})};
   masuk();setTimeout(hitung,60);
-  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-t],[data-g]"))masuk()},true);
+  var PILIH="[data-t],[data-g],.bi-ch button,.fbar button,.cg button,.seg button";
+  // lepas dulu kelasnya supaya animasi mulai ulang di klik berikutnya
+  var ulang=function(){if(diam)return;root.classList.remove("masuk");masuk()};
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(PILIH))ulang()},true);
+  document.addEventListener("change",function(e){if(e.target.tagName==="SELECT")ulang()},true);
  }catch(_){}
 
  /* ---------- FITUR ---------- */
