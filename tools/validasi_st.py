@@ -114,6 +114,7 @@ def isi(s,hari_ini,batas):
 
 def main(argv):
     if '--status' in argv:status();return 0
+    if R.libur_malam() and '--paksa' not in argv:print('libur 01.00-07.00 WIB');return 0
     menit=float(argv[argv.index('--menit')+1]) if '--menit' in argv else 20
     for k in range(3):  # gangguan sesaat diulang, seperti robot SURYA
         s=R.sesi()

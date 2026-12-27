@@ -240,7 +240,15 @@ def status(nama,d,c,label=None,jam=None):
     else:print('item status tidak ada:',nama)
     json.dump(S,open(p,'w'),ensure_ascii=False,indent=0)
 
+def libur_malam(jam=None):
+    """01.00-06.59 WIB server SURYA sering mati: robot diliburkan (--paksa untuk tetap jalan)."""
+    if jam is None:
+        import datetime as D
+        jam=(D.datetime.now(D.timezone.utc)+D.timedelta(hours=7)).hour
+    return 1<=jam<7
+
 def main(argv):
+    if libur_malam() and '--paksa' not in argv:print('libur 01.00-07.00 WIB, tidak menghubungi SURYA');return 0
     kering='--kering' in argv
     lg=argv[argv.index('--langkah')+1].split(',') if '--langkah' in argv else ['st','soh','gudang','mom','tren','detail','outlet','varian','stokoutlet']
     s=sesi()
