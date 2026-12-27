@@ -423,3 +423,21 @@ html[data-skin="w95"] body .kj-t .y{color:#6b4000!important}
 html[data-skin="w95"] body:has(.menu) .foot{color:#fff!important}
 html[data-skin="genz"] body .menu a.mc .ic{background:#0000001f!important;color:inherit!important}
 html[data-skin="genz"] body .menu a.mc .ic svg{stroke:currentColor!important}
+
+/* ===== HP: kepala halaman dan daftar outlet dipadatkan ===== */
+@media (max-width:899px){
+  html body:has(div.top h1){padding-top:4px!important}
+  html body div.top .w{padding-top:6px!important;padding-bottom:6px!important}
+  html body div.top h1{padding-left:48px;margin:0;min-height:44px;text-align:left}
+  html body #app .tabbar .tg{margin-top:6px!important}
+  html body #p-out.panel.on{display:flex!important;flex-wrap:wrap;column-gap:6px;padding-top:0!important}
+  html body #p-out>*{flex:1 0 100%;min-width:0}
+  html body #app .w:has(>#p-out.on){padding-top:4px!important}
+  html body #p-out>#orow.row{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px;margin:0}
+  html body #p-out>#orow.row>*{flex:1 1 0!important;width:0!important;min-width:0!important;margin:0}
+  html body #p-out>#obar{flex:0 0 auto;margin:6px 0 0}
+  html body #p-out>#msort{flex:1 1 150px;margin:6px 0 0}
+  html body #p-out>#obar .fg>span,html body #p-out>#msort>span{display:none!important}
+  html body #p-out>#owrap{margin-top:8px}
+}
+@media (max-width:899px){html body div.top h1 select#ftap{max-width:154px}html body div.top h1 select{padding-left:8px!important}}
