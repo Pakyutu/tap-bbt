@@ -360,6 +360,10 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  var RESMI={"outlet perlu didorong":"Perlu tindak lanjut","outlet potensi didorong":"Prioritas tindak lanjut","perlu didorong SF":"Perlu tindak lanjut SF",
   "kalau semua yang belum klik ikut & tembus":"Estimasi jika semua ikut dan capai target","ikut Dealing Misi":"Peserta Dealing Misi","pcs ke target":"Sisa menuju target (pcs)"};
  function hias(){
+  // satuan di belakang angka kartu: jumlah outlet -> "Outlet", total ST -> "pcs"
+  [].forEach.call(document.querySelectorAll(".kpi>.k>.v"),function(v){var t=v.parentNode.querySelector(".t");if(!t||v.children.length||!/^\d[\d.]*$/.test(v.textContent.trim()))return;
+   var n=t.textContent.trim(),u=/^(total )?st /i.test(n)?"pcs":/(^oa |outlet|klik misi$|^belum ada so|^potensi belum aktif|^sudah klik|^belum klik|^belum redeem|^peserta$|^sf )/i.test(n)&&!/^sf /i.test(n)&&!/pcs\)?$|target|rp/i.test(n.replace(/\(≥.*\)/,""))?"Outlet":"";
+   if(u){var e=document.createElement("small");e.className="sat";e.textContent=" "+u;v.appendChild(e)}});
   [].forEach.call(document.querySelectorAll(".card h3"),function(h){if(h.textContent==="Siapa yang menggerakkan TAP tiap bulan")h.textContent="Kontribusi petugas per bulan"});
   [].forEach.call(document.querySelectorAll(".card .sub,.card p,.card li,.card div"),function(e){var n=e.lastChild;if(n&&n.nodeType===3&&n.data.indexOf("Yang kurang ada di tangan SF")>=0)n.data=n.data.replace("Yang kurang ada di tangan SF, lihat","Kekurangan ada pada stok SF, lihat")});
   [].forEach.call(document.querySelectorAll(".kpi>.k>.s"),function(s){var r=RESMI[s.textContent];if(r)s.textContent=r});
