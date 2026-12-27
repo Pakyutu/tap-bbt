@@ -1,4 +1,11 @@
 // Tab "Biometrik": program Biometrik per outlet (CV.v[id][4] = [Okt full, Okt periode sama, Nov MTD], dari digipos-cvm.js) + FR Biometric Top 20 (D.FR).
+// Kartu ringkas bersama (Biometrik, Renewal By.U, NGRS): angka utama, lingkaran outlet aktif, lalu pembanding.
+window.heroK=function(o){
+  const f=v=>Math.round(v).toLocaleString('id-ID'),pr=o.n?Math.round(o.a/o.n*100):0;
+  return `<div class="hk"><div class="hk-a"><div><div class="hk-t">${o.judul}</div><div class="hk-v">${f(o.v)}</div><em class="${o.cl}">${o.pct}</em></div>
+  <div class="hk-o"><div class="hk-r" style="--p:${pr}"><b>${pr}%</b></div><div class="hk-t">${o.ket}</div><small>${f(o.a)} / ${f(o.n)}</small></div></div>
+  <div class="hk-b"><div><span>${o.lp}</span><b>${f(o.prev)}</b></div><div><span>Gap</span><b class="${o.gap<0?'dn':'up'}">${o.gap>0?'+':''}${f(o.gap)}</b></div><div><span>${o.lf}</span><b>${f(o.full)}</b></div></div></div>`;
+};
 (function(){
   if(typeof R==='undefined'||typeof CV==='undefined')return;
   const BI=CV.g.indexOf('Biometrik');if(BI<0)return;
@@ -34,10 +41,7 @@
     const ids=new Set(L.map(o=>o.id)),FR=((D.FR||{}).rows||[]).filter(r=>ids.has(r[0])||!L.length).sort((a,b)=>b[4]-a[4]);
     const fr=FR.map((r,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${es(r[1])}</b><br><span class="mu" style="font-size:11px">${r[0]} · ${es(tc(r[2]).split(' ')[0])} · ${es(tc(r[3]))}</span></td><td><b>${nf(r[4])}</b></td><td>${r[4]>0?'<span class="up">✓ Aktif</span>':'<span class="dn">Belum</span>'}</td></tr>`).join('');
     return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>🧬 Biometrik</h3>
-      <div class="kpi kc" style="margin-top:10px"><div class="k"><div class="t">Trx Nov (${es(lb())})</div><div class="v">${nf(T.nv)}</div><div class="s"><span class="${cl(p)}">${pf(p)}</span> vs ${nf(T.o)} Okt</div></div>
-      <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${nf(T.a)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.n)}</span></div><div class="s">punya trx biometrik</div></div>
-      <div class="k"><div class="t">Gap vs Okt</div><div class="v ${T.nv-T.o<0?'dn':'up'}">${T.nv-T.o>0?'+':''}${nf(T.nv-T.o)}</div><div class="s">periode sama</div></div>
-      <div class="k"><div class="t">Okt full</div><div class="v">${nf(T.of)}</div><div class="s">target pembanding bulan penuh</div></div></div></div>
+      ${heroK({judul:`Trx Nov (${es(lb())})`,v:T.nv,cl:cl(p),pct:pf(p),a:T.a,n:T.n,ket:'Outlet aktif Nov',lp:'Okt periode sama',prev:T.o,gap:T.nv-T.o,lf:'Okt full',full:T.of})}</div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Per SF</h3><table class="bi-t"><tr><th class="l">SF</th><th>Aktif</th><th>Okt</th><th>Nov</th><th>Gap</th><th>MoM</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${T.a}<span class="mu">/${T.n}</span></td><td>${nf(T.o)}</td><td>${nf(T.nv)}</td><td class="${T.nv-T.o<0?'dn':'up'}">${T.nv-T.o>0?'+':''}${nf(T.nv-T.o)}</td><td class="${cl(p)}">${pf(p)}</td></tr></table></div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet</h3>

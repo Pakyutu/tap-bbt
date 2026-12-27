@@ -26,10 +26,7 @@
     const sc=(k,l)=>`<button data-ngs="${k}" class="${srt===k?'on':''}">${l}</button>`;
     return `<div class="card"><h3>🧾 NGRS · ${es(TAP==='ALL'?'Cluster Rohil':'TAP '+TAPS[TAP])}</h3><div class="sub">Data s/d ${NGRS.c} ${CU}${p!=null&&p<-70?' · isi '+CU+' di SURYA belum lengkap':''}</div>
       <div class="bi-ch bi-s" style="margin-top:8px"><span class="mu">Outlet</span>${[['','Semua'],['pjp','PJP'],['non','Non PJP']].map(([k,l])=>`<button data-ngp="${k}" class="${pjp===k?'on':''}">${l}</button>`).join('')}</div>
-      <div class="kpi kc" style="margin-top:10px"><div class="k"><div class="t">TRX ${CU} (1–${NGRS.c})</div><div class="v">${nf(T.n)}</div><div class="s"><span class="${cl(p)}">${pf(p)}</span> vs ${nf(T.o)} ${PV}</div></div>
-      <div class="k"><div class="t">Outlet aktif ${CU}</div><div class="v">${nf(T.a)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.c)}</span></div><div class="s">ada transaksi</div></div>
-      <div class="k"><div class="t">Gap vs ${PV}</div><div class="v ${T.n-T.o<0?'dn':'up'}">${gp(T.n-T.o)}</div><div class="s">periode sama</div></div>
-      <div class="k"><div class="t">${PV} full</div><div class="v">${nf(T.f)}</div><div class="s">bulan penuh</div></div></div></div>
+      ${heroK({judul:`TRX ${CU} (1–${NGRS.c})`,v:T.n,cl:cl(p),pct:pf(p),a:T.a,n:T.c,ket:`Outlet aktif ${CU}`,lp:`${PV} periode sama`,prev:T.o,gap:T.n-T.o,lf:`${PV} full`,full:T.f})}</div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Per SF</h3><table class="bi-t"><tr><th class="l">SF</th><th>Outlet</th><th>${PV}</th><th>${CU}</th><th>Gap</th><th>MoM</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${nf(T.c)}</td><td>${nf(T.o)}</td><td>${nf(T.n)}</td><td class="${T.n-T.o<0?'dn':'up'}">${gp(T.n-T.o)}</td><td class="${cl(p)}">${pf(p)}</td></tr></table></div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet</h3>
