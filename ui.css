@@ -408,3 +408,18 @@ html[data-skin="genz"] body #bbtnav .it{color:#f4f4fb!important;background:none!
 html[data-skin="genz"] body #bbtnav .it.cur{background:#c6ff4a!important;color:#111!important}
 html[data-skin="genz"] body #bbtsh .pn{background:#14141d!important;color:#f4f4fb}
 html[data-skin="genz"] body #bbtshow,html[data-skin="genz"] body #totop,html[data-skin="genz"] body #bbthide{background:#232331!important;color:#fff!important;border:1px solid #454560!important;box-shadow:none!important}
+
+/* ===== warna yang nyaru dengan latar ===== */
+/* ikon sinyal di judul ikut warna tulisan */
+html body h1::before{background:linear-gradient(currentColor,currentColor) 0 100%/3px 40% no-repeat,linear-gradient(currentColor,currentColor) 5px 100%/3px 70% no-repeat,linear-gradient(currentColor,currentColor) 10px 100%/3px 100% no-repeat!important}
+/* kotak warna peta panas tetap ada di tampilan kartu HP */
+html body #app:not(.cap) table.mcard td.c{padding:4px 6px!important;border-radius:6px}
+html body #app:not(.cap) table.mcard td.c::before{color:inherit!important}
+html body .kj-btn:not(.cp){color:#06270f!important}
+html[data-skin="w95"] body .tg-p{color:#6b4000!important}
+html[data-skin="w95"] body .xs-st.k4{color:#045c30!important;background:#fff!important}
+html[data-skin="w95"] body .xs-st.k2{color:#6b4000!important;background:#fff!important}
+html[data-skin="w95"] body .kj-t .y{color:#6b4000!important}
+html[data-skin="w95"] body:has(.menu) .foot{color:#fff!important}
+html[data-skin="genz"] body .menu a.mc .ic{background:#0000001f!important;color:inherit!important}
+html[data-skin="genz"] body .menu a.mc .ic svg{stroke:currentColor!important}
