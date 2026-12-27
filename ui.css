@@ -458,3 +458,29 @@ html body .k .s.cmp .br b{font-size:13px;letter-spacing:0}
   html body .fbar .fg{margin-bottom:6px}
 }
 html body .kpi+.cg{margin-top:16px!important}
+
+/* kartu ringkas Biometrik / Renewal / NGRS */
+html body .hk{margin-top:10px;border:1px solid var(--bd);border-radius:18px;background:var(--card);overflow:hidden}
+html body .hk-a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px}
+html body .hk-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+html body .hk-v{font-size:38px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--tx)}
+html body .hk em{display:inline-block;font-style:normal;font-weight:800;font-size:12.5px;padding:2px 10px;border-radius:99px;background:#fff;border:1px solid #0002;margin-top:4px}
+html body .hk em.dn{color:#b00020}html body .hk em.up{color:#06662f}
+html body .hk-o{text-align:center;flex:none}
+html body .hk-r{width:86px;height:86px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),color-mix(in srgb,var(--mu) 25%,transparent) 0)}
+html body .hk-r b{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--tx);font-size:17px}
+html body .hk-o small{font-size:12px;color:var(--mu)}
+html body .hk-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--bd)}
+html body .hk-b>div{padding:9px 6px;text-align:center}
+html body .hk-b>div+div{border-left:1px solid var(--bd)}
+html body .hk-b span{display:block;font-size:10.5px;color:var(--mu)}
+html body .hk-b b{font-size:16px;font-variant-numeric:tabular-nums}
+html[data-skin="neo"] body .hk{border:2.5px solid #111;box-shadow:4px 4px 0 #111}
+html[data-skin="neo"] body .hk-a{background:#ffd23f}html[data-skin="neo"] body .hk-a :is(.hk-t,small){color:#111}
+html[data-skin="neo"] body .hk-r b{background:#ffd23f}
+html[data-skin="w95"] body .hk{border-radius:0;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080}
+html[data-skin="genz"] body .hk-a{background:linear-gradient(135deg,#7c3aed,#ec4899 55%,#fb923c)}
+html[data-skin="genz"] body .hk-a :is(.hk-t,.hk-v,small){color:#fff}
+html[data-skin="genz"] body .hk-r{background:conic-gradient(#c6ff4a calc(var(--p)*1%),#ffffff40 0)}
+html[data-skin="genz"] body .hk-r b{background:#8b2fc9;color:#fff}
+html[data-skin] body .hk .hk-r,html[data-skin] body .hk .hk-r b{border-radius:50%!important}

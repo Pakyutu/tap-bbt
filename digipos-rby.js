@@ -28,10 +28,7 @@
     const ol=LL.map((o,i)=>{const x=v(o.id),g=x[2]-x[1],m=mom(x[2],x[1]);return `<tr><td class="mu">${i+1}</td><td class="l"><b>${es(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${es(tc(o.sf).split(' ')[0])} · ${es(o.kec||'')}</span></td><td>${nf(x[0])}</td><td>${nf(x[1])}</td><td><b>${nf(x[2])}</b></td><td class="${g<0?'dn':g>0?'up':'mu'}">${g>0?'+':''}${nf(g)}</td><td class="${cl(m)}">${pf(m)}</td></tr>`}).join('');
     const ch=(k,l)=>`<button data-rym="${k}" class="${mode===k?'on':''}">${l} <span class="mu">${nf(cnt[k])}</span></button>`,sc=(k,l)=>`<button data-rys="${k}" class="${srt===k?'on':''}">${l}</button>`;
     return (typeof fbar==='function'?fbar():'')+`<div class="card"><h3>🔁 Renewal By.U</h3>
-      <div class="kpi kc" style="margin-top:10px"><div class="k"><div class="t">Trx Nov (${es(lb())})</div><div class="v">${nf(T.nv)}</div><div class="s"><span class="${cl(p)}">${pf(p)}</span> vs ${nf(T.o)} Okt</div></div>
-      <div class="k"><div class="t">Outlet aktif Nov</div><div class="v">${nf(T.a)} <span style="font-size:14px;color:var(--mu)">/ ${nf(T.n)}</span></div><div class="s">sudah renewal</div></div>
-      <div class="k"><div class="t">Gap vs Okt</div><div class="v ${T.nv-T.o<0?'dn':'up'}">${T.nv-T.o>0?'+':''}${nf(T.nv-T.o)}</div><div class="s">periode sama</div></div>
-      <div class="k"><div class="t">Okt full</div><div class="v">${nf(T.of)}</div><div class="s">target pembanding bulan penuh</div></div></div></div>
+      ${heroK({judul:`Trx Nov (${es(lb())})`,v:T.nv,cl:cl(p),pct:pf(p),a:T.a,n:T.n,ket:'Outlet aktif Nov',lp:'Okt periode sama',prev:T.o,gap:T.nv-T.o,lf:'Okt full',full:T.of})}</div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Per SF</h3><table class="bi-t"><tr><th class="l">SF</th><th>Aktif</th><th>Okt</th><th>Nov</th><th>Gap</th><th>MoM</th></tr>${tr}
       <tr class="t"><td class="l">Total</td><td>${T.a}<span class="mu">/${T.n}</span></td><td>${nf(T.o)}</td><td>${nf(T.nv)}</td><td class="${T.nv-T.o<0?'dn':'up'}">${T.nv-T.o>0?'+':''}${nf(T.nv-T.o)}</td><td class="${cl(p)}">${pf(p)}</td></tr></table></div>
       <div class="card tw bi-c" style="margin-top:12px"><h3>Daftar outlet</h3>
