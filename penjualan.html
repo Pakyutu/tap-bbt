@@ -372,7 +372,9 @@ const optB=()=>NG()?CN:CP;
 const near=(L,v,up)=>up?(L.find(x=>x>=v)??L[L.length-1]):([...L].reverse().find(x=>x<=v)??L[0]);
 const rb=()=>near(optB(),S.b,1);const ra=()=>{const L=optA().filter(x=>x<=rb());return near(L,S.a,0)};
 const days=()=>rb()-ra()+1;
-const dn=d=>HARI[new Date(2026,10,d).getDay()];
+// nama hari mengikuti bulan data yang sedang ditampilkan (bukan bulan tetap)
+const BLD=()=>{const i=MSH.indexOf(bln('Nov'));return i<0?new Date().getMonth():i},THD=()=>+String(D.CM||new Date().getFullYear()).slice(0,4);
+const dn=d=>HARI[new Date(THD(),BLD(),d).getDay()];
 const cv=(a,i)=>i<0?0:a[i];const nv=(v,k,d)=>{if(!d)return 0;const i=CN.indexOf(d);return v[10+2*i+k]};
 const hasD=()=>!NG()||S.b===1||CN.includes(rb()-1);const OKi=d=>{if(!d)return -1;const k=CP.indexOf(d);return k<0?-1:10+k},NVi=d=>{if(!d)return -1;const k=CP.indexOf(d);return k<0?-1:10+CP.length+k};
 const unit=()=>S.prod==='NGRS'?'TRX':'pcs';
@@ -466,7 +468,7 @@ function fundCard(rs){const F=FU();if(!F)return '';const ids=new Set(rs.map(r=>S
     h+=`<div class="card tw"><h3>Varian per ${t} · 1–${c} ${tc}</h3><table><tr><th>${t}</th>${FVN.map(n=>`<th>${n[0]} ${n[1]}</th>`).join('')}</tr>${ks.map(x=>`<tr><td class="l">${esc(x)}</td>${[2,5,8,11].map(i=>`<td>${f(G[x][i])}</td>`).join('')}</tr>`).join('')}</table></div>`});
   return h}
 function rRing(rs){
-  const a=agg(rs);const k=days();const od=wd(2026,9,k),nd=wd(2026,10,k);
+  const a=agg(rs);const k=days();const od=wd(THD(),BLD()-1,k),nd=wd(THD(),BLD(),k);
   const PPt=NG()?null:((PPm())[PKY()]||{})[rb()],tp=PPt&&PPt.tap,tg=tp&&tp.m1>0?tp.mtd-tp.m1:null;  // MoM TAP resmi (hari = cutoff outlet)
   
   const sg=v=>(v>0?'+':(v<0?'−':''))+f(Math.abs(v));
@@ -643,7 +645,7 @@ function rTem(rs){
   if(dn5.length)li.push(`<b>Outlet turun terbesar:</b> ${dn5.map(r=>`${esc(r.nm)} (${esc(r.sf.split(' ')[0])}) ${sg(r.n-r.o)}`).join(', ')}.`);
   const bl=rs.filter(r=>r.n===0&&r.o>0);
   if(bl.length)li.push(`<b>${f(bl.length)} outlet</b> order di ${P0} tapi <b>belum order</b> di ${P1} (total ${f(bl.reduce((s,r)=>s+r.o,0))} ${U} periode ${bln('Okt')}). Cek di tab Outlet, status "Belum order".`);
-  if(hasD()){const o6=rs.filter(r=>r.d6>0),dd=rb(),hn=HARI[new Date(2026,10,dd).getDay()],pj=o6.filter(r=>r.pjp===hn).length,neg=rs.filter(r=>r.d6<0);
+  if(hasD()){const o6=rs.filter(r=>r.d6>0),dd=rb(),hn=dn(dd),pj=o6.filter(r=>r.pjp===hn).length,neg=rs.filter(r=>r.d6<0);
     li.push(`<b>Order tanggal ${dd} ${bln('Nov')} (${hn}):</b> ${f(o6.length)} outlet, ${f(o6.reduce((s,r)=>s+r.d6,0))} ${U}. ${f(pj)} di antaranya outlet PJP ${hn}${neg.length?`. Ada ${neg.length} koreksi/pembatalan: ${neg.map(r=>`${esc(r.nm)} ${sg(r.d6)}`).join(', ')}`:''}.`);}
   const nol=rs.filter(r=>r.m[8]===0&&r.m[9]===0&&r.n===0).length;if(nol)li.push(`${f(nol)} outlet nol 3 bulan (${bln('Sep')}, ${bln('Okt')}, ${bln('Nov')}).`);
   const m=a.m,j=m[0],ok=m[9];if(j)li.push(`<b>Tren tahunan:</b> ${bln('Jan')} ${f(j)} jadi ${bln('Okt')} ${f(ok)} (${sp(ok,j)}). ${bln('Okt')} vs ${bln('Sep')} ${sp(ok,m[8])}.`);
