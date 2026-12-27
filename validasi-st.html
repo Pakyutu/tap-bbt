@@ -30,7 +30,7 @@ const perSF=a=>{const m={};a.forEach(r=>(m[sfNama(r)]=m[sfNama(r)]||[]).push(r))
 const namaO=r=>r[2]||r[1];
 function saring(){const s=$("fs").value,k=$("fk").value,q=$("q").value.trim().toLowerCase();
   return diTap().filter(r=>(!s||sfNama(r)===s)&&(!k||(k==="non"?r[9]:k==="st"?r[8]:!r[8]&&!r[9]))&&(!q||(namaO(r)+" "+r[1]).toLowerCase().includes(q)||semuaSn(r[1]).some(x=>x[0].includes(q)||x[1].includes(q)||(/^\d{8,}$/.test(q)&&q.length===x[0].length&&q>=x[0]&&q<=x[1])))).sort((a,b)=>b[9]-a[9]||b[8]-a[8]||namaO(a).localeCompare(namaO(b)))}
-const semuaSn=id=>(D.sn[id]||[]).concat(((D.ok||{})[id]||[]).map(x=>[x[0],x[1],x[2],x[3],2,x[5]]));
+const semuaSn=id=>(D.sn[id]||[]).slice();
 function isiSn(id){const a=semuaSn(id);if(!a.length)return '<span class="mu">Nomor SN belum diambil robot.</span>';
   return '<table><tr><th class="l">SN awal – akhir</th><th>Qty</th><th class="l">Status</th></tr>'+a.sort((x,y)=>x[4]-y[4]).map(x=>`<tr><td class="l"><span class="cp">${x[0]}</span><br><span class="cp">${x[1]}</span><br><span class="mu">${esc(x[3])}${x[5]?" · "+tg(x[5]):""}</span></td><td>${f(x[2])}</td><td class="l ${x[4]?"":"non"}">${["Non ST","ST beda","Cocok"][x[4]]}</td></tr>`).join("")+"</table>"}
 function gambarUlang(){$("tsn").textContent=SN?"Tutup SN":"Tampilkan SN";const semua=diTap(),sfs=perSF(semua).map(x=>x[0]),s=$("fs").value;

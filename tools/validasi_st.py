@@ -103,7 +103,6 @@ def isi(s,hari_ini,batas):
             simpan(p,lama);n_tgl+=1
         lama.setdefault('ok',{})
         antre=[('sn',r[1],r[8]+r[9]) for r in lama['rows'] if r[8]+r[9] and r[1] not in lama['sn']]
-        antre+=[('ok',r[1],r[7]) for r in lama['rows'] if r[7] and r[1] not in lama['ok']]
         def satu(a):
             k,idn,qty=a
             if time.time()>batas:return a,None
@@ -119,6 +118,20 @@ def isi(s,hari_ini,batas):
         if antre:simpan(p,lama)
     return n_tgl,n_sn,galat
 
+def intip(s):
+    """SEMENTARA: cetak susunan halaman SN Approve (angka & nilai disamarkan)."""
+    tgl=(datetime.datetime.now(WIB).date()-datetime.timedelta(days=1)).isoformat()
+    samar=lambda t:re.sub(r'\d{5,}','#',t)
+    h=R.get(s,f'{URL}?date={tgl}&tab=approve').text;d=R.soup(h)
+    for t in d.find_all('table'):
+        print('TABEL',[R.tx(x) for x in t.find_all('th')][:16])
+    att=set()
+    for e in d.find_all(True):
+        if any(k.startswith('data-') and ('outlet' in k or 'qty' in k or 'sn' in k) for k in e.attrs):
+            att.add((e.name,' '.join(e.get('class') or []),','.join(sorted(k for k in e.attrs if k.startswith('data-')))))
+    for a in att:print('ATRIBUT',a)
+    for l in h.splitlines():
+        if re.search(r'fetch\(|URLSearchParams|sold-serials/|sold-serials\\/|item\.\w+|data\.\w+',l):print('JS',samar(l.strip())[:260])
 def main(argv):
     if '--status' in argv:status();return 0
     menit=float(argv[argv.index('--menit')+1]) if '--menit' in argv else 20
@@ -129,6 +142,7 @@ def main(argv):
             print('login gagal, percobaan',k+1,':',str(e)[:120])
             if k==2 or 'salah' in str(e):return 1  # jangan diulang: hindari akun terkunci
             time.sleep(30*(k+1))
+    intip(s);return 0
     os.makedirs(DIR,exist_ok=True)
     a,b,g=isi(s,datetime.datetime.now(WIB).date(),time.time()+menit*60)
     index();print(f'Validasi ST: {a} tanggal diringkas, SN {b} outlet, {g} gagal')
