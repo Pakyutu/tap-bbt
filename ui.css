@@ -445,3 +445,16 @@ html[data-skin="genz"] body .menu a.mc .ic svg{stroke:currentColor!important}
 /* judul kartu tetap di tempat saat tabel digeser; garis bawah judul kolom rata */
 html body .tw>:is(h2,h3,h4,p,.mu,.sub){position:sticky;left:0;width:fit-content;max-width:calc(100vw - 48px)}
 html body .tw table tr:first-child>th:first-child{box-shadow:1px 0 0 var(--bd),0 1px 0 var(--bd)!important}
+
+/* kotak angka pembanding */
+html body .k .s.cmp{display:block;margin-top:6px}
+html body .k .s.cmp em{display:inline-block;font-style:normal;font-weight:800;font-size:12px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid #0002;margin-bottom:6px}
+html body .k .s.cmp em.dn{color:#b00020!important}html body .k .s.cmp em.up{color:#06662f!important}
+html body .k .s.cmp .br{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:3px 0;white-space:nowrap}
+html body .k .s.cmp .br i{font-style:normal;font-size:11.5px}
+html body .k .s.cmp .br b{font-size:13px;letter-spacing:0}
+@media (max-width:899px){
+  html body .fbar{margin-top:6px!important;margin-bottom:8px!important}
+  html body .fbar .fg{margin-bottom:6px}
+}
+html body .kpi.kc+div{margin-top:12px}

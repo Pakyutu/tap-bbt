@@ -334,3 +334,20 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  b.onclick=function(){scrollTo({top:0,behavior:scrollY<6000?"smooth":"auto"})};document.body.appendChild(b);
  var on=false;addEventListener("scroll",function(){var v=scrollY>innerHeight*1.5;if(v!==on){on=v;b.style.display=v?"block":"none"}},{passive:true})}
  if(document.body)init();else addEventListener("DOMContentLoaded",init)})();
+
+/* kotak angka: "-0,7% vs 14.561 Nov · Nov full 19.953" dipecah jadi baris yang gampang dibaca */
+(function(){
+ var RE=/^\s*([+\-−]?[\d.,]+%|[–-])\s*vs\s+([\d.]+)\s+([A-Z][a-z]{2})(?:\s*·\s*[A-Z][a-z]{2} full\s+([\d.]+))?\s*$/;
+ var baris=function(l,v){return '<span class="br"><i>'+l+'</i><b>'+v+'</b></span>'};
+ function rapikan(){
+  [].forEach.call(document.querySelectorAll(".k .s:not(.cmp)"),function(s){
+   var m=RE.exec(s.textContent);if(!m)return;
+   var t=s.parentNode.querySelector(".t"),r=t&&/(\d+–\d+)/.exec(t.textContent),p=m[1],turun=/^[\-−]\d/.test(p),naik=/\d/.test(p)&&!turun;
+   s.className="s cmp";
+   s.innerHTML=(/\d/.test(p)?'<em class="'+(turun?"dn":naik?"up":"")+'">'+(turun?"▼ ":"▲ ")+p.replace(/^[+\-−]/,"")+'</em>':"")
+    +baris((r?r[1]+" ":"")+m[3],m[2])+(m[4]?baris(m[3]+" penuh",m[4]):"");
+  });
+ }
+ var tunggu=0;new MutationObserver(function(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan()})}).observe(document.body,{childList:true,subtree:true});
+ rapikan();
+})();
