@@ -356,7 +356,11 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  var IKON=[[/belum|kurang|gap|potensi belum/i,"⚠️"],[/insentif|cashback|reward|potensi/i,"🎁"],[/revenue|rp\b/i,"💰"],[/bintang|star/i,"⭐"],[/scan/i,"📷"],[/stock|stok/i,"📦"],
   [/capai|target|ach/i,"🎯"],[/klik/i,"👆"],[/mom/i,"📈"],[/simpati|byu|by\.u|sellout/i,"📶"],[/top ?20|top ?100/i,"🏆"],[/osaka/i,"🏫"],[/osb/i,"🏦"],[/perangkat/i,"📱"],[/minggu/i,"📅"],[/^ds /i,"👤"],
   [/trx|redeem|st /i,"🔁"],[/outlet|peserta|oa /i,"🏪"]];
+ // keterangan kotak memakai bahasa resmi
+ var RESMI={"outlet perlu didorong":"Perlu tindak lanjut","outlet potensi didorong":"Prioritas tindak lanjut","perlu didorong SF":"Perlu tindak lanjut SF",
+  "kalau semua yang belum klik ikut & tembus":"Estimasi jika semua ikut dan capai target","ikut Dealing Misi":"Peserta Dealing Misi","pcs ke target":"Sisa menuju target (pcs)"};
  function hias(){
+  [].forEach.call(document.querySelectorAll(".kpi>.k>.s"),function(s){var r=RESMI[s.textContent];if(r)s.textContent=r});
   [].forEach.call(document.querySelectorAll(".kpi>.k:not(.kx)"),function(k){
    var t=k.querySelector(".t"),v=k.querySelector(".v");if(!t||!v)return;
    k.classList.add("kx");
