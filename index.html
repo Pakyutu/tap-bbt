@@ -209,7 +209,7 @@ fetch("status.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const t=new D
  document.getElementById("hchips").innerHTML=`<span class="pill ${late?"wn":"ok"}"><span class="dot"></span>${n-late}/${n} data terbaru</span><span class="pill in">20 sales force</span>`;
 }).catch(()=>{document.getElementById("dstl").innerHTML='<div class="it"><span class="mu">Status data tidak bisa dimuat (offline?).</span></div>'})})();
 </script><script>
-(function(){const M=[[5,10,'☕','Selamat pagi! Jangan lupa input <b>SURYA</b> nya yaaa 😊'],[10,12,'📊','Jangan lupa input <b>SURYA</b> nya yaaa, ST Digipos & Klik Misi juga ya!'],[12,15,'🍛','Udah makan siang? Jangan lupa input <b>SURYA</b> nya yaaa'],[15,18,'📦','Sore! Cek stok SF & jangan lupa input <b>SURYA</b> nya yaaa'],[18,22,'📝','Jangan lupa input <b>SURYA</b> nya yaaa, sekalian rekap jualan hari ini'],[22,29,'🌙','Udah malam, istirahat ya. Besok jangan lupa input <b>SURYA</b> nya yaaa']];
+(function(){const M=[[5,10,'☕','Selamat pagi. Pengingat input <b>SURYA</b> hari ini.'],[10,12,'📊','Pengingat input <b>SURYA</b>, ST Digipos, dan Klik Misi.'],[12,15,'🍛','Selamat siang. Pengingat input <b>SURYA</b>.'],[15,18,'📦','Selamat sore. Periksa stok SF dan input <b>SURYA</b>.'],[18,22,'📝','Input <b>SURYA</b> dan rekap penjualan hari ini.'],[22,29,'🌙','Selamat beristirahat. Agenda besok: input <b>SURYA</b>.']];
 function up(){let h=new Date().getHours();if(h<5)h+=24;const m=M.find(x=>h>=x[0]&&h<x[1])||M[0];const el=document.getElementById('nudge');if(el)el.innerHTML='<span class="e">'+m[2]+'</span><span>'+m[3]+'</span>'}
 up();setInterval(up,60000)})();
 </script>
