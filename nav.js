@@ -401,10 +401,21 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
     if(t!==n.data)n.data=t}
   });
  }
- var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();huruf();pas()})}
+ // daftar outlet di DIGIPOS: tandai agar di HP tampil sebagai kartu
+ function kartu(){
+  [].forEach.call(document.querySelectorAll("table.bi-t,table.cu-t,table.xd-t,table.so-t,.cvx table"),function(t){
+   if(t.classList.contains("olk")||!t.rows[0])return;
+   var lab=[].map.call(t.rows[0].cells,function(c){return c.textContent.replace(/[▲▼]/g,"").trim()});
+   var no=lab[0]==="#",nm=lab.indexOf("Outlet");if(!(no&&nm===1)&&!(nm===0&&lab.length>2&&t.closest(".cvx")))return;
+   var jml=lab.length-(no?2:1);t.classList.add("mcard","olk");t.style.setProperty("--n",jml>4?3:jml||1);
+   [].forEach.call(t.rows,function(r,i){if(!i){r.classList.add("mh");return}
+    [].forEach.call(r.cells,function(c,j){if(c.colSpan>1)return;c.setAttribute("data-l",lab[j]||"");if(no&&!j)c.classList.add("no");if(j===nm)c.classList.add("nm")})});
+  });
+ }
+ var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();huruf();kartu();pas()})}
  new MutationObserver(jalan).observe(document.body,{childList:true,subtree:true});
  new MutationObserver(jalan).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-theme"]});
  window.addEventListener("resize",jalan);document.addEventListener("click",function(){setTimeout(jalan,0)});
  if(document.fonts)document.fonts.ready.then(jalan);
- rapikan();hias();huruf();pas();
+ rapikan();hias();huruf();kartu();pas();
 })();

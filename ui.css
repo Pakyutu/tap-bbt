@@ -535,3 +535,32 @@ html body #app:not(.cap) table.mcard tr>.turun:not(.c){color:#c8102e!important;b
 html[data-skin="genz"] body #app:not(.cap) table.mcard tr>.naik:not(.c),html[data-skin="modern"][data-theme="dark"] body #app:not(.cap) table.mcard tr>.naik:not(.c){color:#4ade80!important}
 html[data-skin="genz"] body #app:not(.cap) table.mcard tr>.turun:not(.c),html[data-skin="modern"][data-theme="dark"] body #app:not(.cap) table.mcard tr>.turun:not(.c){color:#ff7b8a!important}
 }
+
+/* Filter daftar: dua pilihan sejajar */
+.hq-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.hq-f label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;opacity:.8;min-width:0}
+.hq-f select{display:block;width:100%;margin-top:3px;min-height:40px;font-size:13.5px}
+@media(max-width:700px){
+/* tombol filter lain: berbaris rata, tidak terpotong */
+html body .bi-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible}
+html body .bi-ch.bi-s{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body .bi-ch.bi-s>.mu{grid-column:1/-1}
+html body .bi-ch button{width:100%;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px;padding-right:4px}
+/* daftar outlet program jadi kartu */
+html body table.olk,html body table.olk tbody{display:block;width:100%}
+html body table.olk tr.mh{display:none}
+html body table.olk tr{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:5px;margin:8px 0;padding:9px;border:1px solid var(--bd);border-radius:12px}
+html body table.olk td{display:block;position:static!important;box-shadow:none!important;border:0!important;width:auto!important;max-width:none!important;min-width:0!important;padding:5px 3px!important;text-align:center!important;border-radius:8px;background:color-mix(in srgb,currentColor 6%,transparent)!important;font-size:14px;font-weight:700}
+html body table.olk td::before{content:attr(data-l);display:block;font-size:9.5px;font-weight:700;text-transform:uppercase;opacity:.7;white-space:nowrap;overflow:hidden;margin-bottom:1px}
+html body table.olk td.no{display:none}
+html body table.olk td.nm{grid-column:1/-1;text-align:left!important;background:none!important;border-left:4px solid #e4002b!important;border-radius:0;padding:0 0 0 8px!important;font-weight:400}
+html body table.olk td.nm b{font-size:14px}
+html body table.olk td.nm br+span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body table.olk td.nm::before{display:none}
+html body table.olk td[colspan]{grid-column:1/-1}
+}
+@media(max-width:700px){
+html body .card table.olk tr td.nm{grid-column:1/-1!important;max-width:none!important;width:auto!important;min-width:0!important;white-space:normal}
+html body .card table.olk tr td.hq-hm{display:block!important}
+html body .card table.olk tr td.l:not(.nm){text-align:center!important}
+}
