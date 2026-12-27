@@ -24,7 +24,7 @@ window.perbarui=async function(){if(document.getElementById("upd"))return;var o=
   // semua file diunduh dulu; tampilan lama tidak disentuh sampai semuanya lengkap
   var hasil=[],n=0,i=0,gagal=false;
   await Promise.all([0,1,2,3,4,5].map(async function(){while(i<lokal.length&&!gagal){var u=lokal[i++];try{var r=await ambil(u+"?v="+V);if(r)hasil.push([u,r])}catch(e){gagal=true;return}
-    n++;set("Mengunduh data terbaru… "+n+"/"+lokal.length,Math.round(n/lokal.length*92))}}));
+    n++;set("Mengunduh data terbaru…",Math.round(n/lokal.length*92))}}));
   if(gagal)throw 0;
   set("Memasang pembaruan…",95);
   if(window.caches){var c=await caches.open(V);for(var h of hasil)await c.put(h[0],h[1]);
