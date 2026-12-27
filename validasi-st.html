@@ -65,12 +65,18 @@ const gOutlet=(n,a,no)=>KSF.gambar(judul()+" · "+n,ket(),["No","Outlet","ID Out
 async function kirim(tb,buat){const asal=tb.textContent;tb.disabled=true;tb.textContent="Membuat…";
   try{if(!CUR.length){tb.textContent="Tidak ada data";return}await h2c();KSF.daftar(await buat(tb));tb.textContent=asal}
   catch(e){tb.textContent="Gagal, coba lagi"}finally{tb.disabled=false;setTimeout(()=>tb.textContent=asal,2500)}}
-$("gb").onclick=e=>kirim(e.currentTarget,async()=>[await gOutlet($("fs").value||"Semua SF",CUR,"00")]);
+// gambar daftar SN sesuai pilihan status, 100 baris per gambar (SN cocok tidak diberikan SURYA)
+async function gSN(n,a,no){const mau=PIL[FK].sn,sn=[];let ada5=false;
+  a.forEach(r=>(D.sn[r[1]]||[]).filter(x=>x[4]<2&&mau.includes(x[4])).forEach(x=>{if(x[5])ada5=true;sn.push({o:namaO(r),x})}));
+  const hd=["Outlet","SN awal","SN akhir","Qty","Paket","Status"].concat(ada5?["Tanggal"]:[]),N=Math.ceil(sn.length/100),out=[],tot=sn.reduce((t,y)=>t+y.x[2],0);
+  for(let p=0;p<N;p++){const akhir=p===N-1;out.push(await KSF.gambar(judul()+" · "+n+" · SN"+(N>1?" ("+(p+1)+"/"+N+")":""),ket(),hd,
+    sn.slice(p*100,p*100+100).map(({o,x})=>[o,x[0],x[1],x[2],x[3],x[4]?"ST beda":"Non ST"].concat(ada5?[x[5]?tg(x[5]):""]:[])),
+    [akhir?"TOTAL":"Lanjut…","","",akhir?tot:"","",""].concat(ada5?[""]:[]),no+" "+n+" SN"+(N>1?" "+(p+1):"")))}
+  return out}
+$("gb").onclick=e=>kirim(e.currentTarget,async()=>{const n=$("fs").value||"Semua SF";return [await gOutlet(n,CUR,"00"),...await gSN(n,CUR,"01")]});
 $("gsf").onclick=e=>kirim(e.currentTarget,async tb=>{const g=perSF(CUR);
   const out=[await KSF.gambar(judul()+" · Total per SF",ket(),["SF","Outlet"].concat(kol().map(k=>k[0])),g.map(([n,a])=>[n,a.length,...jk(a)]),["TOTAL",CUR.length,...jk(CUR)],"00 Total")];
-  let n=0;for(const[s,a]of g){n++;tb.textContent="Membuat "+n+"/"+g.length+"…";const no=String(n).padStart(2,"0");out.push(await gOutlet(s,a,no));
-    const sn=[];const st=PIL[FK].sn.includes(1)&&!PIL[FK].sn.includes(0),mau=st?1:0,lbl=st?"ST beda":"Non ST";if(FK!=="ok")a.forEach(r=>(D.sn[r[1]]||[]).filter(x=>x[4]===mau).forEach(x=>sn.push([namaO(r),x[0],x[1],x[2],x[3]])));
-    if(sn.length)out.push(await KSF.gambar(judul()+" · "+s+" · SN "+lbl,ket(),["Outlet","SN awal","SN akhir","Qty","Paket"],sn,["TOTAL","","",sn.reduce((t,x)=>t+x[3],0),""],no+" "+s+" SN "+lbl))}
+  let n=0;for(const[s,a]of g){n++;tb.textContent="Membuat "+n+"/"+g.length+"…";const no=String(n).padStart(2,"0");out.push(await gOutlet(s,a,no),...await gSN(s,a,no))}
   return out});
 ambil("validasi/index.json").then(I=>{if(!I.length)throw 0;TGL=I.map(x=>x[0]);$("ftg").innerHTML=$("ftg2").innerHTML=I.map(x=>`<option value="${x[0]}">${tg(x[0])}</option>`).join("");muat()}).catch(()=>{$("meta").textContent="Belum ada data. Robot sedang mengisi.";$("gb").disabled=$("gsf").disabled=true});
 </script></body></html>
