@@ -521,3 +521,17 @@ html[data-skin="w95"] body .kpi>.k.kx{border-radius:0}html[data-skin="w95"] body
 .tw th{white-space:nowrap}
 .kpi>.k.kx>.t{margin-right:34px}
 .kpi .v small.sat{font-size:.55em;font-weight:600;opacity:.75}
+
+/* Kartu tabel di HP: judul bergaris, angka dalam kotak, naik hijau / turun merah */
+@media(max-width:700px){
+html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan){gap:6px;margin:10px 2px;padding:10px;border-radius:14px}
+html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan) td.mt,html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan) th.mt{font-size:15px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.3px;border-left:4px solid #e4002b!important;padding:2px 0 2px 8px!important;margin-bottom:2px}
+html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan)>:not(.mt){text-align:center!important;border-radius:9px;padding:6px 3px!important;font-size:15px!important;font-weight:750}
+html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan)>:not(.mt):not(.c){background:color-mix(in srgb,currentColor 6%,transparent)!important}
+html body #app:not(.cap) table.mcard tr:not(.mh):not(.mspan)>[data-l]:not(.mt)::before{font-size:9.5px!important;font-weight:700!important;text-transform:uppercase;white-space:nowrap;overflow:hidden;margin-bottom:2px}
+html body #app:not(.cap) table.mcard tr>.penuh{grid-column:1/-1!important}
+html body #app:not(.cap) table.mcard tr>.naik:not(.c){color:#0a7a3d!important;background:color-mix(in srgb,#0a9a4d 14%,transparent)!important}
+html body #app:not(.cap) table.mcard tr>.turun:not(.c){color:#c8102e!important;background:color-mix(in srgb,#e4002b 12%,transparent)!important}
+html[data-skin="genz"] body #app:not(.cap) table.mcard tr>.naik:not(.c),html[data-skin="modern"][data-theme="dark"] body #app:not(.cap) table.mcard tr>.naik:not(.c){color:#4ade80!important}
+html[data-skin="genz"] body #app:not(.cap) table.mcard tr>.turun:not(.c),html[data-skin="modern"][data-theme="dark"] body #app:not(.cap) table.mcard tr>.turun:not(.c){color:#ff7b8a!important}
+}

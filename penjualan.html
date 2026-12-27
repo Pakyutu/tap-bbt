@@ -987,6 +987,9 @@ if(0){const b=document.createElement("div");b.className="card";b.style.cssText="
         if(span||cs.length!==n){r.classList.add('mspan');return}
         var ti=-1;for(var j=0;j<cs.length;j++){if(cs[j].classList.contains('nmc')){ti=j;break}}if(ti<0)ti=0;
         for(var k=0;k<cs.length;k++){cs[k].setAttribute('data-l',lab[k]||'');if(k===ti)cs[k].classList.add('mt')}
+        var isi=[].filter.call(cs,function(c){return !c.classList.contains('mt')});
+        isi.forEach(function(c){var x=c.textContent.trim();if(/^\+\s?\d/.test(x))c.classList.add('naik');else if(/^[−-]\s?\d/.test(x))c.classList.add('turun')});
+        if(isi.length%3===1)isi[isi.length-1].classList.add('penuh');
       });
     });
     var ow=document.getElementById('owrap');

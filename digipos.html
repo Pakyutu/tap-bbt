@@ -235,7 +235,7 @@ function sfTab(){
   const a=sel(),fs=fullScope(),sfs=SF.filter(s=>!st.sf||s===st.sf);
   return prodAktif().map(p=>{const T=aggP(a.filter(o=>sfs.includes(o.sf)),p),tt=sfs.reduce((s,x)=>s+p.tg(x),0);
     const row=(nm,x,t,c="")=>`<tr${c}><td>${nm}</td><td>${f(x.n)}</td>${fs?`<td>${f(t)}</td>`:""}<td>${f(x.oa)}</td><td>${fs?pill(x.oa,t):pc(x.oa,x.n)}</td>${fs?`<td class="dn">${x.oa-t}</td>`:""}<td>${f(x.nol)}</td><td>${f(x.st)}</td>${p.un?`<td>${f(x.u)}</td>`:""}</tr>`;
-    return `<div class="card tw"><h3>${p.n} per sales force (OA ≥${p.min()})</h3><table><tr><th>SF</th><th>Outlet</th>${fs?"<th>Target</th>":""}<th>OA</th><th>${fs?"% Tgt":"% Outlet"}</th>${fs?"<th>Gap</th>":""}<th>Outlet nol</th><th>ST</th>${p.un?"<th>Unlimited</th>":""}</tr>${sfs.map(s=>row(s,aggP(a.filter(o=>o.sf===s),p),p.tg(s))).join("")}${row("Total",T,tt,' class="tot"')}</table></div>`}).join("");
+    return `<div class="card tw"><h3>${p.n} per sales force (OA ≥${p.min()})</h3><table><tr><th>SF</th><th>Outlet</th>${fs?"<th>Target</th>":""}<th>OA</th><th>${fs?"% Tgt":"% Outlet"}</th>${fs?"<th>Gap</th>":""}<th>Belum ST</th><th>Qty</th>${p.un?"<th>Unlimited (Qty)</th>":""}</tr>${sfs.map(s=>row(s,aggP(a.filter(o=>o.sf===s),p),p.tg(s))).join("")}${row("Total",T,tt,' class="tot"')}</table></div>`}).join("");
 }
 function hari(){
   const a=sel(),hs=HARI.filter(h=>a.some(o=>o.pjp===h)),L2=prodAktif(),p=L2.find(x=>x.k===st.hj)||L2[0],tg=p.min();
@@ -249,7 +249,7 @@ function kecTab(){
   const a=sel(),ks=KEC.filter(k=>!st.kec||k===st.kec).map(k=>({k,o:a.filter(o=>o.kec===k)})).filter(x=>x.o.length).sort((p,q)=>q.o.length-p.o.length);
   const mx=Math.max(1,...ks.map(x=>x.o.length));
   return prodAktif().map(p=>{const r=ks.map(x=>({k:x.k,...aggP(x.o,p)}));
-    return `<div class="card tw"><h3>${p.n} per kecamatan (OA ≥${p.min()})</h3><table><tr><th>Kecamatan</th><th>Outlet</th><th>OA</th><th>% Outlet</th><th>Belum OA</th><th>Outlet nol</th><th>ST</th>${p.un?"<th>Unlimited</th>":""}</tr>${r.map(x=>`<tr><td>${x.k}</td><td>${x.n}</td><td>${x.oa}</td><td>${pc(x.oa,x.n)}</td><td>${x.n-x.oa}</td><td>${x.nol}</td><td>${f(x.st)}</td>${p.un?`<td>${f(x.u)}</td>`:""}</tr>`).join("")}</table></div>
+    return `<div class="card tw"><h3>${p.n} per kecamatan (OA ≥${p.min()})</h3><table><tr><th>Kecamatan</th><th>Outlet</th><th>OA</th><th>% Outlet</th><th>Belum OA</th><th>Belum ST</th><th>Qty</th>${p.un?"<th>Unlimited (Qty)</th>":""}</tr>${r.map(x=>`<tr><td>${x.k}</td><td>${x.n}</td><td>${x.oa}</td><td>${pc(x.oa,x.n)}</td><td>${x.n-x.oa}</td><td>${x.nol}</td><td>${f(x.st)}</td>${p.un?`<td>${f(x.u)}</td>`:""}</tr>`).join("")}</table></div>
   <div class="card"><h3>Outlet belum OA ${p.n} per kecamatan</h3>${hbars(r.map(x=>({nm:x.k,v:x.n-x.oa})).sort((p,q)=>q.v-p.v),mx)}</div>`}).join("");
 }
 function outTab(){
