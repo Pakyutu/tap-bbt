@@ -551,12 +551,16 @@ function rOut(rs){
   const sl=r.slice(S.page*PS,S.page*PS+PS);
   let h='<tr>'+cols.map(c=>{const lab=(S.gab||S.eks)&&/^(PV|SA|NGRS) /.test(c[1])||/^kt\d/.test(c[0])?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?(c[3]?'Total ':'')+per(bln('Nov')):c[0]==='d6'?`Jual ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
   const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td>`:k==='kec'||k==='sf'||k==='pjp'||/^kt\d/.test(k)?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='gg'?g(x.gg):k==='gm'?pc(x.gn,x.go):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
-  sl.forEach(x=>{h+=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
+  const baris1=x=>{let h=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
     if(S.open===x.id+'|'+x.rs){const mx=Math.max(...x.m,x.n,1);
-      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${PL} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}});
+      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${PL} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}return h};
+  const sig=r.map(x=>x.id).join();if(sig!==OSIG){OSIG=sig;ON=60}
+  sl.slice(0,ON).forEach(x=>h+=baris1(x));
+  OMORE=n=>{if(ON>=r.length)return;const a=ON;ON=Math.min(r.length,n===0?r.length:ON+n);const T=$('otab'),B=T.tBodies[T.tBodies.length-1];B.insertAdjacentHTML('beforeend',r.slice(a,ON).map(baris1).join(''));tandai()};
+  const tandai=()=>$('otab').querySelectorAll('tr.orow').forEach(tr=>[...tr.cells].forEach((td,i)=>td.dataset.k=cols[i][0]));
   if(!sl.length)h+=`<tr><td colspan="${cols.length}" class="mu">Tidak ada outlet yang cocok</td></tr>`;
   $('otab').innerHTML=h;
-  $('otab').querySelectorAll('tr.orow').forEach(tr=>[...tr.cells].forEach((td,i)=>td.dataset.k=cols[i][0]));
+  tandai();
   {const c=(on,k,v,l)=>`<button data-${k}="${v}" class="${on?'on':''}">${l}</button>`;
    $('obar').innerHTML='<div class="fg"><span>Outlet</span><div class="fc">'+`<button data-fkat="1" class="${S.kat?'on':''}">${S.kat?esc(S.kat.split(',').join(', ')):'Semua kategori'} ▾</button>`+(S.kat?c(false,'fk','','✕'):'')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
   $('pg').innerHTML=`${f(r.length)} outlet`;
@@ -841,6 +845,10 @@ function rankCard(rs){
 
 // ===== Fitur "wow": skor kesehatan, sparkline, lencana status, pencarian cepat, animasi angka =====
 let LASTOUT=[];
+// daftar outlet digambar bertahap supaya HP tidak macet; Excel membaca tabel, jadi lengkapi dulu sebelum diunduh
+let OSIG='',ON=60,OMORE=null;
+addEventListener('scroll',()=>{if(S.tab==='out'&&OMORE&&$('otab').getBoundingClientRect().bottom<innerHeight*3)OMORE(60)},{passive:true});
+document.addEventListener('click',e=>{if(OMORE&&e.target.closest('#xall,.xb,.xallw'))OMORE(0)},true);
 const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 function spark(m,w=78,h=22){const v=m.filter(x=>x!=null),mx=Math.max(...v,1),mn=Math.min(...v,0);const X=i=>2+i*(w-4)/(v.length-1||1),Y=x=>h-2-(h-4)*(x-mn)/((mx-mn)||1);
   const p=v.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join('');
