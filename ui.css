@@ -499,3 +499,18 @@ html.masuk body .panel tr:nth-child(5){animation-delay:.09s}
 html.masuk body .panel tr:nth-child(6){animation-delay:.12s}
 html.masuk body .panel tr:nth-child(n+7):nth-child(-n+12){animation-delay:.15s}
 @media (prefers-reduced-motion:reduce){html.masuk body :is(.hk,.hk-r,.hk-v,.panel tr){animation:none!important}}
+
+/* kotak angka: ikon, batang persen, warna lembut per posisi */
+html body .kpi>.k.kx{position:relative;border-radius:18px;--k:#e4002b}
+html body .kpi>.k.kx:nth-child(4n+2){--k:#2f7de1}html body .kpi>.k.kx:nth-child(4n+3){--k:#12a05c}html body .kpi>.k.kx:nth-child(4n){--k:#f08c00}
+html body .kpi>.k.kx[data-i]::after{content:attr(data-i);position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--k) 18%,#fff);font-size:16px;line-height:1}
+html body .kpi>.k.kx[data-i] .t{padding-right:32px;min-height:28px}
+html body .kpi>.k.kx .kb{display:block;height:7px;margin-top:8px;border-radius:9px;background:color-mix(in srgb,var(--mu) 22%,transparent);overflow:hidden}
+html body .kpi>.k.kx .kb>i{display:block;height:100%;border-radius:9px;background:var(--k)}
+html.masuk body .kpi>.k.kx .kb>i{animation:mskBatang .6s ease-out backwards}
+@keyframes mskBatang{from{width:0}}
+html[data-skin="modern"] body .kpi>.k.kx,html[data-skin="genz"] body .kpi>.k.kx{background:linear-gradient(150deg,color-mix(in srgb,var(--k) 24%,var(--card)),var(--card) 70%)!important}
+html[data-skin="neo"] body .kpi>.k.kx .kb{background:#fff;border:1.5px solid #111;height:10px}
+html[data-skin="w95"] body .kpi>.k.kx{border-radius:0}html[data-skin="w95"] body .kpi>.k.kx::after,html[data-skin="w95"] body .kpi>.k.kx .kb,html[data-skin="w95"] body .kpi>.k.kx .kb>i{border-radius:0}
+@media (max-width:899px){html body .kpi>.k.kx:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:899px){html body .panel .kpi{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}html body .panel .kpi>.k .v{font-size:23px;overflow-wrap:anywhere}}
