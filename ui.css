@@ -564,3 +564,9 @@ html body .card table.olk tr td.nm{grid-column:1/-1!important;max-width:none!imp
 html body .card table.olk tr td.hq-hm{display:block!important}
 html body .card table.olk tr td.l:not(.nm){text-align:center!important}
 }
+html body table.rapat{width:100%!important;min-width:0!important}
+html body table.rapat tr>*{font-size:var(--fz)!important;padding:6px 4px!important;min-width:0!important;white-space:nowrap!important;letter-spacing:0!important}
+html body table.rapat tr>th{font-size:calc(var(--fz) - 1.5px)!important}
+html body table.rapat.lipat tr>th,html body table.rapat.lipat tr>*:first-child{white-space:normal!important}
+html body table.rapat tr>*:first-child,html body table.rapat tr>*:first-child *{overflow-wrap:normal!important;word-break:normal!important;max-width:none!important;width:auto!important}
+#sf td.nm{min-width:128px!important}
