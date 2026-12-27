@@ -56,7 +56,7 @@
  var y0=scrollY;addEventListener("scroll",function(){var y=Math.max(0,scrollY);if(y<60)document.documentElement.classList.remove("ngumpet");else if(Math.abs(y-y0)<8)return;else document.documentElement.classList.toggle("ngumpet",y>y0);y0=y},{passive:true});
  var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
  sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Alat kerja</h2>'
- +tools.map(function(t){return '<a class="'+(here===t[0]?"cur":"")+'" href="'+t[0]+'"><i>'+svg(t[3])+'</i><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div></a>'}).join("")+'</div>';
+ +tools.map(function(t){return '<a class="'+(here===t[0]?"cur":"")+'" href="'+t[0]+'"><i>'+svg(t[3])+'</i><div><b>'+t[1]+'</b></div></a>'}).join("")+'</div>';
  document.body.appendChild(sh);
  var tb=document.createElement("button");tb.type="button";tb.style.cssText="display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-top:6px;border:0;border-top:1px solid var(--bd);background:transparent;color:inherit;font:700 15px var(--font,system-ui);min-height:52px;cursor:pointer;text-align:left";
  var tl=function(){var d=document.documentElement.dataset.theme!=="light";tb.textContent=d?"☀️ Ganti ke tema terang":"🌙 Ganti ke tema gelap"};tl();
