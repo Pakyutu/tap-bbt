@@ -12,6 +12,10 @@
     bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
     sup:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
   };
+  ic.tm='<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.500-2.200-.6-1.500 .3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.5 11h.01M10 7.500h.01M15 7.500h.01"/>';
+  // hitung berapa kali tiap menu dibuka di HP/laptop ini (hanya disimpan di perangkat)
+  var BUKAN={};try{BUKAN=JSON.parse(localStorage.getItem("menukali")||"{}");if(here!=="index.html"){BUKAN[here]=(BUKAN[here]||0)+1;localStorage.setItem("menukali",JSON.stringify(BUKAN))}}catch(e){}
+  var kali=function(u){return u==="index.html"?"":'<em class="kl">'+(BUKAN[u]||0)+'×</em>'};
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg>'};
  var tools=[["wl.html","Penyusun WL","Bagi SN ke outlet, barcode, salin WA","wl"],["kalkulator.html","Kalkulator Jualan","Nota, total, struk","kalk"],["cekst.html","Cek WL vs ST","WL dropingan vs ST Digipos","cst"],["laporan.html","Report Harian","Topline, VF, SO, CVM Branch Dumai","pj"],["report-action.html","Report Action","Belum belanja/titip, Sales Plan","pj"],["validasi-st.html","Validasi ST","SN ST & Non ST per SF (SURYA)","cst"],["stokoutlet.html","Stok Outlet","Sisa stok per outlet, macet","pj"],["siteperf.html","Performa Site","Revenue, user, SO, CVM per site","pj"],["backup.html","Backup Data","Simpan & pulihkan di HP baru","bk"],["support.html","Support","Dukung pengembangan aplikasi","sup"]];
  var main=[["index.html?home=1","Beranda","home"],["digipos.html","DIGIPOS","dg"],["penjualan.html","Penjualan","pj"]];
@@ -37,8 +41,9 @@
  +'@media print{#bbtnav,#bbtsh,#bbtoff{display:none}}';
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var w=document.createElement("nav");w.id="bbtnav";w.setAttribute("aria-label","Navigasi utama");w.setAttribute("data-html2canvas-ignore","true");
- w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0].split("?")[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span></a>'}).join("")
- +'<button class="it" id="bbttl" type="button">'+svg("tools")+'<span>Alat</span></button>'
+ w.innerHTML='<div class="bn">'+main.map(function(m){return '<a class="it'+(here===m[0].split("?")[0]?" cur":"")+'" href="'+m[0]+'">'+svg(m[2])+'<span>'+m[1]+'</span>'+kali(m[0].split("?")[0])+'</a>'}).join("")
+ +tools.map(function(t){return '<a class="it'+(here===t[0]?" cur":"")+'" href="'+t[0]+'">'+svg(t[3])+'<span>'+t[1]+'</span>'+kali(t[0])+'</a>'}).join("")
+ +'<button class="it" id="bbttl" type="button">'+svg("tm")+'<span>Tema</span></button>'
  +'<button class="it" id="bbtrf" type="button">'+svg("rf")+'<span>Refresh</span></button></div>';
  document.body.appendChild(w);
  var rf=document.createElement("script");rf.src="refresh.js";document.body.appendChild(rf);
@@ -54,9 +59,8 @@
  addEventListener("keydown",function(e){if(e.key==="Escape")buka(false)});
  // HP: ☰ sembunyi saat gulir ke bawah, muncul saat digeser ke atas
  var y0=scrollY;addEventListener("scroll",function(){var y=Math.max(0,scrollY);if(y<60)document.documentElement.classList.remove("ngumpet");else if(Math.abs(y-y0)<8)return;else document.documentElement.classList.toggle("ngumpet",y>y0);y0=y},{passive:true});
- var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Alat");
- sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Alat kerja</h2>'
- +tools.map(function(t){return '<a class="'+(here===t[0]?"cur":"")+'" href="'+t[0]+'"><i>'+svg(t[3])+'</i><div><b>'+t[1]+'</b></div></a>'}).join("")+'</div>';
+ var sh=document.createElement("div");sh.id="bbtsh";sh.setAttribute("data-html2canvas-ignore","true");sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Tema");
+ sh.innerHTML='<div class="ov"></div><div class="pn"><div class="gr"></div><h2>Tema</h2></div>';
  document.body.appendChild(sh);
  var tb=document.createElement("button");tb.type="button";tb.style.cssText="display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-top:6px;border:0;border-top:1px solid var(--bd);background:transparent;color:inherit;font:700 15px var(--font,system-ui);min-height:52px;cursor:pointer;text-align:left";
  var tl=function(){var d=document.documentElement.dataset.theme!=="light";tb.textContent=d?"☀️ Ganti ke tema terang":"🌙 Ganti ke tema gelap"};tl();
@@ -67,9 +71,12 @@
   fs.addEventListener("click",function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})});
   document.addEventListener("fullscreenchange",fl);sh.querySelector(".pn").appendChild(fs)}
  var sk=document.createElement("div");sk.className="skins";
- [["w95","🪟 Win 95"],["neo","🟨 Neo"],["modern","✨ Modern"]].forEach(function(o){var x=document.createElement("button");x.type="button";x.dataset.s=o[0];x.textContent=o[1];
-  x.addEventListener("click",function(){document.documentElement.dataset.skin=o[0];try{localStorage.setItem("skin",o[0])}catch(_){}sl()});sk.appendChild(x)});
+ [["w95","🪟 Win 95"],["neo","🟨 Neo"],["modern","✨ Modern"],["genz","🔥 Gen Z"]].forEach(function(o){var x=document.createElement("button");x.type="button";x.dataset.s=o[0];x.textContent=o[1];
+  x.addEventListener("click",function(){document.documentElement.dataset.skin=o[0];try{localStorage.setItem("skin",o[0])}catch(_){}gelap();sl()});sk.appendChild(x)});
  // tema gelap/terang hanya berlaku di tampilan Modern
+ // Gen Z selalu gelap; tema lain kembali ke pilihan terang/gelap pengguna
+ var gelap=function(){var d=document.documentElement;try{d.dataset.theme=d.dataset.skin==="genz"?"dark":(localStorage.getItem("theme2")||"light")}catch(_){}};
+ if(document.documentElement.dataset.skin==="genz")gelap();
  var sl=function(){var c=document.documentElement.dataset.skin||"w95";[].forEach.call(sk.children,function(x){x.className=x.dataset.s===c?"on":""});tb.style.display=c==="modern"?"flex":"none"};sl();
  sh.querySelector(".pn").appendChild(sk);
  document.getElementById("bbttl").addEventListener("click",function(){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}sh.classList.add("open")});
@@ -95,7 +102,7 @@
  /* ---------- FITUR ---------- */
  try{
   // tema otomatis 18.00-06.00 kalau belum pernah pilih manual
-  function auto(){ if(localStorage.getItem("theme2"))return; var h=new Date().getHours(); document.documentElement.dataset.theme=(h>=18||h<6)?"dark":"light"; }
+  function auto(){ if(localStorage.getItem("theme2")||document.documentElement.dataset.skin==="genz")return; var h=new Date().getHours(); document.documentElement.dataset.theme=(h>=18||h<6)?"dark":"light"; }
   auto(); setInterval(auto,600000);
 
   // geser tab dengan jari
