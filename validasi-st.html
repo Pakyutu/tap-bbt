@@ -1,6 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Validasi ST · RADAR Rohil</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ui.css"><script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||"w95"}catch(e){}try{document.documentElement.dataset.theme=localStorage.getItem("theme2")||"light"}catch(e){}</script>
-<style>body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}.w{max-width:1100px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mu);font-size:13px;margin:0 0 8px}
+<style>#fk{display:flex;flex-wrap:wrap;gap:6px;width:100%}html body #fk button{flex:0 0 auto;padding:8px 12px;font-weight:700;cursor:pointer}html body #fk button.on{background:var(--tx)!important;color:var(--card)!important}body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}.w{max-width:1100px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mu);font-size:13px;margin:0 0 8px}
 .fl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fl select,.fl input,.bt{min-height:40px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:6px 10px;font:600 13px system-ui,sans-serif;max-width:100%}.fl input{flex:1;min-width:140px}.rg{display:flex;align-items:center;gap:6px}@media(max-width:600px){.rg{flex:1 1 100%}.rg select{flex:1;min-width:0}}.bt{cursor:pointer}.bt:disabled{opacity:.6}
 .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}.tl div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;min-width:0}.tl small{display:block;color:var(--mu);font-size:11px}.tl b{font-size:18px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:8px}h2{font-size:15px;margin:2px 0 6px}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:right;white-space:nowrap}th.l,td.l{text-align:left}td.nm{white-space:normal;min-width:130px;text-align:left}
@@ -8,7 +8,7 @@ tr[data-id]{cursor:pointer}.sn td{background:var(--bg);text-align:left}.sn table
 @media(max-width:600px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:8px}.card{padding:4px}table{font-size:12px}html[data-skin] body th,html[data-skin] body td{padding:5px 3px!important}td.nm{min-width:88px}}</style></head>
 <body><div class="w">
 <h1>✅ Validasi ST</h1><div class="sub" id="meta">Memuat data…</div>
-<div class="fl"><div class="rg"><select id="ftg" aria-label="Dari tanggal"></select><span class="mu">s.d.</span><select id="ftg2" aria-label="Sampai tanggal"></select></div><select id="ft" aria-label="TAP"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select><select id="fs" aria-label="SF"></select><select id="fk" aria-label="Status"><option value="">Semua outlet</option><option value="non">Ada Non ST</option><option value="st">Ada ST tidak cocok</option><option value="ok">Cocok semua</option></select><input id="q" type="search" placeholder="Cari outlet / ID / SN" autocomplete="off"></div>
+<div class="fl"><div class="rg"><select id="ftg" aria-label="Dari tanggal"></select><span class="mu">s.d.</span><select id="ftg2" aria-label="Sampai tanggal"></select></div><select id="ft" aria-label="TAP"><option value="BBT">Bagan Batu</option><option value="BAA">Bagan Siapi-api</option><option value="UJT">Ujung Tanjung</option><option value="ALL">Cluster Rohil</option></select><select id="fs" aria-label="SF"></select><div id="fk" role="group" aria-label="Status"><button data-k="non">Non ST</button><button data-k="st">ST beda</button><button data-k="ok">Cocok</button><button data-k="allst">Semua ST</button><button data-k="" class="on">Semua</button></div><input id="q" type="search" placeholder="Cari outlet / ID / SN" autocomplete="off"></div>
 <div class="fl"><button class="bt" id="gb" type="button">📷 Kirim gambar</button><button class="bt" id="gsf" type="button">📤 Kirim per SF</button></div>
 <div class="tl" id="tl"></div>
 <div class="card"><h2>Per SF</h2><div class="tw" id="sf"></div></div>
@@ -17,6 +17,10 @@ tr[data-id]{cursor:pointer}.sn td{background:var(--bg);text-align:left}.sn table
 <script src="tap-aktif.js"></script><script src="kirim-sf.js"></script><script src="nav.js"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),f=v=>Math.round(v).toLocaleString("id-ID"),z=v=>v?f(v):'<span class="mu">–</span>';
 const BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],tg=d=>{const[y,m,h]=d.split("-");return +h+" "+BLN[m-1]+" "+y};
+// pilihan status: kolom yang ditampilkan (indeks baris: 6 total, 7 cocok, 8 ST beda, 9 non ST) dan status SN yang ikut
+const PIL={'':{c:[['Total',6],['Cocok',7],['ST beda',8],['Non ST',9]],sn:[0,1,2]},non:{c:[['Non ST',9]],sn:[0]},st:{c:[['ST beda',8]],sn:[1]},ok:{c:[['Cocok',7]],sn:[2]},allst:{c:[['Cocok',7],['ST beda',8],['Total ST',-1]],sn:[1,2]}};
+let FK='';
+const kol=()=>PIL[FK].c,nil=(r,i)=>i<0?r[7]+r[8]:r[i],jk=a=>kol().map(k=>a.reduce((s,r)=>s+nil(r,k[1]),0)),ada=r=>!FK||jk([r]).some(x=>x>0);
 let D={rows:[],sn:{}},CUR=[],BUKA=new Set(),SN=true;
 try{SN=localStorage.getItem("vsn")!=="0"}catch(e){}
 const OK=typeof TAPOK==="function"?TAPOK:()=>true;
@@ -28,17 +32,17 @@ const diTap=()=>D.rows.filter(r=>$("ft").value==="ALL"||r[4]===$("ft").value);
 const sfNama=r=>r[5]+($("ft").value==="ALL"?" ("+r[4]+")":"");
 const perSF=a=>{const m={};a.forEach(r=>(m[sfNama(r)]=m[sfNama(r)]||[]).push(r));return Object.entries(m).sort((x,y)=>x[0].localeCompare(y[0]))};
 const namaO=r=>r[2]||r[1];
-function saring(){const s=$("fs").value,k=$("fk").value,q=$("q").value.trim().toLowerCase();
-  return diTap().filter(r=>(!s||sfNama(r)===s)&&(!k||(k==="non"?r[9]:k==="st"?r[8]:!r[8]&&!r[9]))&&(!q||(namaO(r)+" "+r[1]).toLowerCase().includes(q)||semuaSn(r[1]).some(x=>x[0].includes(q)||x[1].includes(q)||(/^\d{8,}$/.test(q)&&q.length===x[0].length&&q>=x[0]&&q<=x[1])))).sort((a,b)=>b[9]-a[9]||b[8]-a[8]||namaO(a).localeCompare(namaO(b)))}
+function saring(){const s=$("fs").value,q=$("q").value.trim().toLowerCase();
+  return diTap().filter(r=>(!s||sfNama(r)===s)&&ada(r)&&(!q||(namaO(r)+" "+r[1]).toLowerCase().includes(q)||semuaSn(r[1]).some(x=>x[0].includes(q)||x[1].includes(q)||(/^\d{8,}$/.test(q)&&q.length===x[0].length&&q>=x[0]&&q<=x[1])))).sort((a,b)=>(FK?jk([b]).at(-1)-jk([a]).at(-1):b[9]-a[9]||b[8]-a[8])||namaO(a).localeCompare(namaO(b)))}
 const semuaSn=id=>(D.sn[id]||[]).slice();
-function isiSn(id){const a=semuaSn(id);if(!a.length)return '<span class="mu">Nomor SN belum diambil robot.</span>';
+function isiSn(id){const a=semuaSn(id).filter(x=>PIL[FK].sn.includes(x[4]));if(!a.length)return '<span class="mu">'+(FK==="ok"?"SURYA tidak memberi daftar SN yang cocok.":semuaSn(id).length?"Tidak ada SN untuk pilihan ini.":"Nomor SN belum diambil robot.")+'</span>';
   return '<table><tr><th class="l">SN awal – akhir</th><th>Qty</th><th class="l">Status</th></tr>'+a.sort((x,y)=>x[4]-y[4]).map(x=>`<tr><td class="l"><span class="cp">${x[0]}</span><br><span class="cp">${x[1]}</span><br><span class="mu">${esc(x[3])}${x[5]?" · "+tg(x[5]):""}</span></td><td>${f(x[2])}</td><td class="l ${x[4]?"":"non"}">${["Non ST","ST beda","Cocok"][x[4]]}</td></tr>`).join("")+"</table>"}
 function gambarUlang(){$("tsn").textContent=SN?"Tutup SN":"Tampilkan SN";const semua=diTap(),sfs=perSF(semua).map(x=>x[0]),s=$("fs").value;
   $("fs").innerHTML='<option value="">Semua SF</option>'+sfs.map(n=>`<option>${esc(n)}</option>`).join("");$("fs").value=sfs.includes(s)?s:"";
-  CUR=saring();const t=jml(CUR);
-  $("tl").innerHTML=[["Total SN",t[0]],["Cocok",t[1]],["ST tidak cocok",t[2]],["Non ST",t[3]]].map(x=>`<div><small>${x[0]}</small><b>${f(x[1])}</b></div>`).join("");
-  $("sf").innerHTML='<table><tr><th class="l">SF</th><th>Outlet</th><th>Total</th><th>Cocok</th><th>ST beda</th><th>Non ST</th></tr>'+perSF(CUR).map(([n,a])=>{const j=jml(a);return `<tr><td class="nm">${esc(n)}</td><td>${a.length}</td><td>${f(j[0])}</td><td>${z(j[1])}</td><td>${z(j[2])}</td><td class="non">${z(j[3])}</td></tr>`}).join("")+"</table>";
-  $("ls").innerHTML=CUR.length?'<table><tr><th class="l">Outlet</th><th>Total</th><th>Cocok</th><th>ST beda</th><th>Non ST</th></tr>'+CUR.map(r=>`<tr data-id="${esc(r[1])}"><td class="nm"><b>${esc(namaO(r))}</b><br><span class="mu">${esc(r[1])} · ${esc(r[5])}</span></td><td>${f(r[6])}</td><td>${z(r[7])}</td><td>${z(r[8])}</td><td class="non">${z(r[9])}</td></tr>`+(SN!==BUKA.has(r[1])?`<tr class="sn"><td colspan="5">${isiSn(r[1])}</td></tr>`:"")).join("")+"</table>":'<div class="mu">Tidak ada data untuk pilihan ini.</div>';}
+  CUR=saring();const t=jk(CUR),K2=kol(),sel=(v,i)=>`<td${K2[i][1]===9?' class="non"':''}>${K2[i][1]===6?f(v):z(v)}</td>`,th=K2.map(k=>`<th>${k[0]}</th>`).join("");
+  $("tl").innerHTML=K2.map((k,i)=>`<div><small>${k[1]===6?"Total SN":k[1]===8?"ST tidak cocok":k[0]}</small><b>${f(t[i])}</b></div>`).join("");
+  $("sf").innerHTML='<table><tr><th class="l">SF</th><th>Outlet</th>'+th+'</tr>'+perSF(CUR).map(([n,a])=>`<tr><td class="nm">${esc(n)}</td><td>${a.length}</td>${jk(a).map(sel).join("")}</tr>`).join("")+"</table>";
+  $("ls").innerHTML=CUR.length?'<table><tr><th class="l">Outlet</th>'+th+'</tr>'+CUR.map(r=>`<tr data-id="${esc(r[1])}"><td class="nm"><b>${esc(namaO(r))}</b><br><span class="mu">${esc(r[1])} · ${esc(r[5])}</span></td>${jk([r]).map(sel).join("")}</tr>`+(SN!==BUKA.has(r[1])?`<tr class="sn"><td colspan="${K2.length+1}">${isiSn(r[1])}</td></tr>`:"")).join("")+"</table>":'<div class="mu">Tidak ada data untuk pilihan ini.</div>';}
 let TGL=[],URUT=0;const SIMPAN={};
 const rentang=()=>{let a=$("ftg").value,b=$("ftg2").value;if(a>b)[a,b]=[b,a];return [a,b]};
 const tRentang=()=>{const[a,b]=rentang();return a===b?tg(a):tg(a)+" s.d. "+tg(b)};
@@ -54,19 +58,19 @@ async function muat(){BUKA.clear();const no=++URUT,[a,b]=rentang(),hari=TGL.filt
   if(no!==URUT)return;D=hasil;$("meta").textContent=ket;$("gb").disabled=$("gsf").disabled=false;gambarUlang()}
 document.addEventListener("click",e=>{const c=e.target.closest(".cp");if(c){navigator.clipboard&&navigator.clipboard.writeText(c.textContent);const t=c.textContent;c.textContent="Tersalin";setTimeout(()=>c.textContent=t,900);return}
   const tr=e.target.closest("tr[data-id]");if(tr){BUKA.has(tr.dataset.id)?BUKA.delete(tr.dataset.id):BUKA.add(tr.dataset.id);gambarUlang()}});
-$("tsn").onclick=()=>{SN=!SN;BUKA.clear();try{localStorage.setItem("vsn",SN?"1":"0")}catch(e){}gambarUlang()};$("ftg").onchange=$("ftg2").onchange=muat;$("ft").onchange=()=>{try{localStorage.setItem("tap",$("ft").value)}catch(e){}gambarUlang()};$("fs").onchange=$("fk").onchange=$("q").oninput=gambarUlang;
+$("tsn").onclick=()=>{SN=!SN;BUKA.clear();try{localStorage.setItem("vsn",SN?"1":"0")}catch(e){}gambarUlang()};$("ftg").onchange=$("ftg2").onchange=muat;$("ft").onchange=()=>{try{localStorage.setItem("tap",$("ft").value)}catch(e){}gambarUlang()};$("fs").onchange=$("q").oninput=gambarUlang;$("fk").onclick=e=>{const b=e.target.closest("button");if(!b)return;FK=b.dataset.k;[...$("fk").children].forEach(x=>x.classList.toggle("on",x===b));gambarUlang()};
 let H2C;const h2c=()=>window.html2canvas?Promise.resolve():H2C||(H2C=new Promise((ok,no)=>{const s=document.createElement("script");s.src="html2canvas-pro.min.js";s.onload=ok;s.onerror=()=>{H2C=null;no()};document.head.appendChild(s)}));
-const K=["Total","Cocok","ST beda","Non ST"],judul=()=>"Validasi ST · "+tRentang()+" · "+$("ft").selectedOptions[0].text,ket=()=>$("meta").textContent;
-const gOutlet=(n,a,no)=>KSF.gambar(judul()+" · "+n,ket(),["No","Outlet","ID Outlet"].concat(K),a.map((r,i)=>[String(i+1),namaO(r),r[1],r[6],r[7],r[8],r[9]]),["","TOTAL ("+a.length+" outlet)","",...jml(a)],no+" "+n);
+const judul=()=>"Validasi ST · "+(FK?$("fk").querySelector(".on").textContent+" · ":"")+tRentang()+" · "+$("ft").selectedOptions[0].text,ket=()=>$("meta").textContent;
+const gOutlet=(n,a,no)=>KSF.gambar(judul()+" · "+n,ket(),["No","Outlet","ID Outlet"].concat(kol().map(k=>k[0])),a.map((r,i)=>[String(i+1),namaO(r),r[1],...jk([r])]),["","TOTAL ("+a.length+" outlet)","",...jk(a)],no+" "+n);
 async function kirim(tb,buat){const asal=tb.textContent;tb.disabled=true;tb.textContent="Membuat…";
   try{if(!CUR.length){tb.textContent="Tidak ada data";return}await h2c();KSF.daftar(await buat(tb));tb.textContent=asal}
   catch(e){tb.textContent="Gagal, coba lagi"}finally{tb.disabled=false;setTimeout(()=>tb.textContent=asal,2500)}}
 $("gb").onclick=e=>kirim(e.currentTarget,async()=>[await gOutlet($("fs").value||"Semua SF",CUR,"00")]);
 $("gsf").onclick=e=>kirim(e.currentTarget,async tb=>{const g=perSF(CUR);
-  const out=[await KSF.gambar(judul()+" · Total per SF",ket(),["SF","Outlet"].concat(K),g.map(([n,a])=>[n,a.length,...jml(a)]),["TOTAL",CUR.length,...jml(CUR)],"00 Total")];
+  const out=[await KSF.gambar(judul()+" · Total per SF",ket(),["SF","Outlet"].concat(kol().map(k=>k[0])),g.map(([n,a])=>[n,a.length,...jk(a)]),["TOTAL",CUR.length,...jk(CUR)],"00 Total")];
   let n=0;for(const[s,a]of g){n++;tb.textContent="Membuat "+n+"/"+g.length+"…";const no=String(n).padStart(2,"0");out.push(await gOutlet(s,a,no));
-    const sn=[];a.forEach(r=>(D.sn[r[1]]||[]).filter(x=>!x[4]).forEach(x=>sn.push([namaO(r),x[0],x[1],x[2],x[3]])));
-    if(sn.length)out.push(await KSF.gambar(judul()+" · "+s+" · SN Non ST",ket(),["Outlet","SN awal","SN akhir","Qty","Paket"],sn,["TOTAL","","",sn.reduce((t,x)=>t+x[3],0),""],no+" "+s+" SN Non ST"))}
+    const sn=[];const st=PIL[FK].sn.includes(1)&&!PIL[FK].sn.includes(0),mau=st?1:0,lbl=st?"ST beda":"Non ST";if(FK!=="ok")a.forEach(r=>(D.sn[r[1]]||[]).filter(x=>x[4]===mau).forEach(x=>sn.push([namaO(r),x[0],x[1],x[2],x[3]])));
+    if(sn.length)out.push(await KSF.gambar(judul()+" · "+s+" · SN "+lbl,ket(),["Outlet","SN awal","SN akhir","Qty","Paket"],sn,["TOTAL","","",sn.reduce((t,x)=>t+x[3],0),""],no+" "+s+" SN "+lbl))}
   return out});
 ambil("validasi/index.json").then(I=>{if(!I.length)throw 0;TGL=I.map(x=>x[0]);$("ftg").innerHTML=$("ftg2").innerHTML=I.map(x=>`<option value="${x[0]}">${tg(x[0])}</option>`).join("");muat()}).catch(()=>{$("meta").textContent="Belum ada data. Robot sedang mengisi.";$("gb").disabled=$("gsf").disabled=true});
 </script></body></html>
