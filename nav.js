@@ -397,6 +397,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
    var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n,awal=true;
    while(n=w.nextNode()){var t=n.data.replace(/\boutlet\b/g,"Outlet").replace(/\bgap\b/g,"Gap");
     if(awal&&t.trim()){t=t.replace(/^(\s*)([a-z])/,function(m,a,c){return a+c.toUpperCase()});if(outlet)t=t.replace(/^(Target \d[\d.]*)(?= ·)/,"$1 Outlet");awal=false}
+    if(outlet)t=t.replace(/(Gap [-−+]?\d[\d.]*)\s*$/,"$1 Outlet");
     if(t!==n.data)n.data=t}
   });
  }
