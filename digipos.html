@@ -208,13 +208,13 @@ const UNL=()=>st.prod!=="SA";
 function ring(){
   const a=sel(),g=agg(a),sfs=st.sf?[st.sf]:SF,[tR,tB]=tgt(sfs),fs=fullScope();
   const k=(t,v,s)=>`<div class="k"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  if(st.prod==="ALL"){let h=`<div class="kpi">${k("Outlet PJP",f(g.n),`${f(g.nol)} outlet belum memiliki ST`)}`,c="";
+  if(st.prod==="ALL"){let h=`<div class="kpi">${k("Outlet PJP",f(g.n),`${f(g.nol)} outlet belum ST`)}`,c="";
     for(const p of PROD){const x=aggP(a,p),t=sfs.reduce((s,z)=>s+p.tg(z),0);
       h+=k(`OA ${p.n} (≥${p.min()} pcs)`,f(x.oa),(fs?`Target ${f(t)} · ${pc(x.oa,t)} <span class="dn">gap ${f(x.oa-t)}</span>`:`${pc(x.oa,x.n)} dari outlet terpilih`)+`<br>ST ${f(x.st)} pcs`);
       const rows=SF.filter(s=>!st.sf||s===st.sf).map(s=>({nm:s,v:aggP(a.filter(o=>o.sf===s),p).oa,t:fs?p.tg(s):null})).sort((m,n)=>n.v-m.v);
       c+=`<div class="card"><h3>OA ${p.n} per SF</h3>${hbars(rows,Math.max(1,...rows.map(r=>Math.max(r.v,r.t||0))))}</div>`}
     return h+k("ST VF By.U Unlimited",f(g.stU),`${f(g.ou)} outlet`)+"</div>"+c}
-  let h=`<div class="kpi">${k("Outlet PJP",f(g.n),`${f(g.nol)} outlet belum memiliki ST`)}
+  let h=`<div class="kpi">${k("Outlet PJP",f(g.n),`${f(g.nol)} outlet belum ST`)}
   ${k(`OA ${L.a} (≥${L.ta} ${L.ua})`,f(g.reg),fs?`Target ${f(tR)} · ${pc(g.reg,tR)} <span class="dn">gap ${f(g.reg-tR)}</span>`:`${pc(g.reg,g.n)} dari outlet terpilih`)}
   ${k(`OA ${L.b} (≥${L.tb} ${L.ub})`,f(g.byu),fs?`Target ${f(tB)} · ${pc(g.byu,tB)} <span class="dn">gap ${f(g.byu-tB)}</span>`:`${pc(g.byu,g.n)} dari outlet terpilih`)}
   ${k(`Total ST ${L.a}`,f(g.stR),`${L.b} ${f(g.stB)} pcs`)}${UNL()?k(`ST ${L.b} Unlimited`,f(g.stU),`${g.stB?Math.round(g.stU/g.stB*100):0}% dari ST ${L.b} · ${f(g.ou)} outlet`):""}</div>`;
