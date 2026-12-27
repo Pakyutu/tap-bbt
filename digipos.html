@@ -242,7 +242,7 @@ function hari(){
   const cell=(x)=>{if(!x.n)return `<td class="mu">–</td>`;const r=x.oa/x.n;const c=x.oa===0?"dn":r<.4?"wr":"up";return `<td class="hm ${c}" title="${x.oa} dari ${x.n} outlet ≥${tg} pcs">${x.oa}/${x.n}</td>`};
   const r=SF.filter(s=>!st.sf||s===st.sf).map(s=>`<tr><td>${s}</td>${hs.map(h=>cell(aggP(a.filter(o=>o.sf===s&&o.pjp===h),p))).join("")}${cell(aggP(a.filter(o=>o.sf===s),p))}</tr>`).join("");
   const tot=`<tr class="tot"><td>Total</td>${hs.map(h=>cell(aggP(a.filter(o=>o.pjp===h),p))).join("")}${cell(aggP(a,p))}</tr>`;
-  return `${L2.length>1?`<div class="seg" id="hjsel" style="margin-bottom:10px">${L2.map(x=>`<button data-v="${x.k}" class="${x.k===p.k?"on":""}">${x.n}</button>`).join("")}</div>`:""}<div class="card tw"><h3>OA ${p.n} per rute hari (aktif / total outlet)</h3><table><tr><th>SF</th>${hs.map(h=>`<th style="text-align:center">${h}</th>`).join("")}<th style="text-align:center">Total</th></tr>${r}${tot}</table>
+  return `${L2.length>1?`<div class="seg" id="hjsel" style="margin-bottom:10px">${L2.map(x=>`<button data-v="${x.k}" class="${x.k===p.k?"on":""}">${x.n}</button>`).join("")}</div>`:""}<div class="card tw"><h3>OA ${p.n} per hari (aktif/total)</h3><table><tr><th>SF</th>${hs.map(h=>`<th style="text-align:center">${h}</th>`).join("")}<th style="text-align:center">Total</th></tr>${r}${tot}</table>
   <div class="lg"><span class="dn">■ 0 outlet aktif</span><span class="wr">■ di bawah 40%</span><span class="up">■ 40% ke atas</span></div></div>`;
 }
 function kecTab(){

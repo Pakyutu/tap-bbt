@@ -514,3 +514,9 @@ html[data-skin="neo"] body .kpi>.k.kx .kb{background:#fff;border:1.5px solid #11
 html[data-skin="w95"] body .kpi>.k.kx{border-radius:0}html[data-skin="w95"] body .kpi>.k.kx::after,html[data-skin="w95"] body .kpi>.k.kx .kb,html[data-skin="w95"] body .kpi>.k.kx .kb>i{border-radius:0}
 @media (max-width:899px){html body .kpi>.k.kx:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:899px){html body .panel .kpi{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}html body .panel .kpi>.k .v{font-size:23px;overflow-wrap:anywhere}}
+
+/* Teks tidak turun baris */
+.kpi>.k{min-width:0}
+.kpi{grid-auto-flow:row dense}
+.tw th{white-space:nowrap}
+.kpi>.k.kx>.t{margin-right:34px}
