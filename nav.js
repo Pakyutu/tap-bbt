@@ -62,6 +62,10 @@
  var tl=function(){var d=document.documentElement.dataset.theme!=="light";tb.textContent=d?"☀️ Ganti ke tema terang":"🌙 Ganti ke tema gelap"};tl();
  tb.addEventListener("click",function(){var n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("theme2",n)}catch(_){}tl()});
  sh.querySelector(".pn").appendChild(tb);
+ if(document.documentElement.requestFullscreen){var fs=document.createElement("button");fs.type="button";fs.style.cssText=tb.style.cssText;
+  var fl=function(){fs.textContent=document.fullscreenElement?"⤢ Keluar layar penuh":"⛶ Layar penuh"};fl();
+  fs.addEventListener("click",function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})});
+  document.addEventListener("fullscreenchange",fl);sh.querySelector(".pn").appendChild(fs)}
  var sk=document.createElement("div");sk.className="skins";
  [["w95","🪟 Win 95"],["neo","🟨 Neo"],["modern","✨ Modern"]].forEach(function(o){var x=document.createElement("button");x.type="button";x.dataset.s=o[0];x.textContent=o[1];
   x.addEventListener("click",function(){document.documentElement.dataset.skin=o[0];try{localStorage.setItem("skin",o[0])}catch(_){}sl()});sk.appendChild(x)});
