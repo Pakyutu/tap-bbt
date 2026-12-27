@@ -19,7 +19,7 @@ html body #otab tr.orow td[data-k=sep]{order:10}
 html body #otab tr.orow td.dn,html body #otab tr.orow td .dn{color:#b3261e!important}html body #otab tr.orow td.up,html body #otab tr.orow td .up{color:#137333!important}
 html body #otab tr.orow td::before{display:block!important;font-size:11px!important;font-weight:500!important;opacity:.7;text-align:left!important}
 html body #otab tr.orow td[data-k=nm]::before,html body #otab tr.orow td[data-k=id]::before,html body #otab tr.orow td[data-k=rs]::before,html body #otab tr.orow td[data-k=sf]::before,html body #otab tr.orow td[data-k=kec]::before,html body #otab tr.orow td[data-k=pjp]::before{display:none!important}
-}</style><style>html body.tab-out .gsearch{display:none!important}@media(max-width:700px){html body #tgl{flex:1 1 100%!important}html body #tgl select{flex:1 1 0;min-width:0;width:auto!important}}@media(max-width:700px){html body .top h1{padding-left:52px!important}}</style></head><body>
+}</style><style>html body.tab-out .gsearch{display:none!important}html body.tab-tj :is(#prod,#pvw,#tgl,.lbl){display:none!important}@media(max-width:700px){html body #app:not(.cap) .tjt table.mcard tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #app:not(.cap) .tjt table.mcard tr td:last-child{grid-column:1/-1!important}}@media(max-width:700px){html body #tgl{flex:1 1 100%!important}html body #tgl select{flex:1 1 0;min-width:0;width:auto!important}}@media(max-width:700px){html body .top h1{padding-left:52px!important}}</style></head><body>
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Penjualan Cluster Rokan Hilir</title>
@@ -551,12 +551,16 @@ function rOut(rs){
   const sl=r.slice(S.page*PS,S.page*PS+PS);
   let h='<tr>'+cols.map(c=>{const lab=(S.gab||S.eks)&&/^(PV|SA|NGRS) /.test(c[1])||/^kt\d/.test(c[0])?c[1]:c[0]==='o'?per(bln('Okt')):c[0]==='n'?(c[3]?'Total ':'')+per(bln('Nov')):c[0]==='d6'?`Jual ${rb()} ${bln('Nov')}`:c[1];return `<th class="s${c[2]?'':' l'}${c[0]==='id'?' fz1':c[0]==='nm'?' fz2':c[0]==='rs'?' fz3':''}" data-s="${c[0]}">${lab}${S.sk===c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
   const cell=(x,k)=>k==='id'?`<td class="fz1">${x.id}</td>`:k==='rs'?`<td class="fz3">${x.rs}</td>`:k==='nm'?`<td class="l nmc fz2">${esc(x.nm)}${x.kat==='Top 20'?'<span class="tag">Top 20</span>':''}</td>`:k==='kec'||k==='sf'||k==='pjp'||/^kt\d/.test(k)?`<td class="l">${esc(x[k])}</td>`:k==='gap'?g(x.gap):k==='mom'?pc(x.n,x.o):k==='gg'?g(x.gg):k==='gm'?pc(x.gn,x.go):k==='d6'?`<td>${x.d6>0?f(x.d6):'<span class="mu">–</span>'}</td>`:`<td>${f(x[k])}</td>`;
-  sl.forEach(x=>{h+=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
+  const baris1=x=>{let h=`<tr class="cl orow" data-id="${x.id}|${x.rs}">${cols.map(c=>cell(x,c[0])).join('')}</tr>`;
     if(S.open===x.id+'|'+x.rs){const mx=Math.max(...x.m,x.n,1);
-      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${PL} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}});
+      h+=`<tr class="det"><td colspan="${cols.length}"><div style="font-size:12px;margin-bottom:4px"><b>${esc(x.nm)}</b> · ID ${x.id} · RS ${x.rs} · ${PL} per bulan</div><div class="mini">${x.m.concat([x.n]).map((v,i)=>`<div class="${i==10?'nv':''}" style="height:${Math.max(2,v/mx*46)}px" title="${i<10?MONf()[i]:`${bln('Nov')} MTD`}: ${f(v)}"></div>`).join('')}</div><div class="minil">${MONf().concat([`${bln('Nov')}*`]).map(m=>`<span>${m}</span>`).join('')}</div><div class="minil">${x.m.concat([x.n]).map(v=>`<span>${f(v)}</span>`).join('')}</div></td></tr>`}return h};
+  const sig=r.map(x=>x.id).join();if(sig!==OSIG){OSIG=sig;ON=60}
+  sl.slice(0,ON).forEach(x=>h+=baris1(x));
+  OMORE=n=>{if(ON>=r.length)return;const a=ON;ON=Math.min(r.length,n===0?r.length:ON+n);const T=$('otab'),B=T.tBodies[T.tBodies.length-1];B.insertAdjacentHTML('beforeend',r.slice(a,ON).map(baris1).join(''));tandai()};
+  const tandai=()=>$('otab').querySelectorAll('tr.orow').forEach(tr=>[...tr.cells].forEach((td,i)=>td.dataset.k=cols[i][0]));
   if(!sl.length)h+=`<tr><td colspan="${cols.length}" class="mu">Tidak ada outlet yang cocok</td></tr>`;
   $('otab').innerHTML=h;
-  $('otab').querySelectorAll('tr.orow').forEach(tr=>[...tr.cells].forEach((td,i)=>td.dataset.k=cols[i][0]));
+  tandai();
   {const c=(on,k,v,l)=>`<button data-${k}="${v}" class="${on?'on':''}">${l}</button>`;
    $('obar').innerHTML='<div class="fg"><span>Outlet</span><div class="fc">'+`<button data-fkat="1" class="${S.kat?'on':''}">${S.kat?esc(S.kat.split(',').join(', ')):'Semua kategori'} ▾</button>`+(S.kat?c(false,'fk','','✕'):'')+'</div></div><div class="fg"><span>Urutan</span><div class="fc">'+c(S.sk==='gap'&&S.sd===1,'fo','def','Default')+c(S.sk==='n'&&S.sd===-1,'fo','max','Terbesar')+c(S.sk==='n'&&S.sd===1,'fo','min','Terkecil')+'</div></div>'}
   $('pg').innerHTML=`${f(r.length)} outlet`;
@@ -798,23 +802,23 @@ function anomCard(){
   return `<div class="card"><h3>Deteksi anomali otomatis · ${S.prod} <span class="cnt">${tot}</span></h3>${h||'<div class="mu">Tidak ada anomali terdeteksi.</div>'}</div>`;
 }
 
+// kolom per produk dulu (PV Reguler, PV By.U, SA Simpati, SA By.U), Total paling kanan; urutan asal TJ: [SA Simpati, SA By.U, SA All, PV Reg, PV By.U, PV All]
+const TJK=[['PV','Reguler',3],['PV','By.U',4],['SA','Simpati',0],['SA','By.U',1]];
+let TJROWS=[];
 function rTj(){
-  const el=$('p-tj');if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Belum ada data</div></div>';return}
+  const el=$('p-tj');TJROWS=[];if(typeof TJ==='undefined'||!TJ.v){el.innerHTML='<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Belum ada data</div></div>';return}
   const sp=S.prod,sv=S.pvar;S.prod='PV';S.pvar='';let L;try{L=rows()}finally{S.prod=sp;S.pvar=sv}
-  const v=id=>TJ.v[String(id)]||null,K=['SA Simpati','SA By.U','SA Total','PV Reguler','PV By.U','PV Total'];
-  const sum=a=>{const s=[0,0,0,0,0,0];let n=0;a.forEach(o=>{const x=v(o.id);if(!x)return;n++;x.forEach((q,i)=>s[i]+=q)});return{n,s}};
-  const T=sum(L),A=L.filter(o=>v(o.id)),by={};A.forEach(o=>(by[o.sf]=by[o.sf]||[]).push(o));
-  const cell=(q,b)=>`<td${b?' style="font-weight:700"':''}>${q?f(q):'<span class="mu">–</span>'}</td>`;
-  const sfr=Object.entries(by).map(([sf,a])=>({sf,...sum(a)})).sort((a,b)=>(b.s[2]+b.s[5])-(a.s[2]+a.s[5]));
-  const key=S.tjk==null?-1:S.tjk,kv=x=>key>=0?x[key]:x[2]+x[5];
-  const LL=A.filter(o=>kv(v(o.id))>0).sort((a,b)=>kv(v(b.id))-kv(v(a.id))).slice(0,100);
-  const hd='<th>Simpati</th><th>By.U</th><th>Total</th><th>Reguler</th><th>By.U</th><th>Total</th>';
+  const nil=a=>a.every(x=>!x),jml=a=>[0,1,2,3,4].map(i=>a.reduce((t,o)=>t+o.a[i],0));
+  const A=L.map(o=>{const x=TJ.v[String(o.id)];if(!x)return null;const a=TJK.map(k=>x[k[2]]||0);if(nil(a))return null;a.push(a[0]+a[1]+a[2]+a[3]);return{nm:o.nm,id:o.id,sf:o.sf,pjp:o.pjp,kec:o.kec,a}}).filter(Boolean).sort((a,b)=>b.a[4]-a.a[4]);
+  TJROWS=A;const T=jml(A),by={};A.forEach(o=>(by[o.sf]=by[o.sf]||[]).push(o));
+  const sfr=Object.entries(by).map(([sf,a])=>({sf,n:a.length,a:jml(a)})).sort((a,b)=>b.a[4]-a.a[4]);
+  const sel=a=>a.map((q,i)=>`<td${i===4?' style="font-weight:800"':''}>${q?f(q):'<span class="mu">–</span>'}</td>`).join('');
+  const hd=TJK.map(k=>`<th>${k[0]} <br>${k[1]}</th>`).join('')+'<th>Total</th>';
+  const kpi=(t,q,s)=>`<div class="k"><div class="t">${t}</div><div class="v">${f(q)}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
   el.innerHTML=`<div class="card"><h3>📦 Titip Jual</h3><div class="sub">Data s/d ${TJ.d} ${bln('Nov')}</div>
-  <div class="kpi" style="margin-top:10px"><div class="k"><div class="t">Outlet titip jual</div><div class="v">${f(T.n)}</div><div class="s">dari ${f(L.length)} outlet terpilih</div></div>
-  <div class="k"><div class="t">SA Total</div><div class="v">${f(T.s[2])}</div><div class="s">Simpati ${f(T.s[0])} · By.U ${f(T.s[1])}</div></div>
-  <div class="k"><div class="t">PV Total</div><div class="v">${f(T.s[5])}</div><div class="s">Reguler ${f(T.s[3])} · By.U ${f(T.s[4])}</div></div></div></div>
-  <div class="card tw"><h3>Per SF</h3><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th class="l">SF</th><th>Outlet</th>${hd}</tr>${sfr.map(r=>`<tr><td class="l"><b>${esc(fst(r.sf))}</b></td><td>${r.n}</td>${r.s.map((q,i)=>cell(q,i===2||i===5)).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total</td><td>${T.n}</td>${T.s.map(q=>`<td>${f(q)}</td>`).join('')}</tr></table></div>
-  <div class="card tw"><h3>Daftar outlet</h3><div class="sub">${LL.length} outlet${LL.length>=100?' (100 teratas)':''}</div><table><tr><th></th><th></th><th colspan="3" style="text-align:center">SA</th><th colspan="3" style="text-align:center">PV</th></tr><tr><th>#</th><th class="l">Outlet</th>${hd}</tr>${LL.map((o,i)=>`<tr><td class="mu">${i+1}</td><td class="l"><b>${esc(o.nm)}</b><br><span class="mu" style="font-size:11px">${o.id} · ${esc(fst(o.sf))} · ${esc(o.kec||'')}</span></td>${v(o.id).map((q,j)=>cell(q,j===2||j===5)).join('')}</tr>`).join('')}</table></div>`}
+  <div class="kpi" style="margin-top:10px">${TJK.map((k,i)=>kpi(k[0]+' '+k[1],T[i])).join('')}${kpi('Total',T[4])}${kpi('Outlet titip jual',A.length,'dari '+f(L.length)+' outlet')}</div></div>
+  <div class="card tw tjt"><h3>Per SF</h3><table><tr><th class="l">SF</th>${hd}</tr>${sfr.map(r=>`<tr><td class="l"><b>${esc(fst(r.sf))}</b><br><span class="mu">${r.n} outlet</span></td>${sel(r.a)}</tr>`).join('')}<tr class="tot"><td class="l">Total<br><span class="mu">${A.length} outlet</span></td>${sel(T)}</tr></table></div>
+  <div class="card tw tjt"><h3>Daftar outlet (${A.length})</h3><table><tr><th class="l">Outlet</th>${hd}</tr>${A.map(o=>`<tr><td class="l nmc"><b>${esc(o.nm)}</b><br><span class="mu">${o.id} · ${esc(fst(o.sf))}</span></td>${sel(o.a)}</tr>`).join('')}</table></div>`}
 
 function rKunj(){
   const sfs=[...new Set(D.O.map(x=>x.sf))].sort();
@@ -841,6 +845,10 @@ function rankCard(rs){
 
 // ===== Fitur "wow": skor kesehatan, sparkline, lencana status, pencarian cepat, animasi angka =====
 let LASTOUT=[];
+// daftar outlet digambar bertahap supaya HP tidak macet; Excel membaca tabel, jadi lengkapi dulu sebelum diunduh
+let OSIG='',ON=60,OMORE=null;
+addEventListener('scroll',()=>{if(S.tab==='out'&&OMORE&&$('otab').getBoundingClientRect().bottom<innerHeight*3)OMORE(60)},{passive:true});
+document.addEventListener('click',e=>{if(OMORE&&e.target.closest('#xall,.xb,.xallw'))OMORE(0)},true);
 const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 function spark(m,w=78,h=22){const v=m.filter(x=>x!=null),mx=Math.max(...v,1),mn=Math.min(...v,0);const X=i=>2+i*(w-4)/(v.length-1||1),Y=x=>h-2-(h-4)*(x-mn)/((mx-mn)||1);
   const p=v.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join('');
@@ -876,7 +884,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gres button');i
   if(!e.target.closest('.gsearch'))$('gres').hidden=true});
 
 function render(){
-  const TT=S.tot&&S.tab==='out';$('ptot').hidden=S.tab!=='out';document.body.classList.toggle('tab-out',S.tab==='out');
+  const TT=S.tot&&S.tab==='out';$('ptot').hidden=S.tab!=='out';document.body.classList.toggle('tab-out',S.tab==='out');document.body.classList.toggle('tab-tj',S.tab==='tj');
   document.querySelectorAll('#prod button').forEach(b=>b.classList.toggle('on',TT?b.dataset.v==='T':b.dataset.v===S.prod));
   const dop=(L,v)=>L.map(d=>`<option value="${d}"${d===v?' selected':''}>${d} ${bln('Nov')} (${dn(d).slice(0,3)})</option>`).join('');
   $('fa').innerHTML=dop(optA().filter(x=>x<=rb()),ra());$('fb').innerHTML=dop(optB(),rb());
@@ -911,9 +919,9 @@ function baris(){const F=FU();if(!F)return [];
   return src.map(r=>{const v=F.o[String(r.id)]||[],a=[v[2]||0,v[5]||0,v[8]||0,v[11]||0];a.push(a[0]+a[1]+a[2]+a[3]);return{nm:r.nm,id:r.id,sf:r.sf,pjp:r.pjp,a}})}
 const h2c=()=>window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='html2canvas-pro.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 async function kirimGambar(tb,perSF){const asal=tb.textContent;tb.disabled=true;tb.textContent='Membuat…';
-  try{const R=baris();if(!R.length){toast('Tidak ada data varian untuk pilihan ini');return}
+  try{const tj=S.tab==='tj',R=tj?TJROWS:baris();if(!R.length){toast(tj?'Tidak ada titip jual untuk pilihan ini':'Tidak ada data varian untuk pilihan ini');return}
     await h2c();const F=FU(),jml=a=>GK.map((_,i)=>a.reduce((t,x)=>t+x.a[i],0));
-    const judul='Penjualan · '+$('ftap').selectedOptions[0].text+' · 1–'+F.c+' '+bln('Nov'),ket='Data s/d '+F.c+' '+bln('Nov')+(S.kec?' · '+S.kec:'')+(S.sf?' · '+S.sf:'')+(S.pjp?' · PJP '+S.pjp:'');
+    const c=tj?TJ.d:F.c,judul=(tj?'Titip Jual · ':'Penjualan · ')+$('ftap').selectedOptions[0].text+(tj?' · s/d ':' · 1–')+c+' '+bln('Nov'),ket='Data s/d '+c+' '+bln('Nov')+(S.kec?' · '+S.kec:'')+(S.sf?' · '+S.sf:'')+(S.pjp?' · PJP '+S.pjp:'');
     const daftar=async(nama,a,file)=>{const out=[],N=Math.ceil(a.length/100);
       for(let p=0;p<N;p++)out.push(await KSF.gambar(judul+' · '+nama+(N>1?' ('+(p+1)+'/'+N+')':''),ket,['No','Outlet','ID Outlet','Hari'].concat(GK),a.slice(p*100,p*100+100).map((x,i)=>[String(p*100+i+1),x.nm,String(x.id),x.pjp].concat(x.a)),['',p===N-1?'TOTAL ('+a.length+' outlet)':'Lanjut…','',''].concat(p===N-1?jml(a):['','','','','']),file+(N>1?' '+(p+1):'')));
       return out};

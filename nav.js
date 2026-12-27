@@ -243,9 +243,11 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
       const hd=hr.length?[...hr[hr.length-1].cells].map(c=>c.textContent.trim()):[];
       const nm=hd.slice(0,3).findIndex(x=>/outlet|nama|site|petugas|sales|^sf\b|kecamatan|teritor|produk|paket|^kec/i.test(x)&&!/^id\b/i.test(x));
       let n=Math.max(nm,0)+1;if(n>1&&b1.cells[0].offsetWidth+b1.cells[1].offsetWidth+(n>2?b1.cells[2].offsetWidth:0)>w.clientWidth*.75)n=1;
-      const ujung=[...b1.cells].slice(0,n).reduce((a,c)=>a+c.offsetWidth,0);
+      // lebar kolom diukur sekali dari satu baris; semua baca dulu baru tulis, supaya tabel ratusan baris tidak macet
+      const L=[0];[...b1.cells].slice(0,n).forEach((c,i)=>L.push(L[i]+c.offsetWidth));
       const bg=solid(w.closest('.card')||w,'var(--card,#fff)');t.classList.add('xkt');
-      [...t.rows].forEach(r=>{let x=0;[...r.cells].forEach(c=>{if(x<ujung-1&&x+c.offsetWidth<=ujung+1){c.style.position='sticky';c.style.left=x+'px';c.style.zIndex=c.tagName==='TH'?3:2;c.style.background=solid(c,bg);if(x+c.offsetWidth>=ujung-1)c.style.boxShadow='1px 0 0 var(--bd,#ddd)'}x+=c.offsetWidth})});
+      const isi=[];for(const r of t.rows){let i=0;for(const c of r.cells){const j=i+c.colSpan;if(j>n)break;if(c.dataset.xk!==String(L[i]))isi.push([c,L[i],j===n,solid(c,bg)]);i=j}}
+      isi.forEach(([c,x,akhir,latar])=>{c.dataset.xk=x;c.style.position='sticky';c.style.left=x+'px';c.style.zIndex=c.tagName==='TH'?3:2;c.style.background=latar;if(akhir)c.style.boxShadow='1px 0 0 var(--bd,#ddd)'});
     });
   };
   const pasang=()=>{
