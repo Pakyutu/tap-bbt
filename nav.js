@@ -390,10 +390,21 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
   if(innerWidth<900)[].forEach.call(document.querySelectorAll(".kpi"),function(g){var K=[].filter.call(g.children,function(c){return c.offsetWidth});
    K.forEach(function(c){if(c.offsetWidth<g.clientWidth*.7&&!K.some(function(d){return d!==c&&Math.abs(d.offsetTop-c.offsetTop)<8}))c.style.gridColumn="1/-1"})});
  }
- var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();pas()})}
+ // huruf besar/kecil seragam di keterangan kartu
+ function huruf(){
+  [].forEach.call(document.querySelectorAll(".kpi>.k>.s"),function(s){
+   var sat=s.parentNode.querySelector(".v>small.sat"),outlet=sat&&sat.textContent.trim()==="Outlet";
+   var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n,awal=true;
+   while(n=w.nextNode()){var t=n.data.replace(/\boutlet\b/g,"Outlet").replace(/\bgap\b/g,"Gap");
+    if(awal&&t.trim()){t=t.replace(/^(\s*)([a-z])/,function(m,a,c){return a+c.toUpperCase()});if(outlet)t=t.replace(/^(Target \d[\d.]*)(?= ·)/,"$1 Outlet");awal=false}
+    if(outlet)t=t.replace(/(Gap [-−+]?\d[\d.]*)\s*$/,"$1 Outlet");
+    if(t!==n.data)n.data=t}
+  });
+ }
+ var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();huruf();pas()})}
  new MutationObserver(jalan).observe(document.body,{childList:true,subtree:true});
  new MutationObserver(jalan).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-theme"]});
  window.addEventListener("resize",jalan);document.addEventListener("click",function(){setTimeout(jalan,0)});
  if(document.fonts)document.fonts.ready.then(jalan);
- rapikan();hias();pas();
+ rapikan();hias();huruf();pas();
 })();
