@@ -1,4 +1,4 @@
-const V = "tap-bbt-v1090";
+const V = "tap-bbt-v1091";
 const SAME = self.location.origin;
 const SHELL = [
  "./", "index.html", "digipos.html", "penjualan.html", "wl.html","kalkulator.html","backup.html","support.html","cekst.html","cekst-data.js","laporan.html","laporan-data.js","stokoutlet.html","report-action.html","validasi-st.html","refresh.js","kirim-sf.js","stokoutlet-data.js","siteperf.html","siteperf-data.js","siteperf-ol.js","nama-site.js","siteperf-2026-09.js","siteperf-2026-10.js","wl-tap.html","wl-tap.js","c128.js", "manifest.json",
@@ -61,17 +61,40 @@ self.addEventListener("fetch", e => {
  }
  })());
 });
+// Isi notifikasi: data apa yang baru masuk. Dibandingkan langsung dari GitHub (2 versi terakhir status.json),
+// karena server aplikasi bisa telat 1-2 menit setelah notifikasi dikirim.
+const GH = "https://api.github.com/repos/Pakyutu/tap-bbt/";
+async function statusVer(sha) {
+ const r = await fetch(GH + "contents/status.json?ref=" + sha, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } });
+ if (!r.ok) throw 0;
+ return (await r.json()).items || [];
+}
+async function dataBaru() {
+ const r = await fetch(GH + "commits?path=status.json&per_page=2", { cache: "no-store" });
+ if (!r.ok) throw 0;
+ const c = await r.json();
+ if (c.length < 2) throw 0;
+ const [baru, lama] = await Promise.all([statusVer(c[0].sha), statusVer(c[1].sha)]);
+ const sama = x => lama.some(y => y.n === x.n && y.d === x.d && y.c === x.c && y.j === x.j);
+ return baru.filter(x => !sama(x));
+}
+function isi(it) {
+ if (!it.length) throw 0;
+ const mx = it.reduce((m, x) => x.d > m ? x.d : m, ""), tg = new Date(mx + "T00:00:00"), nm = it.map(x => x.n);
+ return nm.slice(0, 4).join(", ") + (nm.length > 4 ? " +" + (nm.length - 4) : "") + " · data s/d " + tg.getDate() + "/" + (tg.getMonth() + 1);
+}
 self.addEventListener("push", e => {
  e.waitUntil((async () => {
  let body = "Buka aplikasi untuk melihat.";
- try {
+ try { body = isi(await dataBaru()); }
+ catch {
+ try { // cadangan: cara lama, data dengan tanggal terbaru
  const j = await (await fetch("status.json", { cache: "no-store" })).json();
  const mx = j.items.reduce((m, x) => x.d > m ? x.d : m, "");
- const nm = j.items.filter(x => x.d === mx).map(x => x.n);
- const tg = new Date(mx + "T00:00:00");
- body = nm.slice(0, 5).join(", ") + (nm.length > 5 ? " +" + (nm.length - 5) : "") + " · " + tg.getDate() + "/" + (tg.getMonth() + 1);
+ body = isi(j.items.filter(x => x.d === mx));
  } catch {}
- await self.registration.showNotification("Cluster Rohil · Data baru masuk", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "data-baru" });
+ }
+ await self.registration.showNotification("RADAR · Data baru masuk", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "data-baru", renotify: true });
  })());
 });
 self.addEventListener("notificationclick", e => {
