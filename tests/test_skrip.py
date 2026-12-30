@@ -442,3 +442,14 @@ def test_outlet_bulan_load_pilih_baris_asal_bukan_infiltrasi(tmp_path):
         f.write_text('\n'.join(','.join(r) for r in [h] + urut), encoding='utf-8')
         c, cur, m0, hh, M = outlet_bulan.load(str(f))
         assert (c, cur, m0) == (4, '2026-12', '2026-02') and M['1'][0] == [5] * 10 and M['1'][1:3] == (3, 0) and M['1'][4] is True
+
+
+def test_validasi_st_urutan(tmp_path, monkeypatch):
+    import datetime, json, sys
+    sys.path.insert(0, 'tools')
+    import validasi_st as V
+    monkeypatch.setattr(V, 'DIR', str(tmp_path))
+    row = ['', 'x', '', '', 'BBT', '', 5, 0, 0, 5]
+    (tmp_path / '2026-12-17.json').write_text(json.dumps({'t': 0, 'rows': [row], 'sn': {'x': []}}))
+    u = V.urutan(datetime.date(2026, 12, 30), 10**9)
+    assert u[0] == '2026-12-30' and u.index('2026-12-17') < u.index('2026-10-01') and '2026-09-30' not in u
