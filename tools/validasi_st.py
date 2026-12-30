@@ -2,7 +2,8 @@
 """SURYA > Validasi ST -> validasi/<tanggal>.json + validasi/index.json (menu Validasi ST).
 Pakai: python3 tools/validasi_st.py [--menit 20] | --status
 SURYA lambat, jadi diisi bertahap dalam batas menit: ringkasan per outlet dulu (tanggal terbaru),
-baru nomor SN outlet yang tidak cocok. 3 hari terakhir disegarkan ulang. Hanya TAP Rohil.
+baru nomor SN outlet yang tidak cocok. 3 hari terakhir disegarkan ulang; tanggal lama yang masih
+ada SN tidak cocok dicek ulang tiap hari. Jangkauan 3 bulan. Hanya TAP Rohil.
 --status = perbarui item 'Validasi ST' di status.json dari index.json."""
 import sys,os,re,json,time,datetime
 from concurrent.futures import ThreadPoolExecutor
@@ -82,15 +83,32 @@ def status():
     it.update(d=I[0][0],c=now.date().isoformat(),j=now.strftime('%H:%M:%S'))
     with open(p,'w',encoding='utf-8') as f:json.dump(j,f,ensure_ascii=False,indent=0);f.write('\n')
 
+def urutan(hari_ini,sekarang):
+    """Tanggal yang dikerjakan, berurutan: 3 hari terakhir, lalu tanggal lama
+    yang masih punya SN tidak cocok dan sudah >20 jam tidak dicek (paling basi dulu),
+    baru tanggal yang belum pernah diambil. Jangkauan 3 bulan: bulan berjalan + 2 bulan sebelumnya."""
+    b=hari_ini.year*12+hari_ini.month-3
+    awal=datetime.date(b//12,b%12+1,1)
+    baru,lama,kosong=[],[],[]
+    for i in range((hari_ini-awal).days+1):
+        tgl=(hari_ini-datetime.timedelta(days=i)).isoformat();o=muat(f'{DIR}/{tgl}.json')
+        umur=sekarang-(o or {}).get('t',0)
+        if o is None:(baru if i<4 else kosong).append(tgl)
+        elif i<4 and umur>3*3600:baru.append(tgl)
+        elif i>=4 and umur>20*3600 and any(r[8]+r[9] for r in o['rows']):lama.append((o.get('t',0),tgl))
+        elif any(r[8]+r[9] and r[1] not in o['sn'] for r in o['rows']):baru.append(tgl)  # SN belum lengkap
+    return baru+[t for _,t in sorted(lama)]+kosong
+
 def isi(s,hari_ini,batas):
-    mundur=max(hari_ini.day-1,6)  # sejak tanggal 1 bulan berjalan
     """Kerjakan sampai waktu habis. Kembalikan (tanggal diringkas, outlet diambil SN-nya, galat)."""
     n_tgl=n_sn=galat=0
-    daftar=[(hari_ini-datetime.timedelta(days=i)).isoformat() for i in range(mundur+1)]
-    for i,tgl in enumerate(daftar):
+    sekarang=time.time()
+    for tgl in urutan(hari_ini,sekarang):
         if time.time()>batas:break
         p=f'{DIR}/{tgl}.json';lama=muat(p)
-        if lama is None or (i<4 and time.time()-lama.get('t',0)>3*3600):
+        i=(hari_ini-datetime.date.fromisoformat(tgl)).days
+        umur=sekarang-(lama or {}).get('t',0)
+        if lama is None or (i<4 and umur>3*3600) or (i>=4 and umur>20*3600 and any(r[8]+r[9] for r in lama['rows'])):
             try:rows=ringkasan(s,tgl)
             except Exception as e:print('ringkasan',tgl,'gagal:',e);galat+=1;continue
             sn={}
