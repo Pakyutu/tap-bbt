@@ -453,3 +453,13 @@ def test_validasi_st_urutan(tmp_path, monkeypatch):
     (tmp_path / '2026-12-17.json').write_text(json.dumps({'t': 0, 'rows': [row], 'sn': {'x': []}}))
     u = V.urutan(datetime.date(2026, 12, 30), 10**9)
     assert u[0] == '2026-12-30' and u.index('2026-12-17') < u.index('2026-10-01') and '2026-09-30' not in u
+
+
+def test_outlet_bulan_penuh():
+    import sys
+    sys.path.insert(0, 'tools')
+    import outlet_bulan as O
+    h = ['ID Outlet', '2026-11', '2026-12']
+    assert O.info_penuh(h, '/x/Detail_Outlet_PV_2026-12-31.csv') == ('2026-11', '2026-12', 31, 1)
+    assert O.info_penuh(h, '/x/Detail_Outlet_PV_2026-12-30.csv') is None
+    assert O.info_penuh(h, '/x/NGRS_2026_TRX.csv') is None

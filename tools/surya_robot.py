@@ -94,6 +94,7 @@ def ambil_st(s):
     if m and m.group(2).lower() in BLN3:ctx_st['d']=datetime.date(int(m.group(3)),BLN3[m.group(2).lower()],int(m.group(1)))
     mj=re.search(r'Update terakhir:\s*\d{1,2}\s+\w+\s+\d{4}\s+jam\s*(\d{1,2})[.:](\d{2})',d.get_text(' '))
     if mj:ctx_st['j']=f'{(int(mj.group(1))-7)%24:02d}:{mj.group(2)}:00'  # jam update SURYA (WIB) disimpan sebagai UTC, sama seperti item status lain
+    if tot==0 and wib().day<=3:return None  # awal bulan: halaman ST bulan baru masih kosong
     if tot<800:raise Gagal(f'outlet ST terlalu sedikit ({tot}) - dicurigai anomali')
     a=tulis('st.txt',';'.join(ST));b=tulis('unl.txt',';'.join(UN))
     print('ST outlet',tot,'ber-ST',len(ST),'unlimited',len(UN));return a,b,tot
@@ -274,7 +275,9 @@ def main(argv):
         except Exception as e:gagal.append(f'{n}: galat tak terduga {type(e).__name__}: {e}')
     ctx={}
     def st():
-        a,b,t=ambil_st(s)
+        x=ambil_st(s)
+        if x is None:LAP.append('• ST: data bulan baru belum ada di SURYA');return
+        a,b,t=x
         if not kering:
             os.environ['ST_TGL']=iso(ctx_st.get('d',tgl_kemarin));jalan('tools/st_surya.py',a,b);status('ST VF & SA',iso(ctx_st.get('d',tgl_kemarin)),iso(hr),'ST (SURYA update terakhir)',jam=ctx_st.get('j'))
     def soh():
@@ -314,7 +317,7 @@ def main(argv):
         c=tgl_kemarin.isoformat()
         pv=unduh_csv(s,f'/surya/transaksi-outlet/pv/export?cutoff={c}',f'Detail_Outlet_PV_{c}.csv')
         sa=unduh_csv(s,f'/surya/transaksi-outlet/sa/export?cutoff={c}',f'Detail_Outlet_SA_{c}.csv')
-        ng=unduh_csv(s,'/surya/ngrs/export?metric=trx','NGRS_2026_TRX.csv')
+        ng=unduh_csv(s,'/surya/ngrs/export?metric=trx',f'NGRS_2026_TRX_{c}.csv')
         for n_,f_ in(('PV',pv),('SA',sa)):
             try:
                 import csv as _c;h_=next(_c.reader(open(f_,encoding='utf-8-sig')));print('HEADER',n_,len(h_),'kolom:',h_)
