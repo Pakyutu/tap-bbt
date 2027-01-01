@@ -317,7 +317,7 @@ def main(argv):
         ng=unduh_csv(s,'/surya/ngrs/export?metric=trx','NGRS_2026_TRX.csv')
         for n_,f_ in(('PV',pv),('SA',sa)):
             try:
-                import csv as _c;h_=next(_c.reader(open(f_,encoding='utf-8-sig')));print('HEADER',n_,len(h_),'kolom:',h_[:6],'...',h_[-6:])
+                import csv as _c;h_=next(_c.reader(open(f_,encoding='utf-8-sig')));print('HEADER',n_,len(h_),'kolom:',h_)
             except Exception as e_:print('HEADER gagal',n_,e_)
         pakai_ng=ngrs_terisi(ng)
         if kering:return
