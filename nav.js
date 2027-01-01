@@ -415,6 +415,9 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
  // tabel ringkas yang sedikit lebih lebar dari layar: huruf & jarak dirapatkan sampai muat
  function pasTabel(){
   [].forEach.call(document.querySelectorAll("table"),function(t){
+   /* tinggi dikunci selama diukur, supaya halaman tidak loncat ke atas */
+   var bx=t.parentElement,mh=bx.style.minHeight;bx.style.minHeight=bx.offsetHeight+"px";
+   try{
    t.classList.remove("rapat","lipat");
    if(innerWidth>=900||!t.offsetWidth||!t.rows[0]||t.rows[0].cells.length>9||t.classList.contains("mcard"))return;
    var w=t.parentElement,cs=getComputedStyle(w),muat=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+1;
@@ -422,6 +425,7 @@ b.onclick=function(){location.reload()};document.body.appendChild(b)})}catch(e){
    t.classList.add("rapat");
    for(var l=0;l<2;l++){for(var f=12.5;f>=10;f-=.5){t.style.setProperty("--fz",f+"px");if(t.scrollWidth<=muat)return}t.classList.add("lipat")}
    t.classList.remove("rapat","lipat"); // terlalu lebar: biarkan bisa digeser
+   }finally{bx.style.minHeight=mh}
   });
  }
  var tunggu=0;function jalan(){if(!tunggu)tunggu=requestAnimationFrame(function(){tunggu=0;rapikan();hias();huruf();kartu();pas();pasTabel()})}
