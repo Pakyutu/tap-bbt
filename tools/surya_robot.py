@@ -190,9 +190,12 @@ def unduh_csv(s,u,nama):
     r=s.get(BASE+u,timeout=240)
     if r.status_code!=200 or 'csv' not in r.headers.get('content-type','') or len(r.content)<100000:raise Gagal(f'export {nama} tidak valid (HTTP {r.status_code}, {len(r.content)} byte)')
     os.makedirs(OUT,exist_ok=True);p=f'{OUT}/{nama}';open(p,'wb').write(r.content);return p
-def ngrs_terisi(p):
+def ngrs_tahun_cocok(p,tgl):
     import csv
-    R=list(csv.reader(open(p,encoding='utf-8-sig')));h=R[0];i=h.index('2026-%02d'%wib().month) if '2026-%02d'%wib().month in h else None
+    return '%d-%02d'%(tgl.year,tgl.month) in next(csv.reader(open(p,encoding='utf-8-sig')))
+def ngrs_terisi(p,tgl):
+    import csv
+    R=list(csv.reader(open(p,encoding='utf-8-sig')));h=R[0];m='%d-%02d'%(tgl.year,tgl.month);i=h.index(m) if m in h else None
     if i is None:return False
     return sum(int(float(x[i] or 0)) for x in R[1:] if len(x)>i and x[4] in TAPS.values() or (len(x)>i and x[4] in('BAGAN BATU','BAGAN SIAPI-API','UJUNG TANJUNG')))>0
 
@@ -317,12 +320,14 @@ def main(argv):
         c=tgl_kemarin.isoformat()
         pv=unduh_csv(s,f'/surya/transaksi-outlet/pv/export?cutoff={c}',f'Detail_Outlet_PV_{c}.csv')
         sa=unduh_csv(s,f'/surya/transaksi-outlet/sa/export?cutoff={c}',f'Detail_Outlet_SA_{c}.csv')
-        ng=unduh_csv(s,'/surya/ngrs/export?metric=trx',f'NGRS_2026_TRX_{c}.csv')
+        ng=unduh_csv(s,f'/surya/ngrs/export?metric=trx&year={tgl_kemarin.year}',f'NGRS_TRX_{c}.csv')
         for n_,f_ in(('PV',pv),('SA',sa)):
             try:
                 import csv as _c;h_=next(_c.reader(open(f_,encoding='utf-8-sig')));print('HEADER',n_,len(h_),'kolom:',h_)
             except Exception as e_:print('HEADER gagal',n_,e_)
-        pakai_ng=ngrs_terisi(ng)
+        ng_ada=ngrs_tahun_cocok(ng,tgl_kemarin)  # di awal tahun export bisa sudah berisi tahun baru yang kosong
+        if not ng_ada:LAP.append('• NGRS: export SURYA belum memuat bulan data, dilewati')
+        pakai_ng=ng_ada and ngrs_terisi(ng,tgl_kemarin)
         if kering:return
         a=['--pv',pv,'--sa',sa]+(['--ngrs',ng] if pakai_ng else [])
         r=subprocess.run([sys.executable,'tools/surya_outlet.py',*a],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
@@ -331,7 +336,7 @@ def main(argv):
             ng_tahan=[l for l in (r.stdout+r.stderr).splitlines() if '⛔ NGRS' in l][-1].strip();pakai_ng=False
             r=subprocess.run([sys.executable,'tools/surya_outlet.py','--pv',pv,'--sa',sa],capture_output=True,text=True);print(r.stdout[-800:],r.stderr[-500:])
         if r.returncode:raise Gagal('surya_outlet.py: '+(r.stdout+r.stderr)[-250:])
-        jalan('tools/pj_tap.py','--pv',pv,'--sa',sa,'--ngrs',ng)  # NGRS BAA/UJT selalu disegarkan (bulan penuh Feb-Nov + MoM + bulan ini)
+        jalan('tools/pj_tap.py','--pv',pv,'--sa',sa,*(['--ngrs',ng] if ng_ada else []))  # NGRS BAA/UJT selalu disegarkan (bulan penuh Feb-Nov + MoM + bulan ini)
         status('Outlet PV / SA',iso(tgl_kemarin),iso(hr),'Outlet PV/SA (cutoff)')
         if pakai_ng:status('NGRS',iso(tgl_kemarin),iso(hr),'NGRS')
         elif ng_tahan:LAP.append('⚠️ NGRS BBT ditahan (PV/SA tetap masuk): '+ng_tahan.replace('⛔ NGRS: ','')[:160])
