@@ -76,8 +76,9 @@ def main(argv):
                 if len(ln)==2:setuju[ln[0]]=int(ln[1])
         except FileNotFoundError:pass
         bl=ym_add(m0,9)
-        if old and old!=new and not a.paksa and setuju.get(bl)!=new:sys.exit(f'⛔ NGRS: bulan penuh ({bl}) di file {new} vs di aplikasi {old}. Tidak dimasukkan (--paksa untuk melewati).')
-        if old and old!=new:print(f'✅ NGRS {bl}: revisi {old} -> {new} sudah disetujui (ngrs_setuju.txt)')
+        # revisi naik langsung dipakai (keputusan pengguna 1 Jan 2027), turun tetap ditahan
+        if old and new<old and not a.paksa and setuju.get(bl)!=new:sys.exit(f'⛔ NGRS: bulan penuh ({bl}) di file {new} vs di aplikasi {old}. Tidak dimasukkan (--paksa untuk melewati).')
+        if old and old!=new:print(f'✅ NGRS {bl}: revisi {old} -> {new} dipakai')
         for r_ in D['N']:
             x=M.get(r_['id'])
             if r:
