@@ -23,7 +23,7 @@ def load(f,idc='ID Outlet'):
     """c, bulan_berjalan, bulan_awal(10 bulan), header, {id:(m10,periode_sama,berjalan,baris)}"""
     R=list(csv.reader(open(f,encoding='utf-8-sig')));h=R[0]
     k=info(h) or info_penuh(h,f)
-    if k is None:raise SystemExit('⛔ header "YYYY-MM MoM 1-DD" tidak ada di '+f)
+    if k is None:raise SystemExit('⛔ header "YYYY-MM MoM 1-DD" tidak ada di '+f+' | kolom: '+','.join(h))
     prev,cur,c,kj=k;ms=[ym_add(prev,i-9) for i in range(10)]
     try:mo=[h.index(m) for m in ms];cj=h.index(cur)
     except ValueError as e:raise SystemExit(f'⛔ kolom bulan tidak lengkap di {f}: {e}')
